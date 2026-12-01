@@ -18,6 +18,7 @@ const FerramentaSdr = dynamic(() => import('@/components/FerramentaSdr'), { ssr:
 const UsoSistema = dynamic(() => import('@/components/UsoSistema'), { ssr: false });
 const GestaoEntrada = dynamic(() => import('@/components/GestaoEntrada'), { ssr: false });
 const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: false });
+const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 
 const ALTURA_CAMERA = 2.5; // metros, câmera do carro do Street View
@@ -195,7 +196,7 @@ const TV_TEMPO = {
 };
 
 // telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
-const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog'];
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG'];
 
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
 // (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
@@ -1425,6 +1426,9 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'gestao' && <GestaoGeral onAbrir={(id) => setAdminTela(id)} onFechar={() => setAdminTela(null)} />}
       {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}
+      {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
+      {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
           onFechar={() => { setAdminTela(null); setSdrInicial(null); }}

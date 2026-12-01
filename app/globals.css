@@ -2135,3 +2135,17 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .gestao-grade .admin-item { min-height: 120px; }
 /* Log do telefone dentro do painel: ocupa a tela do painel, não a página inteira */
 .tlog-wrap.tlog-embutido { height: auto; flex: 1; min-height: 0; }
+
+/* ---- Gestão › Obrigação TUP (components/ObrigacaoTup.jsx) ---- */
+.obrig-tela { width: min(1600px, calc(100vw - 2rem)); }
+.obrig-tela:fullscreen { width: 100vw; height: 100vh; inset: 0; border-radius: 0; }
+.obrig-quadro { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #0f172a; }
+.obrig-titulo { margin: 0 0 8px; font: 800 22px/1.2 'Montserrat', var(--font-sans), sans-serif; color: #fff; }
+.obrig-btn { margin-top: 6px; background: #2d8a8a; color: #fff; border-radius: 8px; padding: 12px 18px; font-weight: 800; }
+.obrig-carga-fundo { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1rem; background: rgba(4, 10, 20, 0.6); }
+.obrig-carga { border: 1px solid rgba(92, 195, 197, 0.5); color: #e2e8f0; width: min(480px, 100%); }
+.obrig-carga .admin-x { width: 32px; padding: 0; background: rgba(255, 255, 255, 0.06); color: #fff; border-radius: 50%; font-weight: 400; font-size: 1.2rem; }
+.obrig-info { font-size: 13px !important; color: #94a3b8; }
+.obrig-arquivo { position: relative; display: block; text-align: center; background: #2d8a8a; color: #fff; border-radius: 8px; padding: 12px; font-weight: 800; cursor: pointer; }
+.obrig-arquivo.off { opacity: .55; cursor: default; }
+.obrig-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

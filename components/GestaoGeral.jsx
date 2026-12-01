@@ -37,6 +37,16 @@ const ITENS = [
       </svg>
     ),
   },
+  {
+    id: 'obrigG', nome: 'Obrigação TUP', desc: 'Quantos orelhões a Método é obrigada a manter: apresentação e Central com a comprovação', cor: '#fbbf24', cor2: '#e8621b',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="9" y="9" width="46" height="46" rx="8" fill="#fff" />
+        <rect x="16" y="34" width="7" height="14" rx="1.5" fill="#1f6ad0" /><rect x="28.5" y="24" width="7" height="24" rx="1.5" fill="#e8621b" /><rect x="41" y="16" width="7" height="32" rx="1.5" fill="#14a04f" />
+        <path d="M15 22l6 5 10-11" stroke="#2d8a8a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ];
 
 const IcoVoltar = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;

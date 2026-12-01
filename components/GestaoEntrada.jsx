@@ -2,7 +2,8 @@
 
 // Botão "Gestão" da Administração: pede uma senha e abre o painel que ela libera (migração 015).
 //   perfil 'acao'  (senha da Ação TUPs)  → Ação TUPs
-//   perfil 'geral' (senha de gestão)     → Painel de Gestão (Uso do sistema, Log do telefone…)
+//   perfil 'geral' (senha de gestão)     → Painel de Gestão (Uso do sistema, Log do telefone, Obrigação TUP…)
+//   perfil 'obrigacao'                   → Obrigação TUP (Apresentação + Central)
 // Para um perfil novo: cadastrar 'gestao_senha:<perfil>' no app_config e acrescentar aqui a tela.
 
 import { useEffect, useState } from 'react';
@@ -13,6 +14,7 @@ const SESSAO_GESTAO = 'gestaoSenha'; // a mesma de components/UsoSistema.jsx
 const PERFIS = {
   acao: { tela: 'acao', sessao: 'acaoTupsSenha' },
   geral: { tela: 'gestao', sessao: SESSAO_GESTAO }, // Painel de Gestão (components/GestaoGeral.jsx)
+  obrigacao: { tela: 'obrig', sessao: 'obrigSenha' }, // Obrigação TUP (components/ObrigacaoTup.jsx)
 };
 
 export default function GestaoEntrada({ onAbrir, onCancelar }) {
