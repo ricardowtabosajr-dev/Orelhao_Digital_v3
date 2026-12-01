@@ -65,6 +65,13 @@ table.mx{border-collapse:separate;border-spacing:3px;width:100%;font-size:13.5px
 .mx td.rl small{display:block;font-weight:400;color:var(--ink2)}
 .mx td.z{background:var(--neutral-bg);color:var(--ink2);cursor:default}
 details{margin-top:14px}
+/* integração: etapa 3 (arrumação da visão geral) */
+.kp.kp4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}
+h2.rec{margin-top:28px;padding-top:14px;border-top:1px solid var(--border)}
+details.dt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:10px}
+details.dt>summary{font-size:15px}
+details.dt[open]>summary{margin-bottom:10px}
+@media(max-width:900px){.kp.kp4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 summary{cursor:pointer;font-weight:600}
 .src{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}
 .src .card h3{margin:0 0 3px;font-size:14px}
@@ -121,6 +128,43 @@ h3.vg{font-size:16px;margin:22px 0 8px}
 body>header{display:none!important}
 /* integração: itens do menu só para visualização */
 .nb.ro{cursor:default}.nb.ro:hover{background:transparent}.nb.ro.on:hover{background:color-mix(in srgb,var(--teal) 22%,var(--surface))}
+/* integração: etapa 1 da visão geral */
+.sds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.sd{background:var(--neutral-bg);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--ink2)}
+.sd b{color:var(--ink)}
+.sd.velho{background:var(--warn-bg);color:var(--warn-ink)}.sd.velho b{color:var(--warn-ink)}
+.mgs{margin:18px 0 14px}
+.mgh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mgh h2{margin:0 0 2px}.mgh .sub{margin:0}
+.mgi{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--s1),var(--teal))}
+.mgc{display:flex;gap:22px;align-items:center;border-left:4px solid var(--s1)}
+.mgp{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cpp{font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px}
+.mgd{flex:1 1 auto;min-width:0}
+.cb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--neutral-bg);gap:2px}
+.cb i{display:block;height:100%;min-width:3px}
+.mgk{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));margin-top:12px}
+.mgt{border-left:3px solid;padding:2px 0 2px 10px}
+.mgv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+table.uft{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+.uft th{font-weight:600;font-size:12px;color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;user-select:none}
+.uft th:hover,.uft th.on{color:var(--ink)}
+.uft td{padding:6px 10px;border-bottom:1px solid var(--grid)}
+.uft .n{text-align:right}
+.uft td.pc{white-space:nowrap}
+.uft .mb{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--neutral-bg);overflow:hidden;margin-right:8px;vertical-align:middle}
+.uft .mb i{display:block;height:100%}
+.uft .pc b{display:inline-block;min-width:38px}
+.uft tr.tt td{border-top:2px solid var(--border);border-bottom:0;font-weight:700}
+@media(max-width:700px){.mgc{flex-direction:column;align-items:stretch;gap:12px}.mgp{flex-direction:row;align-items:center;gap:10px}.cpp{font-size:38px}}
+@media(max-width:600px){table.uft{font-size:12.5px}.uft th{white-space:normal;font-size:11px;padding:6px 4px;vertical-align:bottom}.uft td{padding:6px 4px}.uft .mb{display:none}.uft .pc b{min-width:0}}
+/* integração: etapa 2 da visão geral ("onde agir primeiro") */
+.mps{margin:22px 0 8px}
+.mpf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+#aguf{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px}
+.agt th{cursor:default}
+.agm{margin:8px 0 4px;width:100%;border:1px solid var(--border);background:var(--neutral-bg);color:var(--ink);border-radius:8px;padding:8px;cursor:pointer;font:inherit;font-size:13px}
+.agm:hover{border-color:var(--teal)}
 @media(max-width:900px){body{height:auto;overflow:auto}.app{display:block}nav{border-right:0;border-bottom:1px solid var(--border);max-height:none}.tw{max-height:70vh}}
 </style>
 </head>
@@ -237,6 +281,60 @@ const BY={}; B.forEach(b=>BY[b.id]=b);
 const cnt=(f)=>T.reduce((a,r)=>a+(f(r)?1:0),0);
 const nVig=cnt(r=>r[I.obr]==="V"), nDei=cnt(r=>r[I.obr]==="D"), nNun=cnt(r=>r[I.obr]==="N"), nSan=cnt(r=>r[I.obr]==="S");
 const nLocV=L.reduce((a,r)=>a+(r[0]==="V"?1:0),0);
+/* ---------- etapa 1 (integração): cumprimento, quadro por UF e atualização dos dados ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const LV=L.filter(r=>r[0]==="V");
+const LOK=LV.filter(r=>r[13]==="ok").length, LFO=LV.filter(r=>r[13]==="fo").length, LNI=LV.filter(r=>r[13]==="ni").length;
+const UFS=(()=>{const m={};
+  for(const r of LV){const u=m[r[1]]||(m[r[1]]={uf:r[1],loc:0,ok:0,fo:0,ni:0,nm:0,tv:0}); u.loc++; if(r[13]==="ok")u.ok++; else if(r[13]==="fo")u.fo++; else if(r[13]==="ni")u.ni++;}
+  for(const r of T){if(r[I.obr]!=="V")continue; const u=m[r[I.uf]]; if(!u)continue; u.tv++; if(r[I.mig]==="nm")u.nm++;}
+  return Object.values(m).map(u=>(u.p=u.loc?u.ok/u.loc*100:0,u));})();
+let ufK="p", ufD=1;
+function idade(s){const m=/(\d\d)\/(\d\d)\/(\d{4})/.exec(s||"");if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return {txt:m[0],dias:Math.floor((Date.now()-d)/864e5)};}
+function selosData(){
+  const it=[["Anatel",idade(refTxt)],["Hughes",idade(R.hughes)]].filter(x=>x[1]);
+  if(!it.length)return "";
+  const h=it.map(([n,a])=>{const v=a.dias>60;const q=a.dias<60?a.dias+" dias":Math.floor(a.dias/30)+" meses";
+    return '<span class="sd'+(v?" velho":"")+'" title="'+(v?"Dados com mais de 60 dias: a situação real pode ter mudado":"Dados recentes")+'">'+(v?"▲ ":"")+n+' de <b>'+a.txt+'</b> · há '+q+'</span>';}).join("");
+  return '<div class="sds"><span class="lbl">Dados de referência:</span>'+h+'</div>';
+}
+/* quadro "Migração para a Hughes": como os TUPs obrigatórios de hoje se dividem na migração */
+function blocoMigracao(){
+  const mg={mo:0,nm:0,sh:0,sm:0,md:0};
+  for(const r of T) if(r[I.obr]==="V"&&r[I.mig] in mg) mg[r[I.mig]]++;
+  const it=[["mo","Migrados e operacionais","var(--s1)"],["nm","Não migrados","var(--crit)"],["sh","Sem registro na Hughes","var(--warn-ink)"],["sm","Só medição Hughes","var(--neutral)"],["md","Migrados desqualificados","var(--s2)"]].filter(x=>mg[x[0]]);
+  return '<section class="mgs">'+
+   '<div class="mgh"><span class="mgi" aria-hidden="true">⇄</span><div><h2>Migração para a Hughes</h2>'+
+    '<p class="sub">Dos <b>'+fmt(nVig)+' TUPs obrigatórios hoje</b>, quantos já passaram para a Hughes. Base Hughes de '+esc(R.hughes.replace("Oi O&M ",""))+'.</p></div></div>'+
+   '<div class="card mgc">'+
+    '<div class="mgp"><span class="cpp" style="color:var(--s1)">'+pct(mg.mo,nVig)+'%</span><span class="lbl">migrados e<br>operacionais</span></div>'+
+    '<div class="mgd">'+
+     '<div class="cb" role="img" aria-label="'+it.map(x=>fmt(mg[x[0]])+" "+x[1]).join(", ")+'">'+it.map(x=>'<i style="width:'+(mg[x[0]]/nVig*100)+'%;background:'+x[2]+'"></i>').join("")+'</div>'+
+     '<div class="mgk">'+it.map(x=>'<div class="mgt" style="border-left-color:'+x[2]+'"><div class="mgv">'+fmt(mg[x[0]])+'</div><div class="lbl">'+x[1]+' · '+(mg[x[0]]/nVig*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+'%</div></div>').join("")+'</div>'+
+    '</div>'+
+   '</div>'+
+  '</section>';
+}
+const UFC=[["uf","UF"],["loc","Localidades obrigatórias"],["p","Cumprimento"],["ok","Com TUP ativo"],["fo","Só fora de operação"],["ni","Sem TUP informado"],["nm","TUPs não migrados"]];
+function tabelaUF(){
+  const ls=UFS.slice().sort((a,b)=>{const x=a[ufK],y=b[ufK];return (typeof x==="string"?x.localeCompare(y):x-y)*ufD||b.loc-a.loc;});
+  const tot=LV.length;
+  let h='<tr>'+UFC.map(([k,t])=>'<th data-uk="'+k+'" class="'+(k==="uf"?"":"n")+(ufK===k?" on":"")+'">'+t+(ufK===k?(ufD>0?" ▲":" ▼"):"")+'</th>').join("")+'</tr>';
+  for(const u of ls){
+    const cor=u.p<35?"var(--crit)":u.p<55?"var(--warn-ink)":"var(--good)";
+    h+='<tr><td><b>'+esc(u.uf)+'</b></td><td class="n">'+fmt(u.loc)+'</td>'+
+     '<td class="n pc"><span class="mb"><i style="width:'+u.p+'%;background:'+cor+'"></i></span><b style="color:'+cor+'">'+Math.round(u.p)+'%</b></td>'+
+     '<td class="n">'+fmt(u.ok)+'</td><td class="n">'+fmt(u.fo)+'</td><td class="n">'+fmt(u.ni)+'</td><td class="n">'+fmt(u.nm)+'</td></tr>';
+  }
+  h+='<tr class="tt"><td>Total</td><td class="n">'+fmt(tot)+'</td><td class="n pc"><b>'+pct(LOK,tot)+'%</b></td><td class="n">'+fmt(LOK)+'</td><td class="n">'+fmt(LFO)+'</td><td class="n">'+fmt(LNI)+'</td><td class="n">'+fmt(BY.nm.n)+'</td></tr>';
+  return h;
+}
+function blocoUF(){
+  const piores=UFS.filter(u=>u.loc>=50).sort((a,b)=>a.p-b.p).slice(0,2);
+  return '<h2>Cumprimento por estado</h2><p class="sub">Percentual das localidades obrigatórias de cada estado com ao menos um TUP ativo na Anatel. Começa pelo pior. Clique no título de uma coluna para reordenar.'+
+   (piores.length?' Pontos mais críticos: '+piores.map(u=>'<b>'+esc(u.uf)+' ('+Math.round(u.p)+'%)</b>').join(" e ")+'.':'')+'</p>'+
+   '<div class="card" style="padding:6px 8px"><div style="overflow:auto"><table class="uft" id="uft">'+tabelaUF()+'</table></div></div>';
+}
 
 /* ---------- estado ---------- */
 let cur="overview", pre=null, page=0, sk=null, sd=1;
@@ -283,16 +381,16 @@ function renderOverview(){
   const ativos=BY.ok.n, fora=BY.fo.n, semT=BY.ni.n, nm=BY.nm.n;
   $("main").innerHTML=
   '<div class="hd"><div><h2 style="margin:0;font-size:22px">Quantos orelhões a Método Telecom realmente é obrigada a manter?</h2>'+
-  '<p class="sub" style="margin-top:4px">Cada botão à esquerda abre a lista do que está contando. Cada linha traz a <b>comprovação</b>: a fonte e o dado que sustenta a classificação.</p></div>'+valBadge()+'</div>'+
-  '<div class="kp">'+
+  '<p class="sub" style="margin-top:4px">Resumo da obrigação: os TUPs obrigatórios, a migração para a Hughes, o cumprimento por estado e onde agir primeiro. A conta completa e as fontes ficam recolhidas no fim da página.</p>'+selosData()+'</div></div>'+blocoMigracao()+
+  '<div class="kp kp4">'+
    '<div class="card" style="border-top:4px solid var(--s1)"><div class="big">'+fmt(nVig)+'</div><b>TUPs obrigatórios hoje</b><div class="lbl">em <b style="font-size:15px;color:var(--ink)">'+fmt(nLocV)+' localidades</b> da lista oficial 10/2026</div></div>'+
    '<div class="card" style="border-top:4px solid var(--s3)"><div class="big">✔ '+fmt(ativos)+'</div><b>ativos na Anatel</b><div class="lbl">obrigatórios em operação</div></div>'+
    '<div class="card" style="border-top:4px solid var(--crit)"><div class="big">✕ '+fmt(fora+semT)+'</div><b>inativos</b><div class="lbl">'+fmt(fora)+' fora de operação + '+fmt(semT)+' sem TUP informado</div></div>'+
    '<div class="card" style="border-top:4px solid var(--s2)"><div class="big">'+fmt(nDei)+'</div><b>deixaram de ser obrigação</b><div class="lbl">não entram nos '+fmt(nVig)+'; a Hughes ainda marcava</div></div>'+
-   '<div class="card" style="border-top:4px solid var(--crit)"><div class="big">'+fmt(nm)+'</div><b>obrigatórios não migrados</b><div class="lbl">ainda não passaram para a Hughes</div></div>'+
   '</div>'+
-  '<p class="sub" style="margin-top:10px"><b>Ativos + inativos = obrigatórios:</b> '+fmt(ativos)+' + '+fmt(fora+semT)+' = '+fmt(ativos+fora+semT)+'.</p>'+
-  '<h2>O caminho até a obrigação real</h2><p class="sub">Parte-se de todos os terminais e tira-se o que não é obrigação. Clique em qualquer caixa para ver a lista.</p>'+
+  blocoUF()+blocoAgir()+
+  '<h2 class="rec">Detalhes da conta</h2>'+
+  '<details class="dt"><summary>O caminho até a obrigação real <span class="lbl">· de '+fmt(T.length)+' terminais aos '+fmt(nVig)+' obrigatórios</span></summary><p class="sub">Parte-se de todos os terminais e tira-se o que não é obrigação. Clique em qualquer caixa para ver a lista.</p>'+
   '<div class="path">'+
    '<button class="bx" data-b="all"><div class="lbl">Todos os terminais</div><div class="big">'+fmt(T.length)+'</div></button><div class="op">−</div>'+
    '<button class="bx" data-b="nun"><div class="lbl">Fora de qualquer lista</div><div class="big">'+fmt(nNun)+'</div></button><div class="op">−</div>'+
@@ -300,9 +398,10 @@ function renderOverview(){
    '<button class="bx" data-b="dei"><div class="lbl">Deixaram de ser obrigação</div><div class="big">'+fmt(nDei)+'</div></button><div class="op">=</div>'+
    '<button class="bx fin" data-b="vig"><div class="lbl"><b>TUPs obrigatórios hoje</b></div><div class="big">'+fmt(nVig)+'</div><div class="lbl">em <b style="color:var(--ink)">'+fmt(nLocV)+' localidades</b></div></button>'+
   '</div>'+
-  '<h2>O quadro geral</h2><p class="sub">Cada terminal está em uma só casa. A <b>linha</b> diz se a Anatel ainda obriga; a <b>coluna</b> diz em que pé está a migração para a Hughes. O número menor é quantos desses terminais constam no cadastro da Anatel. <b>Clique em uma casa para ver quais são.</b></p>'+
-  '<div class="card"><div style="overflow:auto"><table class="mx">'+mx+'</table></div></div>'+
-  '<details><summary>De onde vêm os dados e o que cada termo significa</summary>'+
+  '</details>'+
+  '<details class="dt"><summary>O quadro geral <span class="lbl">· obrigação × migração, terminal por terminal</span></summary><p class="sub">Cada terminal está em uma só casa. A <b>linha</b> diz se a Anatel ainda obriga; a <b>coluna</b> diz em que pé está a migração para a Hughes. O número menor é quantos desses terminais constam no cadastro da Anatel. <b>Clique em uma casa para ver quais são.</b></p>'+
+  '<div class="card"><div style="overflow:auto"><table class="mx">'+mx+'</table></div></div></details>'+
+  '<details class="dt"><summary>De onde vêm os dados e o que cada termo significa</summary>'+
    '<div class="src">'+
     '<div class="card"><h3>Lista oficial · Anatel</h3><b>'+fmt(R.nLista)+' localidades</b><p>'+esc(R.obrigacaoArq)+'. Define onde a Método deve manter orelhão. As coordenadas vêm do mapa do sistema, montado sobre esta lista. Ligação com a Hughes pelo CNL.</p></div>'+
     '<div class="card"><h3>Cadastro de TUPs · Anatel</h3><b>STFC_TUP, referência '+refTxt+'</b><p>O que está informado à Anatel (em nome da Oi, empresa antecessora) e o status de cada TUP. A Anatel não atualiza esses dados desde essa data. Inclui a planta histórica por localidade.</p></div>'+
@@ -311,7 +410,7 @@ function renderOverview(){
    '<dl class="gloss"><dt>TUP</dt><dd>Terminal de Uso Público: o orelhão.</dd><dt>CNL</dt><dd>Código da localidade usado pela Anatel.</dd>'+
    '<dt>Migrado</dt><dd>Já passado para a solução Hughes.</dd><dt>Planta Anatel</dt><dd>Quantidade de TUPs por localidade registrada pela Anatel mês a mês.</dd></dl>'+
   '</details>'+
-  '<details><summary>Limites desta análise (leia antes de usar os números)</summary><ul class="note">'+
+  '<details class="dt"><summary>Limites desta análise (leia antes de usar os números)</summary><ul class="note">'+
    '<li>A Anatel não atualiza esses dados desde '+refTxt+'. O status "ativo" reflete essa data.</li>'+
    '<li>A base Hughes é de '+esc(R.hughes.replace("Oi O&M ",""))+'. Quando Anatel e Hughes divergem, parte da diferença é só diferença de data.</li>'+
    '<li>"Deixou de ser obrigação" é uma conclusão por comparação (marca da Hughes × lista 10/2026). Deve ser validada pela diretoria antes de ser tratada como oficial.</li>'+
@@ -450,14 +549,45 @@ function openDr(){$("dr").classList.add("on");$("dr").setAttribute("aria-hidden"
 function closeDr(){$("dr").classList.remove("on");$("dr").setAttribute("aria-hidden","true");}
 
 /* ---------- navegação e eventos ---------- */
+/* ---------- etapa 2 (integração): "Onde agir primeiro" — municípios com mais localidades obrigatórias sem TUP ativo ---------- */
+const AF={uf:""};
+let agN=15;
+const MUNS=(()=>{const m={};
+  for(const r of LV){const k=r[1]+"|"+r[2]; const u=m[k]||(m[k]={k:k,uf:r[1],mun:r[2],loc:0,ok:0,fo:0,ni:0}); u.loc++; u[r[13]]=(u[r[13]]||0)+1;}
+  return Object.values(m).map(u=>(u.sem=u.fo+u.ni,u.p=u.loc?u.ok/u.loc*100:0,u))
+    .filter(u=>u.sem>0).sort((a,b)=>b.sem-a.sem||a.p-b.p||a.mun.localeCompare(b.mun));})();
+function blocoAgir(){
+  const ufs=[...new Set(MUNS.map(u=>u.uf))].sort();
+  return '<section class="mps">'+
+   '<div class="mgh"><span class="mgi" aria-hidden="true" style="background:linear-gradient(135deg,var(--crit),var(--s2))">!</span><div><h2>Onde agir primeiro</h2>'+
+    '<p class="sub">Municípios com mais localidades obrigatórias <b>sem nenhum TUP ativo</b> na Anatel ('+refTxt+'). É a fila de prioridade para o campo.</p></div></div>'+
+   '<div class="mpf"><label class="lbl" for="aguf">Estado</label><select id="aguf"><option value="">Todos os estados</option>'+ufs.map(u=>'<option'+(AF.uf===u?" selected":"")+'>'+u+'</option>').join("")+'</select><span class="lbl" id="agres"></span></div>'+
+   '<div class="card" style="padding:6px 8px"><div style="overflow:auto" id="agl"></div></div>'+
+  '</section>';
+}
+function listaAgir(){
+  const el=$("agl"); if(!el)return;
+  const ls=MUNS.filter(u=>!AF.uf||u.uf===AF.uf);
+  const tl=ls.reduce((a,u)=>a+u.sem,0);
+  $("agres").textContent=fmt(ls.length)+" municípios · "+fmt(tl)+" localidades sem TUP ativo";
+  if(!ls.length){el.innerHTML='<p class="lbl" style="padding:8px">Nenhum município com localidade sem TUP ativo.</p>';return;}
+  const cor=p=>p<35?"var(--crit)":p<55?"var(--warn-ink)":"var(--good)";
+  el.innerHTML='<table class="uft agt"><tr><th class="n">#</th><th>Município</th><th>UF</th><th class="n">Localidades obrigatórias</th><th class="n">Sem TUP ativo</th><th class="n">Só fora de operação</th><th class="n">Sem TUP informado</th><th class="n">Cumprimento</th></tr>'+
+   ls.slice(0,agN).map((u,i)=>'<tr><td class="n lbl">'+(i+1)+'</td><td><b>'+esc(u.mun)+'</b></td><td>'+esc(u.uf)+'</td><td class="n">'+fmt(u.loc)+'</td>'+
+    '<td class="n"><b>'+fmt(u.sem)+'</b></td><td class="n">'+fmt(u.fo)+'</td><td class="n">'+fmt(u.ni)+'</td>'+
+    '<td class="n pc"><span class="mb"><i style="width:'+u.p+'%;background:'+cor(u.p)+'"></i></span><b style="color:'+cor(u.p)+'">'+Math.round(u.p)+'%</b></td></tr>').join("")+'</table>'+
+   (ls.length>agN?'<button type="button" class="agm" id="agmais">Ver mais '+fmt(Math.min(15,ls.length-agN))+' (faltam '+fmt(ls.length-agN)+')</button>':'');
+}
 function go(id,preset){
   cur=id; page=0; sk=null; sd=1; F.q="";F.uf="";F.obr="";F.mig="";F.st="";F.sit="";
   if(preset)Object.assign(F,preset);
   closeDr(); renderNav();
-  if(id==="overview")renderOverview(); else if(id==="val")renderVal(); else renderList();
+  if(id==="overview"){renderOverview();listaAgir();} else if(id==="val")renderVal(); else renderList();
   $("main").scrollTop=0;
 }
 document.addEventListener("click",e=>{
+  if(e.target.id==="agmais"){agN+=15; listaAgir(); return;}
+  const uk=e.target.closest("th[data-uk]"); if(uk){const k=uk.dataset.uk; if(ufK===k)ufD=-ufD; else{ufK=k;ufD=k==="uf"?1:(k==="p"?1:-1);} $("uft").innerHTML=tabelaUF();return;}
   const nb=e.target.closest("[data-b]"); if(nb){go(nb.dataset.b);return;}
   const mc=e.target.closest("td.c[data-o]"); if(mc){go("all",{obr:mc.dataset.o,mig:mc.dataset.m});return;}
   if(e.target.closest("#x")){closeDr();return;}
@@ -471,7 +601,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDr();});
 document.addEventListener("input",e=>{if(e.target.id==="q"){F.q=e.target.value;page=0;drawTable();}});
-document.addEventListener("change",e=>{const id=e.target.id; if(["uf","obr","mig","st","sit"].includes(id)){F[id]=e.target.value;page=0;drawTable();}});
+document.addEventListener("change",e=>{const id=e.target.id; if(id==="aguf"){AF.uf=e.target.value; agN=15; listaAgir(); return;} if(["uf","obr","mig","st","sit"].includes(id)){F[id]=e.target.value;page=0;drawTable();}});
 const tip=$("tip");
 
 function exportCsv(){
