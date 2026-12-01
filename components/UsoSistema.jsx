@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gestaoPerfil, usoPlanilha, usoLer } from '@/lib/supabase';
+import { useSenhaEsquecida } from '@/lib/senha';
 import { analisarUso, porConsultor, faixaConf } from '@/lib/uso';
 import { chaveMun, fmtN } from '@/lib/acaoTups';
 import { UF_NOME } from '@/lib/geo';
@@ -31,6 +32,7 @@ const haQuanto = (iso) => {
 export default function UsoSistema({ onFechar, onVoltar }) {
   const [senha, setSenha] = useState(lerSessao);
   const [entrou, setEntrou] = useState(false);
+  useSenhaEsquecida(SESSAO, () => { setSenha(''); setEntrou(false); });
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
   useEffect(() => {
@@ -82,7 +84,7 @@ function Entrada({ onEntrou }) {
     try {
       const r = await gestaoPerfil(s);
       if (r === 'geral') onEntrou(s); else setErro(r === 'sem-banco' ? 'Banco não configurado (migração 015).' : 'Senha incorreta para este painel.');
-    } catch (err) { setErro('Não foi possível conferir a senha: ' + (err.message || err)); }
+    } catch (err) { setErro(err.bloqueado ? err.message : 'Não foi possível conferir a senha: ' + (err.message || err)); }
     setIndo(false);
   };
   return (

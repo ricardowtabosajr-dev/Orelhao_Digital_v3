@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { acaoEntrar, acaoLer, sdrLer, sdrEntrar, sdrSalvar, sdrDesfazer } from '@/lib/supabase';
+import { useSenhaEsquecida } from '@/lib/senha';
 import { UF_NOME } from '@/lib/geo';
 import {
   nk, chaveSdr, STATUS, STATUS_POR_ID, rotuloStatus, TEVE_CONTATO, codigoDaPlanilha, CARGOS, CAMPANHA,
@@ -28,6 +29,9 @@ const teveContato = (reg) => (reg?.acoes || []).some((a) => a.tipo === 'status' 
 export default function FerramentaSdr({ onFechar, onVoltarPainel, onMenu, orelhoes = [], inicial = null, onVerMunicipio }) {
   const [senha, setSenha] = useState(() => { try { return sessionStorage.getItem(SESSAO) || ''; } catch { return ''; } });
   const [ok, setOk] = useState(false);
+  const [aviso, setAviso] = useState('');
+  // a senha guardada deixou de valer (trocada no banco): para a leitura a cada 5 s e volta para a tela de senha
+  useSenhaEsquecida(SESSAO, () => { setSenha(''); setOk(false); setAviso('A senha guardada nesta aba não vale mais. Entre de novo.'); });
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
   useEffect(() => {
@@ -62,14 +66,14 @@ export default function FerramentaSdr({ onFechar, onVoltarPainel, onMenu, orelho
         )}
         {ok
           ? <Pesquisa senha={senha} orelhoes={orelhoes} inicial={inicial} onVerMunicipio={onVerMunicipio} onVoltarPainel={onVoltarPainel} />
-          : <Senha onOk={(s) => { try { sessionStorage.setItem(SESSAO, s); } catch {} setSenha(s); setOk(true); }} />}
+          : <Senha aviso={aviso} onOk={(s) => { try { sessionStorage.setItem(SESSAO, s); } catch {} setSenha(s); setOk(true); }} />}
       </section>
     </>
   );
 }
 
-function Senha({ onOk }) {
-  const [s, setS] = useState(''); const [erro, setErro] = useState(''); const [indo, setIndo] = useState(false);
+function Senha({ onOk, aviso = '' }) {
+  const [s, setS] = useState(''); const [erro, setErro] = useState(aviso); const [indo, setIndo] = useState(false);
   const entrar = async (e) => {
     e.preventDefault(); setErro(''); setIndo(true);
     try { const r = await acaoEntrar(s); if (r === 'ok') onOk(s); else setErro(r === 'senha' ? 'Senha incorreta.' : 'Banco não configurado.'); } catch (err) { setErro(err.message || String(err)); }

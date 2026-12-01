@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { gestaoPerfil } from '@/lib/supabase';
+import { useSenhaEsquecida } from '@/lib/senha';
 
 const TelefoneLog = dynamic(() => import('@/components/TelefoneLog'), { ssr: false });
 
@@ -77,15 +78,18 @@ function BotoesTopo({ onVoltar, onFechar }) {
 function useSenhaGestao(onFechar) {
   const [senha] = useState(lerSessao);
   const [ok, setOk] = useState(false);
+  const [erro, setErro] = useState('');
+  useSenhaEsquecida(SESSAO_GESTAO, onFechar); // deixou de valer em outra tela da aba
   useEffect(() => {
     if (!senha) { onFechar(); return; }
-    gestaoPerfil(senha).then((r) => { if (r === 'geral') setOk(true); else { esquecer(); onFechar(); } }).catch(() => setOk(true));
+    gestaoPerfil(senha).then((r) => { if (r === 'geral') setOk(true); else { esquecer(); onFechar(); } })
+      .catch((e) => { if (e?.bloqueado) setErro(e.message); else setOk(true); });
   }, [senha]); // eslint-disable-line react-hooks/exhaustive-deps
-  return ok ? senha : '';
+  return [ok ? senha : '', erro];
 }
 
 export default function GestaoGeral({ onAbrir, onFechar }) {
-  const senha = useSenhaGestao(onFechar);
+  const [senha, erroAcesso] = useSenhaGestao(onFechar);
   return (
     <>
       <div className="admin-fundo prop-fundo" />
@@ -95,7 +99,7 @@ export default function GestaoGeral({ onAbrir, onFechar }) {
           <span className="admin-selo">Área de gestão</span>
           <h2 className="gestao-hub-titulo">Painel de Gestão</h2>
           <p className="a2-note">Escolha a ferramenta.</p>
-          {!senha ? <p className="a2-note">Conferindo o acesso…</p> : (
+          {!senha ? <p className="a2-note">{erroAcesso || 'Conferindo o acesso…'}</p> : (
             <div className="gestao-grade">
               {ITENS.map((f) => (
                 <button key={f.id} id={`gestao-${f.id}`} type="button" className="admin-item" style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => onAbrir(f.id)}>
@@ -113,13 +117,13 @@ export default function GestaoGeral({ onAbrir, onFechar }) {
 
 // Log do telefone dentro do Painel de Gestão (mesma tela de /telefone/log, sem pedir outra senha)
 export function TelefoneLogGestao({ onVoltar, onFechar }) {
-  const senha = useSenhaGestao(onFechar);
+  const [senha, erroAcesso] = useSenhaGestao(onFechar);
   return (
     <>
       <div className="admin-fundo prop-fundo" />
       <section className="prop-tela acao-tela a2-tela gestao-tela" role="dialog" aria-label="Log do telefone">
         <BotoesTopo onVoltar={onVoltar} onFechar={onFechar} />
-        {senha ? <TelefoneLog senhaInicial={senha} embutido /> : <main className="a2"><p className="a2-note">Conferindo o acesso…</p></main>}
+        {senha ? <TelefoneLog senhaInicial={senha} embutido /> : <main className="a2"><p className="a2-note">{erroAcesso || 'Conferindo o acesso…'}</p></main>}
       </section>
     </>
   );

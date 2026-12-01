@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { acaoEntrar, acaoLer, acaoGravar, acaoDesfazer, sdrLer } from '@/lib/supabase';
+import { useSenhaEsquecida } from '@/lib/senha';
 import {
   lerArquivo, snapshotUtil, montarModelo, indices, calcMetricas, calcExtras, distribuicao, distSdr, distPipeline,
   distRegional, campanhas, relatorioPropostas, listaConferencia, aplicarFiltros, opcoes, cicloGestor, consultoresPainel,
@@ -30,6 +31,9 @@ export default function AcaoTups({ onFechar, onVoltar, onAbrirSdr }) {
   const [senha, setSenha] = useState(lerSessao);
   const [entrou, setEntrou] = useState(false);
   const [semBanco, setSemBanco] = useState(false);
+  const [aviso, setAviso] = useState('');
+  // a senha guardada deixou de valer (trocada no banco): volta para a tela de senha
+  useSenhaEsquecida(SESSAO, () => { setSenha(''); setEntrou(false); setAviso('A senha guardada nesta aba não vale mais. Entre de novo.'); });
   // os botões vão para a faixa principal do topo (espaço reservado em Home)
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
@@ -77,15 +81,15 @@ export default function AcaoTups({ onFechar, onVoltar, onAbrirSdr }) {
         )}
         {entrou
           ? <Painel senha={senha} semBanco={semBanco} abrirSdr={onAbrirSdr} />
-          : <Entrada onEntrou={(s, sb) => { try { sessionStorage.setItem(SESSAO, s); } catch {} setSenha(s); setSemBanco(sb); setEntrou(true); }} />}
+          : <Entrada aviso={aviso} onEntrou={(s, sb) => { try { sessionStorage.setItem(SESSAO, s); } catch {} setSenha(s); setSemBanco(sb); setEntrou(true); }} />}
       </section>
     </>
   );
 }
 
-function Entrada({ onEntrou }) {
+function Entrada({ onEntrou, aviso = '' }) {
   const [s, setS] = useState('');
-  const [erro, setErro] = useState('');
+  const [erro, setErro] = useState(aviso);
   const [indo, setIndo] = useState(false);
   const entrar = async (e) => {
     e.preventDefault(); setErro(''); setIndo(true);
@@ -93,7 +97,7 @@ function Entrada({ onEntrou }) {
       const r = await acaoEntrar(s);
       if (r === 'senha') setErro('Senha incorreta.');
       else onEntrou(s, r === 'sem-banco');
-    } catch (err) { setErro('Não foi possível conferir a senha: ' + (err.message || err)); }
+    } catch (err) { setErro(err.bloqueado ? err.message : 'Não foi possível conferir a senha: ' + (err.message || err)); }
     setIndo(false);
   };
   return (

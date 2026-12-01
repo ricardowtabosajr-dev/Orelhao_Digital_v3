@@ -6,7 +6,7 @@
 // Gestão, pela senha de gestão geral (migração 016), passada em senhaInicial (embutido = sem tela cheia).
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { telefoneLogLer } from '@/lib/supabase';
 
 const NOMES = {
   abertura: 'Abriu o discador', aparelho: 'Aparelho', 'permissao-microfone': 'Permissão do microfone (antes de ligar)',
@@ -116,14 +116,15 @@ export default function TelefoneLog({ senhaInicial = '', embutido = false }) {
   const carregar = async (s = senha) => {
     if (!s) return;
     setCarregando(true);
-    const { data, error } = await supabase.rpc('telefone_log_ler', { p_senha: s, p_limite: 60 });
-    setCarregando(false);
-    if (error) {
+    let data;
+    try { data = await telefoneLogLer(s, 60); } catch (error) {
+      setCarregando(false);
       setErro(/telefone_log_ler|PGRST202|does not exist|Could not find/i.test(error.message || '')
         ? 'O banco ainda não tem o log: rode supabase/migrations/013_telefone_log.sql no Supabase.'
-        : 'Erro ao ler: ' + error.message);
+        : error.bloqueado ? error.message : 'Erro ao ler: ' + error.message);
       return;
     }
+    setCarregando(false);
     if (data == null) { setErro('Senha incorreta (ou a senha do log ainda não foi cadastrada no Supabase).'); setEntrou(false); return; }
     setErro(''); setEntrou(true); setSessoes(data);
     setAtualizado(new Date().toLocaleTimeString('pt-BR'));

@@ -34,7 +34,7 @@ export default function GestaoEntrada({ onAbrir, onCancelar }) {
       const p = PERFIS[r];
       if (p) { try { sessionStorage.setItem(p.sessao, s); } catch {} onAbrir(p.tela); return; }
       setErro(r === 'sem-banco' ? 'Banco ainda não configurado (migração 015).' : r === 'senha' ? 'Senha incorreta.' : 'Esta senha ainda não tem um painel.');
-    } catch (err) { setErro('Não foi possível conferir a senha: ' + (err.message || err)); }
+    } catch (err) { setErro(err.bloqueado ? err.message : 'Não foi possível conferir a senha: ' + (err.message || err)); }
     setIndo(false);
   };
 
