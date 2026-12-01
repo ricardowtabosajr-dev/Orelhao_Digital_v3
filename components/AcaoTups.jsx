@@ -44,7 +44,8 @@ export default function AcaoTups({ onFechar, onVoltar, onAbrirSdr }) {
     if (!s) return;
     acaoEntrar(s).then((r) => { if (r === 'ok' || r === 'sem-banco') { setSemBanco(r === 'sem-banco'); setEntrou(true); } }).catch(() => {});
   }, []);
-  const sair = () => { try { sessionStorage.removeItem(SESSAO); } catch {} setSenha(''); setEntrou(false); };
+  // Sair: esquece a senha e volta para o mapa (tela inicial)
+  const sair = () => { try { sessionStorage.removeItem(SESSAO); } catch {} setSenha(''); setEntrou(false); onFechar(); };
 
   return (
     <>
@@ -63,7 +64,7 @@ export default function AcaoTups({ onFechar, onVoltar, onAbrirSdr }) {
               <span className="rotulo">Menu</span>
             </button>
             {entrou && (
-              <button type="button" className="cta" onClick={sair} title="Sair (pede a senha de novo)">
+              <button type="button" className="cta" onClick={sair} title="Sair e voltar ao mapa">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 <span className="rotulo">Sair</span>
               </button>

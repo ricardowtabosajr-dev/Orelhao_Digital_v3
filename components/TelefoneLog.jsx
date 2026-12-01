@@ -2,7 +2,8 @@
 
 // Consulta da caixa-preta do discador (/telefone/log): mostra as sessões mais recentes, cada
 // uma como linha do tempo, com os problemas destacados. Lê pela função telefone_log_ler
-// (migração 013), protegida pela senha 'log_password' do app_config.
+// (migração 013), protegida pela senha 'log_password' do app_config — ou, dentro do Painel de
+// Gestão, pela senha de gestão geral (migração 016), passada em senhaInicial (embutido = sem tela cheia).
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -100,8 +101,8 @@ function textoDados(e) {
 const hora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const duracao = (a, b) => { const s = Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`; };
 
-export default function TelefoneLog() {
-  const [senha, setSenha] = useState('');
+export default function TelefoneLog({ senhaInicial = '', embutido = false }) {
+  const [senha, setSenha] = useState(senhaInicial);
   const [entrou, setEntrou] = useState(false);
   const [sessoes, setSessoes] = useState([]);
   const [erro, setErro] = useState('');
@@ -128,6 +129,8 @@ export default function TelefoneLog() {
     setAtualizado(new Date().toLocaleTimeString('pt-BR'));
   };
 
+  useEffect(() => { if (senhaInicial) carregar(senhaInicial); }, [senhaInicial]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!entrou || !aoVivo) return undefined;
     const t = setInterval(() => carregar(), 10000);
@@ -140,7 +143,7 @@ export default function TelefoneLog() {
 
   if (!entrou) {
     return (
-      <div className="tlog-wrap">
+      <div className={`tlog-wrap ${embutido ? 'tlog-embutido' : ''}`}>
         <form className="tlog-entrar" onSubmit={(e) => { e.preventDefault(); carregar(); }}>
           <h1>Log do discador</h1>
           <p>Linha do tempo das ligações feitas pelo QR Code.</p>
@@ -153,7 +156,7 @@ export default function TelefoneLog() {
   }
 
   return (
-    <div className="tlog-wrap">
+    <div className={`tlog-wrap ${embutido ? 'tlog-embutido' : ''}`}>
       <div className="tlog-topo">
         <h1>Log do discador</h1>
         <div className="tlog-acoes">

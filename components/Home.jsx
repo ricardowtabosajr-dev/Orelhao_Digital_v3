@@ -10,10 +10,15 @@ import TvRua, { TV_RUA_MS } from '@/components/TvRua';
 import InstalarApp from '@/components/InstalarApp';
 import MunicipioCartoes, { usePlanilhaAcao } from '@/components/MunicipioCartoes';
 import { chaveMun as chaveMunAcao } from '@/lib/acaoTups';
+import { iniciarUso, registrarUso } from '@/lib/usoLog';
 // gerador de propostas (Administração): carregado só quando for aberto (inclui o gerador de Word)
 const Propostas = dynamic(() => import('@/components/Propostas'), { ssr: false });
 const AcaoTups = dynamic(() => import('@/components/AcaoTups'), { ssr: false });
 const FerramentaSdr = dynamic(() => import('@/components/FerramentaSdr'), { ssr: false });
+const UsoSistema = dynamic(() => import('@/components/UsoSistema'), { ssr: false });
+const GestaoEntrada = dynamic(() => import('@/components/GestaoEntrada'), { ssr: false });
+const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: false });
+const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 
 const ALTURA_CAMERA = 2.5; // metros, câmera do carro do Street View
 
@@ -189,8 +194,12 @@ const TV_TEMPO = {
   voltando: 2000,
 };
 
+// telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog'];
+
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
-// (cor = cor do cartão; senha = pede a senha do SDR)
+// (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
+// conforme a senha digitada — components/GestaoEntrada.jsx)
 const ADMIN_FUNCOES = [
   {
     id: 'propostas', nome: 'Propostas', desc: 'Gerar proposta Word e baixar materiais de apoio', cor: '#5cc3c5', cor2: '#2f9496',
@@ -206,12 +215,23 @@ const ADMIN_FUNCOES = [
     ),
   },
   {
-    id: 'acao', nome: 'Ação TUPs', desc: 'Painel gerencial da ação comercial: funil, propostas e equipe', cor: '#fbbf24', cor2: '#f97316', senha: true,
+    id: 'acao', nome: 'Ação TUPs', desc: 'Painel gerencial da ação comercial: funil, propostas e equipe', cor: '#fbbf24', cor2: '#f97316', senha: true, gestao: true,
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <rect x="9" y="9" width="46" height="46" rx="6" fill="#fff" />
         <rect x="16" y="34" width="7" height="14" rx="1.5" fill="#fbbf24" /><rect x="28.5" y="26" width="7" height="22" rx="1.5" fill="#f97316" /><rect x="41" y="18" width="7" height="30" rx="1.5" fill="#0d3b3c" />
         <path d="M16 27l12-8 8 4 12-9" stroke="#2f9496" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><circle cx="48" cy="14" r="2.6" fill="#2f9496" />
+      </svg>
+    ),
+  },
+  {
+    id: 'uso', nome: 'Uso do sistema', desc: 'Quem usa o mapa, de onde e o que consulta (cruzado com a planilha)', cor: '#a78bfa', cor2: '#6d28d9', senha: true, gestao: true,
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="23" fill="#fff" />
+        <circle cx="25" cy="27" r="6" fill="#6d28d9" /><path d="M14 44c1.5-6.5 6-10 11-10s9.5 3.5 11 10" fill="#a78bfa" />
+        <path d="M38 22l3 6 6.5 1-4.7 4.6 1.1 6.4-5.9-3.1" fill="#fbbf24" />
+        <circle cx="44" cy="44" r="7" fill="#0d3b3c" /><path d="M41 44l2 2 4-4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -939,6 +959,20 @@ export default function Home({ regioes = false, novidades = false, tv = false })
   const [adminTela, setAdminTela] = useState(null); // tela aberta a partir do painel (ex.: 'propostas')
   const [propostaInicial, setPropostaInicial] = useState(null); // proposta aberta já preenchida (vinda da Ação TUPs)
   const [sdrInicial, setSdrInicial] = useState(null); // município aberto direto na Ferramenta SDR
+  const [gestaoPedir, setGestaoPedir] = useState(false); // janela de senha do botão Gestão
+
+  // Uso do sistema (Administração › Uso do sistema): registro silencioso do que é consultado,
+  // sem nada na tela; o painel cruza com a planilha da Ação TUPs (migração 014). Modo TV não registra.
+  useEffect(() => { if (!tv && iniciarUso()) registrarUso('abertura', { dados: { tela: `${innerWidth}x${innerHeight}`, pagina: location.pathname } }); }, [tv]);
+  useEffect(() => { if (!tv && uf && !municipio) registrarUso('estado', { uf }); }, [tv, uf, municipio]);
+  useEffect(() => { if (!tv && ufMapa && !uf) registrarUso('estado', { uf: ufMapa, dados: { pelo: 'mapa' } }); }, [tv, ufMapa, uf]);
+  useEffect(() => { if (!tv && macro?.uf && !municipio) registrarUso('regiao', { uf: macro.uf, dados: { regiao: macro.nome } }); }, [tv, macro, municipio]);
+  useEffect(() => { if (!tv && uf && municipio) registrarUso('municipio', { uf, municipio }); }, [tv, uf, municipio]);
+  useEffect(() => {
+    if (!tv && selected) registrarUso('orelhao', { uf: selected.uf, municipio: selected.municipio, dados: { localidade: selected.localidade } });
+  }, [tv, selected]);
+  useEffect(() => { if (!tv && semTups) registrarUso('busca', { dados: { texto: String(semTups.nome).slice(0, 60), achou: false } }); }, [tv, semTups]);
+  useEffect(() => { if (!tv && adminTela) registrarUso('admin', { dados: { funcao: adminTela } }); }, [tv, adminTela]);
   useEffect(() => {
     if (!admin) return;
     const esc = (e) => { if (e.key === 'Escape') setAdmin(false); };
@@ -1309,8 +1343,8 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {/* Controles superiores */}
       <div className={`topbar ${booted ? 'in' : ''}`}>
         {/* Ação TUPs aberta: os botões dela entram aqui (Ferramenta - SDR, Menu, Sair, Fechar) */}
-        {(adminTela === 'acao' || adminTela === 'sdr') && <div key={adminTela} id="topbar-acao" className="topbar-acao" />}
-        {adminTela !== 'acao' && adminTela !== 'sdr' && <>
+        {TELAS_TOPO.includes(adminTela) && <div key={adminTela} id="topbar-acao" className="topbar-acao" />}
+        {!TELAS_TOPO.includes(adminTela) && <>
         <div className="seg glass">
           {[['cluster', 'Agrupado'], ['points', 'Pontos'], ['localizados', 'Localizados']].map(([id, l]) => (
             <button key={id} id={`modo-${id}`} className={mode === id ? 'on' : ''} onClick={() => trocarModo(id)}>{l}</button>
@@ -1338,11 +1372,15 @@ export default function Home({ regioes = false, novidades = false, tv = false })
               <span className="admin-selo">Área administrativa</span>
               <h2>Administração</h2>
             </div>
+            <button type="button" id="admin-gestao" className="admin-gestao" onClick={() => setGestaoPedir(true)} title="Painéis de gestão (pede senha)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" strokeWidth="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" /></svg>
+              Gestão
+            </button>
             <button type="button" className="admin-x" onClick={() => setAdmin(false)} aria-label="Fechar" title="Fechar (Esc)">×</button>
           </header>
-          {ADMIN_FUNCOES.length ? (
+          {ADMIN_FUNCOES.some((f) => !f.gestao) ? (
             <div className="admin-grade">
-              {ADMIN_FUNCOES.map((f) => (
+              {ADMIN_FUNCOES.filter((f) => !f.gestao).map((f) => (
                 <button key={f.id} id={`admin-${f.id}`} type="button" className="admin-item" style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => { setAdmin(false); setAdminTela(f.id); }}>
                   <i className="admin-icone">{f.icone}</i>
                   <span className="admin-txt">
@@ -1379,6 +1417,14 @@ export default function Home({ regioes = false, novidades = false, tv = false })
             setAdminTela('propostas');
           }} />
       )}
+      {gestaoPedir && (
+        <GestaoEntrada onCancelar={() => setGestaoPedir(false)}
+          onAbrir={(tela) => { setGestaoPedir(false); setAdmin(false); setAdminTela(tela); }} />
+      )}
+      {/* Painel de Gestão (senha de gestão geral): ícones das ferramentas; cada uma volta para ele */}
+      {adminTela === 'gestao' && <GestaoGeral onAbrir={(id) => setAdminTela(id)} onFechar={() => setAdminTela(null)} />}
+      {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
           onFechar={() => { setAdminTela(null); setSdrInicial(null); }}

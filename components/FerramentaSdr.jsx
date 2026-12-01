@@ -36,7 +36,8 @@ export default function FerramentaSdr({ onFechar, onVoltarPainel, onMenu, orelho
     return () => removeEventListener('keydown', esc);
   }, [onFechar]);
   useEffect(() => { if (senha) acaoEntrar(senha).then((r) => r === 'ok' && setOk(true)).catch(() => {}); /* eslint-disable-next-line */ }, []);
-  const sair = () => { grava(NOME_KEY, ''); onMenu(); };
+  // Sair: desmarca o nome, esquece a senha e volta para o mapa (tela inicial)
+  const sair = () => { grava(NOME_KEY, ''); try { sessionStorage.removeItem(SESSAO); } catch {} onMenu(); };
 
   return (
     <>
@@ -48,7 +49,7 @@ export default function FerramentaSdr({ onFechar, onVoltarPainel, onMenu, orelho
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <span className="rotulo">Voltar ao painel</span>
             </button>
-            <button type="button" className="cta" onClick={sair} title="Sair (desmarca o seu nome)">
+            <button type="button" className="cta" onClick={sair} title="Sair e voltar ao mapa">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <span className="rotulo">Sair</span>
             </button>
