@@ -18,7 +18,7 @@ const SESSAO = SESSAO_GESTAO;
 const lerSessao = () => { try { return sessionStorage.getItem(SESSAO) || ''; } catch { return ''; } };
 const PERIODOS = [[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias']];
 const ABAS = [['tempo', 'Linha do tempo'], ['consultores', 'Por consultor'], ['aparelhos', 'Aparelhos']];
-const NOME_ADMIN = { propostas: 'Propostas', acao: 'Ação TUPs', sdr: 'Ferramenta SDR', uso: 'Uso do sistema' };
+const NOME_ADMIN = { propostas: 'Propostas', acao: 'Ação TUPs', sdr: 'Ferramenta SDR', uso: 'Uso do sistema', revista: 'Revista digital' };
 
 const dataHora = (iso) => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 const haQuanto = (iso) => {
@@ -198,7 +198,7 @@ function oQue(e) {
   if (e.tp === 'municipio') return `Município: ${e.mun}/${e.uf}`;
   if (e.tp === 'orelhao') return `Orelhão: ${e.d?.localidade || ''} · ${e.mun}/${e.uf}`;
   if (e.tp === 'busca') return `Buscou “${e.d?.texto || ''}” (não está na base)`;
-  if (e.tp === 'admin') return `Administração › ${NOME_ADMIN[e.d?.funcao] || e.d?.funcao || ''}`;
+  if (e.tp === 'admin') return `Apoio › ${NOME_ADMIN[e.d?.funcao] || e.d?.funcao || ''}`;
   return e.tp;
 }
 
@@ -223,7 +223,7 @@ function LinhaTempo({ eventos, apPorId, porMun }) {
     <div className="a2-card uso-card">
       <div className="uso-filtro">
         <label><input type="radio" checked={filtro === 'consultas'} onChange={() => setFiltro('consultas')} /> Aberturas e municípios</label>
-        <label><input type="radio" checked={filtro === 'tudo'} onChange={() => setFiltro('tudo')} /> Tudo (estados, regiões, Administração)</label>
+        <label><input type="radio" checked={filtro === 'tudo'} onChange={() => setFiltro('tudo')} /> Tudo (estados, regiões, Apoio)</label>
       </div>
       <div className="uso-tabela-rola">
         <table className="uso-tabela">

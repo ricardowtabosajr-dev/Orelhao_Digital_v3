@@ -2149,3 +2149,124 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .obrig-arquivo { position: relative; display: block; text-align: center; background: #2d8a8a; color: #fff; border-radius: 8px; padding: 12px; font-weight: 800; cursor: pointer; }
 .obrig-arquivo.off { opacity: .55; cursor: default; }
 .obrig-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---- Gestão › Revista digital (components/Revista.jsx) ---- */
+.revista-tela { width: min(1600px, calc(100vw - 2rem)); }
+.rv { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; user-select: none;
+  background: radial-gradient(120% 90% at 50% 40%, #16324a 0%, #0a1626 55%, #060d18 100%); }
+.rv-cheia { background: radial-gradient(120% 90% at 50% 40%, #1b3a55 0%, #0a1626 60%, #04080f 100%); }
+.rv-topo { position: relative; z-index: 10; background: rgba(9, 18, 33, 0.92); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid rgba(92, 195, 197, 0.18); }
+.rv-titulo { display: grid; line-height: 1.2; min-width: 0; }
+.rv-titulo b { font: 800 17px/1.2 'Montserrat', var(--font-sans), sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-titulo small { color: #8fc9ca; font-size: 12px; letter-spacing: 0.06em; }
+.rv-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+.rv-bt { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700;
+  color: #dff4f4; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(92, 195, 197, 0.3); cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.rv-bt:hover:not(:disabled) { background: rgba(92, 195, 197, 0.18); border-color: #5cc3c5; }
+.rv-bt.on { background: #2d8a8a; border-color: #5cc3c5; color: #fff; }
+.rv-bt:disabled { opacity: 0.35; cursor: default; }
+.rv-palco { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; margin: 22px 70px 10px; }
+.rv-livro { position: relative; touch-action: none; cursor: grab; transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.rv-palco { animation: rv-abre 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rv-livro:active { cursor: grabbing; }
+@keyframes rv-abre { from { opacity: 0; transform: translateY(24px) scale(0.94); } }
+.rv-sombra-livro { position: absolute; top: 0; bottom: 0; border-radius: 3px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), 0 10px 20px rgba(0, 0, 0, 0.35);
+  transition: left 0.75s cubic-bezier(0.45, 0.05, 0.25, 1), right 0.75s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.rv-folha { position: absolute; top: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform;
+  transition: transform 0.22s ease-out; }
+.rv-folha.gira { transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.rv-folha.arrasta { transition: none; }
+.rv-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #f4f1ea; }
+.rv-face img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
+.rv-verso { transform: rotateY(180deg); }
+.rv-frente { border-radius: 0 3px 3px 0; }
+.rv-verso { border-radius: 3px 0 0 3px; }
+.rv-papel { width: 100%; height: 100%; background: linear-gradient(90deg, #ece7dc, #f6f3ec 40%, #f1ede4); }
+/* sombra da lombada: na página da direita fica à esquerda; na da esquerda, à direita */
+.rv-dobra { position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
+.rv-frente .rv-dobra { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.1) 35%, transparent); }
+.rv-verso .rv-dobra { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.1) 35%, transparent); }
+.rv-livro.simples .rv-dobra { width: 4%; opacity: 0.6; }
+.rv-luz { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.3s;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.35) 70%, rgba(255, 255, 255, 0.12)); }
+.rv-verso .rv-luz { background: linear-gradient(270deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.3) 70%, rgba(255, 255, 255, 0.1)); }
+.rv-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; z-index: 5;
+  color: #fff; background: rgba(45, 138, 138, 0.85); border: 1px solid #5cc3c5; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s, opacity 0.2s, background 0.2s; }
+.rv-seta:hover:not(:disabled) { background: #2d8a8a; transform: translateY(-50%) scale(1.08); }
+.rv-seta:disabled { opacity: 0; pointer-events: none; }
+.rv-seta.ant { left: -62px; } .rv-seta.prox { right: -62px; }
+.rv-rodape { position: relative; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px 18px 14px; }
+.rv-rotulo { flex-shrink: 0; min-width: 130px; font: 700 14px/1 'Montserrat', var(--font-sans), sans-serif; color: #fff; }
+.rv-trilho { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.rv-trilho i { display: block; height: 100%; background: linear-gradient(90deg, #2d8a8a, #5cc3c5); transition: width 0.75s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.rv-dica { flex-shrink: 0; color: #8fb3b4; font-size: 12px; }
+.rv-miniaturas, .rv-zoom { position: absolute; inset: 0; z-index: 400; background: rgba(3, 8, 16, 0.86); backdrop-filter: blur(4px); animation: admin-fade 0.2s ease both; }
+.rv-miniaturas { display: grid; place-items: center; padding: 18px; }
+.rv-mini-caixa { width: min(980px, 100%); max-height: 100%; overflow: auto; background: #0e1c2e; border: 1px solid rgba(92, 195, 197, 0.35); border-radius: 16px; padding: 16px; }
+.rv-mini-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: #fff; font-size: 15px; }
+.rv-mini-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; }
+.rv-mini { display: grid; gap: 6px; padding: 0; background: none; border: 0; cursor: pointer; color: #b9dcdd; font: inherit; font-size: 12px; }
+.rv-mini img { width: 100%; aspect-ratio: 1400 / 1964; object-fit: cover; border-radius: 4px; border: 2px solid transparent; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); transition: transform 0.2s, border-color 0.2s; }
+.rv-mini:hover img { transform: translateY(-3px); border-color: rgba(92, 195, 197, 0.6); }
+.rv-mini.on img { border-color: #5cc3c5; } .rv-mini.on { color: #fff; font-weight: 700; }
+.rv-zoom { display: flex; flex-direction: column; }
+.rv-zoom-barra { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; color: #fff; font-weight: 700; font-size: 14px; }
+.rv-zoom-rolagem { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 0 12px 24px; cursor: zoom-out; }
+.rv-zoom-rolagem img { width: min(1100px, 100%); height: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); border-radius: 3px; cursor: default; animation: admin-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.revista-tela:fullscreen { width: 100vw; height: 100vh; inset: 0; border-radius: 0; }
+@media (max-width: 760px) {
+  .rv-palco { margin: 14px 10px 6px; }
+  .rv-seta { display: none; }
+  .rv-topo { padding: 10px 12px; }
+  .rv-bt span { display: none; }
+  .rv-dica { display: none; }
+  .rv-rotulo { min-width: 0; }
+}
+/* Revista com papel curvo (components/RevistaCurva.jsx, lib/folhear.js) */
+.rv-palco-gl { margin: 0; }
+.rv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.rv-canvas:active { cursor: grabbing; }
+.rv-palco-gl .rv-seta.ant { left: 14px; } .rv-palco-gl .rv-seta.prox { right: 14px; }
+/* Revista 3D aberta pelo menu Administração: por cima de tudo (mapa, estados, topo) */
+.rv-sobre-fundo { position: fixed; inset: 0; z-index: 1500; background: rgba(3, 8, 16, 0.78); backdrop-filter: blur(6px); animation: admin-fade 0.25s ease both; }
+.rv-sobre { position: fixed; inset: 14px; z-index: 1501; display: flex; flex-direction: column; overflow: hidden; color: #e8f6f6; border-radius: 18px;
+  background: #091221; border: 1px solid rgba(92, 195, 197, 0.4); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  animation: admin-entra 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rv-sobre:fullscreen { inset: 0; border-radius: 0; border: 0; }
+.rv-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: rgba(92, 195, 197, 0.3); }
+.rv-bt.rv-fechar { width: 36px; padding: 0; justify-content: center; }
+.rv-bt.rv-fechar:hover { background: rgba(239, 68, 68, 0.25); border-color: #f87171; }
+@media (max-width: 760px) { .rv-sobre { inset: 0; border-radius: 0; border: 0; } }
+/* barra da Revista 3D no mesmo padrão do cabeçalho do sistema (.banner-metodo e seus botões) */
+.rv-sobre .rv-topo { padding: 14px 20px; border-bottom: 1px solid rgba(92, 195, 197, 0.6);
+  background:
+    radial-gradient(120% 140% at 50% -40%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(90deg, #1f7476 0%, #2a8a8c 30%, #2f9496 50%, #2a8a8c 70%, #1f7476 100%);
+  box-shadow: 0 10px 26px rgba(5, 12, 22, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.rv-sobre .rv-topo::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(184, 240, 241, 0.85), transparent); }
+.rv-sobre .rv-titulo b { font-size: 18px; color: #fff; text-shadow: 0 1px 2px rgba(10, 22, 38, 0.35); }
+.rv-sobre .rv-titulo small { color: #cdeeee; }
+.rv-sobre .rv-bt { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #e8f8f8; color: #13585a; box-shadow: 0 4px 14px rgba(10, 22, 38, 0.3); transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+.rv-sobre .rv-bt:hover:not(:disabled) { background: #fff; border-color: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+.rv-sobre .rv-bt.on { background: #fff; color: #13585a; box-shadow: 0 0 0 2px rgba(92, 195, 197, 0.9), 0 4px 14px rgba(10, 22, 38, 0.3); }
+.rv-sobre .rv-bt.rv-fechar { width: 38px; padding: 0; }
+.rv-sobre .rv-bt.rv-fechar:hover { background: #fff; color: #b91c1c; }
+.rv-sobre .rv-sep { background: rgba(232, 248, 248, 0.45); }
+/* janelas de dentro (miniaturas, ampliar): mesmos botões claros */
+.rv-sobre .rv-mini-topo .rv-bt, .rv-sobre .rv-zoom-barra .rv-bt { background: #e8f8f8; color: #13585a; }
+@media (max-width: 760px) {
+  .rv-sobre .rv-topo { padding: 10px 12px; }
+  .rv-sobre .rv-bt { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .rv-sobre .rv-titulo b { font-size: 15px; }
+}
+/* menu Administração: só ícone e nome, em blocos lado a lado (cabem mais funções sem esticar o menu) */
+.admin-grade-icones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.admin-grade-icones .admin-item { flex-direction: column; justify-content: center; gap: 0.6rem; padding: 0.95rem 0.5rem 0.85rem; text-align: center; min-height: 118px; }
+.admin-grade-icones .admin-icone { width: 54px; height: 54px; border-radius: 15px; }
+.admin-grade-icones .admin-icone svg { width: 40px; height: 40px; }
+.admin-grade-icones .admin-txt { flex: none; }
+.admin-grade-icones .admin-item b { font-size: 0.9rem; line-height: 1.2; }
+@media (max-width: 380px) { .admin-grade-icones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

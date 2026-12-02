@@ -63,7 +63,7 @@ export default function AcaoTups({ onFechar, onVoltar, onAbrirSdr }) {
                 <span className="rotulo">Ferramenta - SDR</span>
               </button>
             )}
-            <button type="button" className="cta" onClick={onVoltar} title="Voltar à Administração">
+            <button type="button" className="cta" onClick={onVoltar} title="Voltar ao Apoio">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /></svg>
               <span className="rotulo">Menu</span>
             </button>

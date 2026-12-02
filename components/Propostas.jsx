@@ -68,7 +68,7 @@ export default function Propostas({ onFechar, onVoltar, contexto = null, orelhoe
   }, [onFechar]);
 
   const voltar = tela === 'inicio' || inicial ? onVoltar : () => setTela('inicio');
-  const rotuloVoltar = inicial?.de === 'acao' ? 'Ação TUPs' : tela === 'inicio' ? 'Administração' : 'Propostas';
+  const rotuloVoltar = inicial?.de === 'acao' ? 'Ação TUPs' : tela === 'inicio' ? 'Apoio' : 'Propostas';
   return (
     <>
       <div className="admin-fundo prop-fundo" /* clicar fora não fecha: só pelos botões (evita perder o que está sendo feito) */ />
@@ -76,7 +76,7 @@ export default function Propostas({ onFechar, onVoltar, contexto = null, orelhoe
         <header className="prop-topo">
           <button type="button" className="prop-voltar" onClick={voltar}>‹ {rotuloVoltar}</button>
           <div className="prop-titulo">
-            <span className="admin-selo">Administração</span>
+            <span className="admin-selo">Apoio</span>
             <h2>{tela === 'gerar' ? 'Gerar proposta Word' : tela === 'materiais' ? 'Materiais para download' : 'Proposta comercial'}</h2>
             <p>{tela === 'gerar' ? 'Modelo padrão “Proposta BASE PARA ENVIO” — preencha os campos e baixe o .docx.'
               : tela === 'materiais' ? 'Apresentação, vídeos e documentos de apoio à proposta.'

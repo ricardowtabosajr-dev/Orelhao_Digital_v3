@@ -20,6 +20,7 @@ const GestaoEntrada = dynamic(() => import('@/components/GestaoEntrada'), { ssr:
 const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: false });
 const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
+const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
 const ALTURA_CAMERA = 2.5; // metros, câmera do carro do Street View
 
@@ -212,6 +213,18 @@ const ADMIN_FUNCOES = [
         <rect x="20" y="24" width="23" height="2.4" rx="1.2" fill="#9cc9ca" /><rect x="20" y="30" width="19" height="2.4" rx="1.2" fill="#9cc9ca" />
         <path d="M20 45c3-3 5 2 8-1s4-2 6 0" stroke="#0d3b3c" strokeWidth="2" strokeLinecap="round" />
         <circle cx="41" cy="45" r="6.5" fill="#fbbf24" /><path d="M41 41l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fff7d6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'revista', nome: 'Revista digital', desc: 'Cidades Conectadas: folheie a revista do Grupo Método como se fosse de papel', cor: '#a78bfa', cor2: '#6d28d9',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M10 14c7-1 15 0 21 4v33c-6-4-14-5-21-4Z" fill="#fff" />
+        <path d="M33 18c5-3 12-4 18-4 0 9-2 20-8 29-3 4-7 7-10 8Z" fill="#ede9fe" />
+        <path d="M33 18v33" stroke="#6d28d9" strokeWidth="2.5" />
+        <path d="M15 22h11M15 28h11M15 34h8" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M51 14c-1 12-5 24-14 33" stroke="#6d28d9" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -1359,7 +1372,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
         {/* no lugar do antigo "Perto de mim": abre o painel de administração */}
         <button id="admin" className={`cta ${admin ? 'aberto' : ''}`} onClick={() => setAdmin((v) => !v)} aria-expanded={admin} aria-controls="admin-painel">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="2" /></svg>
-          <span className="rotulo">Administração</span>
+          <span className="rotulo">Apoio</span>
         </button>
         </>}
       </div>
@@ -1367,35 +1380,41 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {/* Painel de administração: as funções entram em ADMIN_FUNCOES (cada uma vira um bloco) */}
       {admin && <div className="admin-fundo" onClick={() => setAdmin(false)} />}
       {admin && (
-        <section id="admin-painel" className="admin-painel" role="dialog" aria-label="Administração">
+        <section id="admin-painel" className="admin-painel" role="dialog" aria-label="Apoio">
           <header>
             <div>
-              <span className="admin-selo">Área administrativa</span>
-              <h2>Administração</h2>
+              <span className="admin-selo">Área de apoio</span>
+              <h2>Apoio</h2>
             </div>
-            <button type="button" id="admin-gestao" className="admin-gestao" onClick={() => setGestaoPedir(true)} title="Painéis de gestão (pede senha)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" strokeWidth="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" /></svg>
-              Gestão
-            </button>
             <button type="button" className="admin-x" onClick={() => setAdmin(false)} aria-label="Fechar" title="Fechar (Esc)">×</button>
           </header>
           {ADMIN_FUNCOES.some((f) => !f.gestao) ? (
-            <div className="admin-grade">
+            <div className="admin-grade admin-grade-icones">
               {ADMIN_FUNCOES.filter((f) => !f.gestao).map((f) => (
-                <button key={f.id} id={`admin-${f.id}`} type="button" className="admin-item" style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => { setAdmin(false); setAdminTela(f.id); }}>
+                <button key={f.id} id={`admin-${f.id}`} type="button" className="admin-item" title={f.desc} style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => { setAdmin(false); setAdminTela(f.id); }}>
                   <i className="admin-icone">{f.icone}</i>
                   <span className="admin-txt">
                     <b>{f.nome}</b>
-                    {f.desc && <small>{f.desc}</small>}
                   </span>
                   {f.senha && <em className="admin-cadeado" title="Pede a senha da equipe SDR"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" strokeWidth="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" /></svg>senha</em>}
                 </button>
               ))}
+              {/* Gestão: mesmo padrão dos blocos; pede a senha e abre o painel que ela libera (GestaoEntrada) */}
+              <button id="admin-gestao" type="button" className="admin-item" title="Painéis de gestão (pede senha)" style={{ '--cor': '#60a5fa', '--cor2': '#1d4ed8' }} onClick={() => setGestaoPedir(true)}>
+                <i className="admin-icone">
+                  <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="9" y="12" width="40" height="32" rx="4" fill="#fff" />
+                    <rect x="15" y="30" width="6" height="9" rx="1.2" fill="#60a5fa" /><rect x="24" y="24" width="6" height="15" rx="1.2" fill="#1d4ed8" /><rect x="33" y="19" width="6" height="20" rx="1.2" fill="#0d3b3c" />
+                    <rect x="38" y="38" width="18" height="15" rx="3" fill="#fbbf24" /><path d="M41.5 38v-3a5.5 5.5 0 0 1 11 0v3" stroke="#fbbf24" strokeWidth="3" /><circle cx="47" cy="45.5" r="2" fill="#7c4a03" />
+                  </svg>
+                </i>
+                <span className="admin-txt"><b>Gestão</b></span>
+              </button>
             </div>
           ) : (
             <div className="admin-vazio">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2.5 2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2.5 2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2.5 2" /></svg>
-              <b>As funções administrativas vão aparecer aqui.</b>
+              <b>As funções de apoio vão aparecer aqui.</b>
               <span>Em construção.</span>
             </div>
           )}
@@ -1426,6 +1445,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'gestao' && <GestaoGeral onAbrir={(id) => setAdminTela(id)} onFechar={() => setAdminTela(null)} />}
       {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {adminTela === 'revista' && <RevistaSobreposta onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}
       {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
       {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
@@ -1575,7 +1595,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
                 <MunicipioCartoes m={munSel} compacto semPrefeito={!!(prefDetalhe?.oficial || prefDetalhe?.prefeito)}
                   hit={planAcao.idx ? planAcao.idx[chaveMunAcao(munSel.uf, munSel.mun)] || null : null}
                   publico={!planAcao.liberado && planAcao.consultores ? (planAcao.consultores[chaveMunAcao(munSel.uf, munSel.mun)] || null) : undefined}
-                  semCarteira={planAcao.liberado ? '' : planAcao.consultores === undefined ? 'Carregando…' : 'Entre na Ação TUPs (Administração) para ver consultor, estágio e proposta.'} />
+                  semCarteira={planAcao.liberado ? '' : planAcao.consultores === undefined ? 'Carregando…' : 'Entre na Ação TUPs (Apoio) para ver consultor, estágio e proposta.'} />
               </div>
             )}
 
