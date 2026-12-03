@@ -2196,10 +2196,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .rv-seta:hover:not(:disabled) { background: #2d8a8a; transform: translateY(-50%) scale(1.08); }
 .rv-seta:disabled { opacity: 0; pointer-events: none; }
 .rv-seta.ant { left: -62px; } .rv-seta.prox { right: -62px; }
-.rv-rodape { position: relative; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px 18px 14px; }
+.rv-rodape { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 18px 14px; }
 .rv-rotulo { flex-shrink: 0; min-width: 130px; font: 700 14px/1 'Montserrat', var(--font-sans), sans-serif; color: #fff; }
-.rv-trilho { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-.rv-trilho i { display: block; height: 100%; background: linear-gradient(90deg, #2d8a8a, #5cc3c5); transition: width 0.75s cubic-bezier(0.45, 0.05, 0.25, 1); }
 .rv-dica { flex-shrink: 0; color: #8fb3b4; font-size: 12px; }
 .rv-miniaturas, .rv-zoom { position: absolute; inset: 0; z-index: 400; background: rgba(3, 8, 16, 0.86); backdrop-filter: blur(4px); animation: admin-fade 0.2s ease both; }
 .rv-miniaturas { display: grid; place-items: center; padding: 18px; }

@@ -1,14 +1,15 @@
 'use client';
 
-// Revista 3D (menu Administração): abre por cima do mapa, com papel curvo.
+// Revista digital e Guia de Uso (menu Apoio): abrem por cima do mapa, com papel curvo.
 // A virada é desenhada em WebGL (lib/folhear.js): a folha enverga seguindo o dedo/mouse.
 // Sem WebGL no aparelho, abre a revista de antes (components/Revista.jsx).
 
 import { useEffect, useRef, useState } from 'react';
-import Revista, { TOTAL, PAG, MINI, Ico } from '@/components/Revista';
+import Revista, { LIVROS, Ico } from '@/components/Revista';
 import { Folhear } from '@/lib/folhear';
 
-export default function RevistaCurva({ extras = null }) {
+export default function RevistaCurva({ extras = null, livro: lv = LIVROS.revista }) {
+  const { total: TOTAL, pag: PAG, mini: MINI } = lv;
   const raizRef = useRef(null), palcoRef = useRef(null), cvRef = useRef(null), motorRef = useRef(null);
   const [info, setInfo] = useState({ v: 0, duplo: true, max: TOTAL / 2 });
   const [semGL, setSemGL] = useState(false);
@@ -60,7 +61,7 @@ export default function RevistaCurva({ extras = null }) {
     return () => document.removeEventListener('keydown', tecla, true);
   }, [zoom]);
 
-  if (semGL) return <Revista extras={extras} />;
+  if (semGL) return <Revista extras={extras} livro={lv} />;
 
   const { v, duplo, max } = info;
   const vistas = duplo ? [2 * v - 1, 2 * v].filter((i) => i >= 0 && i < TOTAL) : [v];
@@ -73,7 +74,7 @@ export default function RevistaCurva({ extras = null }) {
   return (
     <div ref={raizRef} className={`rv ${cheia ? 'rv-cheia' : ''}`}>
       <div className="rv-topo">
-        <div className="rv-titulo"><b>Cidades Conectadas e Inteligentes</b><small>Grupo Método · 2026</small></div>
+        <div className="rv-titulo"><b>{lv.titulo}</b><small>{lv.sub}</small></div>
         <div className="rv-acoes">
           <button type="button" className={`rv-bt ${miniaturas ? 'on' : ''}`} onClick={() => setMiniaturas((x) => !x)} title="Todas as páginas">{Ico.grade}<span>Páginas</span></button>
           <button type="button" className="rv-bt" onClick={() => setZoom(vistas[0] ?? 0)} title="Ampliar para ler">{Ico.lupa}<span>Ampliar</span></button>
@@ -95,7 +96,6 @@ export default function RevistaCurva({ extras = null }) {
 
       <div className="rv-rodape">
         <span className="rv-rotulo">{rotulo}</span>
-        <div className="rv-trilho" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={v}><i style={{ width: `${(v / max) * 100}%` }} /></div>
         <span className="rv-dica">{duplo ? 'Pegue a ponta da página e arraste, ou clique nela' : 'Deslize a página com o dedo ou toque nela'}</span>
       </div>
 
@@ -132,8 +132,9 @@ export default function RevistaCurva({ extras = null }) {
   );
 }
 
-// Tela por cima de tudo (mapa, estados, topo): Voltar leva ao menu Administração; Fechar (ou Esc) volta ao mapa
-export function RevistaSobreposta({ onVoltar, onFechar }) {
+// Tela por cima de tudo (mapa, estados, topo): Voltar leva ao menu Apoio; Fechar (ou Esc) volta ao mapa
+export function RevistaSobreposta({ onVoltar, onFechar, qual = 'revista' }) {
+  const lv = LIVROS[qual] || LIVROS.revista;
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape' && !document.fullscreenElement) onFechar(); };
     addEventListener('keydown', esc);
@@ -143,14 +144,14 @@ export function RevistaSobreposta({ onVoltar, onFechar }) {
     <>
       <span className="rv-sep" />
       {onVoltar && <button type="button" className="rv-bt" onClick={onVoltar} title="Voltar ao menu Apoio">{Ico.ant}<span>Voltar</span></button>}
-      <button type="button" className="rv-bt rv-fechar" onClick={onFechar} aria-label="Fechar a revista" title="Fechar (Esc)">{Ico.x}</button>
+      <button type="button" className="rv-bt rv-fechar" onClick={onFechar} aria-label={`Fechar: ${lv.nome}`} title="Fechar (Esc)">{Ico.x}</button>
     </>
   );
   return (
     <>
       <div className="rv-sobre-fundo" onClick={onFechar} />
-      <section className="rv-sobre" role="dialog" aria-modal="true" aria-label="Revista digital">
-        <RevistaCurva extras={extras} />
+      <section className="rv-sobre" role="dialog" aria-modal="true" aria-label={lv.nome}>
+        <RevistaCurva extras={extras} livro={lv} />
       </section>
     </>
   );

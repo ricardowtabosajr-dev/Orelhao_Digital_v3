@@ -229,6 +229,18 @@ const ADMIN_FUNCOES = [
     ),
   },
   {
+    id: 'guia', nome: 'Guia de Uso', desc: 'Passo a passo do sistema: do orelhão no mapa à oportunidade no Ploomes', cor: '#34d399', cor2: '#047857',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="13" y="8" width="38" height="48" rx="5" fill="#fff" />
+        <rect x="13" y="8" width="8" height="48" rx="3" fill="#a7f3d0" />
+        <circle cx="27" cy="21" r="4" fill="#047857" /><path d="M33 21h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="27" cy="32" r="4" fill="#047857" /><path d="M33 32h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="27" cy="43" r="4" fill="#fbbf24" /><path d="M33 43h9" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
     id: 'acao', nome: 'Ação TUPs', desc: 'Painel gerencial da ação comercial: funil, propostas e equipe', cor: '#fbbf24', cor2: '#f97316', senha: true, gestao: true,
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -1446,6 +1458,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'revista' && <RevistaSobreposta onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
+      {adminTela === 'guia' && <RevistaSobreposta qual="guia" onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}
       {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
       {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}

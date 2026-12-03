@@ -1,17 +1,24 @@
 'use client';
 
-// Revista digital (Painel de Gestão): folhear como revista de papel.
+// Revista digital e Guia de Uso (menu Apoio), sem WebGL: folhear como revista de papel.
 // Cada "folha" tem frente e verso e gira em 3D em torno da lombada. Arrastar com o dedo/mouse leva a folha junto;
 // clique na página da direita/esquerda vira; setas do teclado também. Tela larga: duas páginas (revista aberta);
 // tela estreita (celular em pé): uma página por vez. As páginas são imagens em public/revista (p01.webp…, m01.webp = miniatura).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export const TOTAL = 16;
 const RAZAO = 1400 / 1964; // largura / altura de uma página
 const nn = (i) => String(i).padStart(2, '0');
-export const PAG = Array.from({ length: TOTAL }, (_, i) => `/revista/p${nn(i + 1)}.webp`);
-export const MINI = Array.from({ length: TOTAL }, (_, i) => `/revista/m${nn(i + 1)}.webp`);
+// Livros que abrem neste leitor: imagens em public/<pasta> (p01.webp… e miniaturas m01.webp…), sempre em número par
+const livro = (pasta, total, titulo, sub, nome) => ({
+  total, titulo, sub, nome,
+  pag: Array.from({ length: total }, (_, i) => `/${pasta}/p${nn(i + 1)}.webp`),
+  mini: Array.from({ length: total }, (_, i) => `/${pasta}/m${nn(i + 1)}.webp`),
+});
+export const LIVROS = {
+  revista: livro('revista', 16, 'Cidades Conectadas e Inteligentes', 'Grupo Método · 2026', 'Revista digital'),
+  guia: livro('guia', 20, 'Guia de Uso', 'Do mapa ao Ploomes · passo a passo', 'Guia de Uso'),
+};
 const DURACAO = 750;
 
 export const Ico = {
@@ -23,7 +30,8 @@ export const Ico = {
   x: <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>,
 };
 
-export default function Revista({ extras = null }) {
+export default function Revista({ extras = null, livro: lv = LIVROS.revista }) {
+  const { total: TOTAL, pag: PAG, mini: MINI } = lv;
   const palcoRef = useRef(null);
   const raizRef = useRef(null);
   const [tam, setTam] = useState({ w: 0, h: 0 });
@@ -196,7 +204,7 @@ export default function Revista({ extras = null }) {
   return (
     <div ref={raizRef} className={`rv ${cheia ? 'rv-cheia' : ''}`}>
       <div className="rv-topo">
-        <div className="rv-titulo"><b>Cidades Conectadas e Inteligentes</b><small>Grupo Método · 2026</small></div>
+        <div className="rv-titulo"><b>{lv.titulo}</b><small>{lv.sub}</small></div>
         <div className="rv-acoes">
           <button type="button" className={`rv-bt ${miniaturas ? 'on' : ''}`} onClick={() => setMiniaturas((x) => !x)} title="Todas as páginas">{Ico.grade}<span>Páginas</span></button>
           <button type="button" className="rv-bt" onClick={() => setZoom(vistas[0] ?? 0)} title="Ampliar para ler">{Ico.lupa}<span>Ampliar</span></button>
@@ -245,9 +253,6 @@ export default function Revista({ extras = null }) {
 
       <div className="rv-rodape">
         <span className="rv-rotulo">{rotulo}</span>
-        <div className="rv-trilho" role="progressbar" aria-valuemin={0} aria-valuemax={N} aria-valuenow={v}>
-          <i style={{ width: `${(v / N) * 100}%` }} />
-        </div>
         <span className="rv-dica">{duplo ? 'Arraste a ponta da página, clique nela ou use as setas do teclado' : 'Deslize para o lado ou toque na página'}</span>
       </div>
 

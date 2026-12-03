@@ -20,3 +20,11 @@ logs
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Guia de Uso: telas capturadas e páginas geradas (grandes; o resultado final fica em public/guia)
+scripts/guia/fotos
+scripts/guia/pdf
+scripts/guia/saida
+scripts/guia/pagina.html
+scripts/guia/folha.html
+scripts/guia/*.png
