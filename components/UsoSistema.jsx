@@ -18,7 +18,7 @@ const SESSAO = SESSAO_GESTAO;
 const lerSessao = () => { try { return sessionStorage.getItem(SESSAO) || ''; } catch { return ''; } };
 const PERIODOS = [[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias']];
 const ABAS = [['tempo', 'Linha do tempo'], ['consultores', 'Por consultor'], ['aparelhos', 'Aparelhos']];
-const NOME_ADMIN = { propostas: 'Propostas', acao: 'Ação TUPs', sdr: 'Ferramenta SDR', uso: 'Uso do sistema', revista: 'Revista digital', guia: 'Guia de Uso' };
+const NOME_ADMIN = { propostas: 'Propostas', acao: 'Ação TUPs', sdr: 'Ferramenta SDR', uso: 'Uso do sistema', revista: 'Revista digital', guia: 'Guia de Uso', portfolio: 'Portfólio de Soluções' };
 
 const dataHora = (iso) => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 const haQuanto = (iso) => {

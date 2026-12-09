@@ -1,0 +1,31 @@
+Musicas de fundo - Wikimedia Commons (gravacoes em dominio publico ou licenca livre)
+
+com: Johann Strauss jr - An der schönen blauen Donau Op. 314.ogg
+  Licenca: Public domain
+  Autor/fonte: Pracchia-78 / Own work
+  Pagina: https://commons.wikimedia.org/wiki/File%3AJohann_Strauss_jr_-_An_der_sch%C3%B6nen_blauen_Donau_Op._314.ogg
+
+all: Bolero (Maurice Ravel) - Bolero-Ravel.mp4
+  Fonte: arquivo de audio fornecido pela Metodo (substitui a gravacao de 1930, que tinha muito ruido).
+  Obra: dominio publico (Ravel morreu em 1937). Confirme com quem forneceu o arquivo os direitos da gravacao/execucao.
+  Tratamento: audio extraido do MP4, leve compressao de dinamica e normalizacao de volume; original em _originais/all_1930_processado.mp3 (gravacao antiga).
+
+seg: Holst- mars.ogg
+  Licenca: Public domain
+  Autor/fonte: Performance: United States Air Force Band
+Composition: Gustav Holst / http://www.heritageofamericaband.af.mil/recordings/frontiers.asp
+  Pagina: https://commons.wikimedia.org/wiki/File%3AHolst-_mars.ogg
+
+col: Canon (2004) - Strolling Strings - United States Air Force Band.mp3
+  Licenca: Public domain
+  Autor/fonte: Composition: Johann Pachelbel; Arrangement: Frank Hudson; Performance: United States Air Force Band, Strolling Strings; Recording: United States Air Force / https://www.music.af.mil/Multimedia/Music/Public-Domain-Music/
+  Pagina: https://commons.wikimedia.org/wiki/File%3ACanon_%282004%29_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3
+
+cases: Also Sprach Zarathustra - Einleitung.ogg
+  Licenca: CC BY 3.0
+  Autor/fonte: Kevin MacLeod / http://incompetech.com/music/royalty-free/index.html?keywords=Zarathustra
+  Pagina: https://commons.wikimedia.org/wiki/File%3AAlso_Sprach_Zarathustra_-_Einleitung.ogg
+
+Tratamento de audio: as faixas foram limpas (reducao de chiado, filtro de ruido grave, volume igualado) e regravadas em MP3 160 kbps.
+Os arquivos originais ficam em assets/music/_originais (pode apagar essa pasta se nao precisar).
+Para refazer: python tools/limpar_audio.py

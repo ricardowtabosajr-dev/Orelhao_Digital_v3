@@ -20,6 +20,7 @@ const GestaoEntrada = dynamic(() => import('@/components/GestaoEntrada'), { ssr:
 const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: false });
 const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: false });
 const FrenteVendas = dynamic(() => import('@/components/FrenteVendas'), { ssr: false });
+const Portfolio = dynamic(() => import('@/components/Portfolio'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
@@ -198,7 +199,7 @@ const TV_TEMPO = {
 };
 
 // telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
-const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas'];
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas', 'portfolio'];
 
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
 // (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
@@ -238,6 +239,27 @@ const ADMIN_FUNCOES = [
         <circle cx="27" cy="21" r="4" fill="#047857" /><path d="M33 21h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="32" r="4" fill="#047857" /><path d="M33 32h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="43" r="4" fill="#fbbf24" /><path d="M33 43h9" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    // ícone: a própria Mandala do Portfólio (globo no centro, roda de bolhas nas cores das áreas)
+    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Mandala do Grupo Método: todas as soluções em 3D, para apresentar ao cliente', cor: '#2dd4bf', cor2: '#0e7490',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="21" stroke="#cffafe" strokeWidth="1.2" strokeDasharray="2 2.5" opacity="0.8" />
+        <path d="M32 32 32 11M32 32 46.8 17.2M32 32 53 32M32 32 46.8 46.8M32 32 32 53M32 32 17.2 46.8M32 32 11 32M32 32 17.2 17.2" stroke="#cffafe" strokeWidth="0.9" opacity="0.55" />
+        <circle cx="32" cy="32" r="9.5" fill="#0e7490" stroke="#fff" strokeWidth="1.6" />
+        <ellipse cx="32" cy="32" rx="4.2" ry="9.5" stroke="#a5f3fc" strokeWidth="1.1" />
+        <path d="M22.8 29h18.4M22.8 35h18.4" stroke="#a5f3fc" strokeWidth="1.1" />
+        <circle cx="32" cy="11" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="46.8" cy="17.2" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="53" cy="32" r="5" fill="#fbbf24" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="46.8" cy="46.8" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="32" cy="53" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="17.2" cy="46.8" r="5" fill="#a78bfa" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="11" cy="32" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="17.2" cy="17.2" r="5" fill="#f472b6" stroke="#fff" strokeWidth="1.4" />
       </svg>
     ),
   },
@@ -1464,6 +1486,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
       {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {/* Frente de Vendas (Painel de Gestão): o nome do município abre o município no mapa */}
+      {adminTela === 'portfolio' && <Portfolio onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {adminTela === 'vendas' && <FrenteVendas onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} onVerMunicipio={verMunicipioAcao} />}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
