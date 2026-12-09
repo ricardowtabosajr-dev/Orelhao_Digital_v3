@@ -2551,3 +2551,13 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .fv-rg .fv-rg-novo button { width: auto; margin: 0; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(45,212,191,.4); background: rgba(45,212,191,.1); color: #5eead4; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .fv-rg .fv-rg-novo button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 640px) { .fv-rg-linha.ger .estado { display: flex; grid-column: 1 / -1; } }
+/* Frente de Vendas › Ação TUPs: consultor clicável e valores ocultáveis */
+.fv-acao-botoes { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.fv-olho { display: inline-flex; align-items: center; gap: 6px; }
+.fv-olho.on { color: #fdba74; border-color: rgba(251,146,60,.5); }
+.fv-cons-nome { all: unset; cursor: pointer; color: #fff; font-weight: 700; border-bottom: 1px dashed rgba(255,255,255,.3); }
+.fv-cons-nome:hover, .fv-cons-nome:focus-visible { color: var(--cor-reg, #5cc3c5); border-bottom-color: currentColor; }
+.fv-cons-tab tr.sel td { background: rgba(255,255,255,.05); }
+.fv-cons-tab tr.sel .fv-cons-nome { color: var(--cor-reg, #5cc3c5); border-bottom: 2px solid currentColor; }
+.fv-caixa-tit .fv-props-volta { float: right; padding: 4px 10px; font-size: 12px; }
+.fv-prop.aberta { border-left-color: #f59e0b; }

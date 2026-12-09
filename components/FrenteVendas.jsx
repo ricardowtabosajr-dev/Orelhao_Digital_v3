@@ -12,7 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import { vendasLer, vendasGravar, usoPlanilha, consultorRegionalLer, consultorRegionalGravar, gerenteRegionalLer, gerenteRegionalGravar } from '@/lib/supabase';
 import { useSenhaEsquecida } from '@/lib/senha';
-import { snapshotUtil, montarModelo, indices, calcMetricas, consultoresPainel, propostaEncaminhada, valorNumerico, fmtMoeda, nk } from '@/lib/acaoTups';
+import { snapshotUtil, montarModelo, indices, calcMetricas, consultoresPainel, propostaEncaminhada, valorNumerico, fmtMoeda, nk, estagioAtivo, situacaoComercial } from '@/lib/acaoTups';
 
 const SESSAO = 'gestaoSenha'; // senha de gestão geral (a mesma de GestaoGeral)
 const lerSenha = () => { try { return sessionStorage.getItem(SESSAO) || ''; } catch { return ''; } };
@@ -71,6 +71,8 @@ const Ico = {
   fechar: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>,
   mapa: <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="10" r="2.3" fill="currentColor" /></svg>,
   busca: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
+  olho: <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" /></svg>,
+  olhoFechado: <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>,
   grade: <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="2" /></svg>,
 };
 
@@ -499,10 +501,21 @@ function consultoresDaPlanilha(modelo, regDeUf, mapa) {
   }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 }
 
+// valores (R$) de cada consultor ficam ocultos (a tela é projetada para a equipe toda); só o total da regional aparece.
+// "Mostrar valores" existe só com um consultor aberto e mostra só os valores dele; trocar de consultor oculta de novo.
+
 function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
   const st = usePlanilhaAcao(senha);
   const [rg, recarregarRg] = useRegionalizacao(senha);
   const [editar, setEditar] = useState(false);
+  const [verValor, setVerValor] = useState(false);
+  const [consSel, setConsSel] = useState('');
+  const caixaOport = useRef(null);
+  const escolherCons = (k) => {
+    setVerValor(false); // outro consultor (ou volta à equipe): os valores ficam ocultos de novo, sem precisar clicar
+    setConsSel((x) => (x === k ? '' : k));
+    requestAnimationFrame(() => caixaOport.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  };
   const regDeUf = useMemo(() => { const m = {}; base.itens.forEach((x) => { m[x.uf] ??= x.reg; }); return m; }, [base]);
   const todos = useMemo(() => (st.ok ? consultoresDaPlanilha(st.modelo, regDeUf, rg.mapa) : []), [st, regDeUf, rg.mapa]);
   const dados = useMemo(() => {
@@ -517,20 +530,30 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
       const mc = calcMetricas(st.idx, c.linhas), p = cp[c.chave] || { contactados: 0 };
       const fora = c.linhas.filter((r) => regDaLinha(r, regDeUf) !== regional).length;
       return { ...c, mun: c.linhas.length, contactados: p.contactados, fora, oport: mc.oportMun, tupsNeg: mc.tupsNeg, aEnviar: mc.propAEnviarMun, enc: mc.propEncMun, valor: mc.propEncValor };
-    }).sort((a, b) => b.valor - a.valor || b.enc - a.enc || b.oport - a.oport || b.mun - a.mun);
-    const propostas = linhasEquipe.filter(propostaEncaminhada)
-      .map((r) => ({ uf: r.uf, municipio: r.municipio, consultor: r.consultor, tups: Number(r.qtdPretendida) || 0, valor: valorNumerico(r), previsao: r.previsaoFechamento, temperatura: r.temperatura, fora: regDaLinha(r, regDeUf) !== regional }))
-      .sort((a, b) => b.valor - a.valor);
+    });
+    const cartao = (r) => ({ uf: r.uf, municipio: r.municipio, consultor: r.consultor, tups: Number(r.qtdPretendida) || 0, valor: valorNumerico(r), enc: propostaEncaminhada(r),
+      situacao: situacaoComercial(r), previsao: r.previsaoFechamento, temperatura: r.temperatura, fora: regDaLinha(r, regDeUf) !== regional });
+    const propostas = linhasEquipe.filter(propostaEncaminhada).map(cartao);
+    // oportunidades de cada consultor: estágio ativo ou proposta encaminhada (mesmas regras do painel Ação TUPs)
+    const oportDe = {};
+    equipe.forEach((c) => { oportDe[c.chave] = c.linhas.filter((r) => estagioAtivo(r) || propostaEncaminhada(r)).map(cartao); });
     const semConsultor = st.modelo.filter((r) => semNomeCons(String(r.consultor || '').trim()) && regDaLinha(r, regDeUf) === regional).length;
     const contactados = cons.reduce((s, c) => s + c.contactados, 0);
     const semCadastro = cons.filter((c) => !c.cadastrada).length;
-    return { m, cons, propostas, contactados, semConsultor, semCadastro };
+    return { m, cons, propostas, oportDe, contactados, semConsultor, semCadastro };
   }, [st, todos, regional, regDeUf]);
+  // com os valores ocultos, a ordem não pode entregar quem vendeu mais em R$
+  const consOrd = useMemo(() => (dados ? dados.cons.slice().sort((a, b) => b.enc - a.enc || b.oport - a.oport || b.mun - a.mun || a.nome.localeCompare(b.nome, 'pt')) : []), [dados]);
 
   if (st.carregando) return <p className="a2-note fv-acao-msg">Lendo a planilha da Ação TUPs…</p>;
   if (st.erro) return <p className="a2-note fv-acao-msg">{st.erro}</p>;
   if (st.vazio) return <p className="a2-note fv-acao-msg">A planilha da Ação TUPs ainda não foi carregada (painel Ação TUPs › Atualizar planilha).</p>;
-  const { m, cons, propostas, contactados, semConsultor, semCadastro } = dados;
+  const { m, cons, propostas, oportDe, contactados, semConsultor, semCadastro } = dados;
+  const sel = consSel ? cons.find((c) => c.chave === consSel) : null;
+  const mostra = !!sel && verValor; // só os valores do consultor aberto
+  const R = (v, chaveCons) => (mostra && chaveCons === sel.chave ? fmtMoeda(v) : 'R$ ••••');
+  const ordCartoes = (l) => l.slice().sort((a, b) => (b.enc - a.enc) || (mostra ? b.valor - a.valor : 0) || b.tups - a.tups || a.municipio.localeCompare(b.municipio, 'pt'));
+  const cartoes = ordCartoes(sel ? oportDe[sel.chave] || [] : propostas);
   const etapas = [
     { tit: 'Carteira da equipe', n: m.baseMun, det: `${n(m.baseTups)} TUPs`, cor: '#64748b' },
     { tit: 'Contactados', n: contactados, det: `${pct(contactados, m.baseMun)} da carteira`, cor: '#2dd4bf' },
@@ -543,8 +566,12 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
     <div className="fv-acao">
       <div className="fv-acao-cab">
         <p className="fv-fonte">Planilha da Ação TUPs{st.geradoEm ? ` de ${st.geradoEm.split(' ')[0]}` : ''} · consultores da regional {regional} com todas as vendas deles · mesmas regras do painel Ação TUPs</p>
+        <span className="fv-acao-botoes">
+        <button type="button" className={`fv-regionalizar fv-olho ${mostra ? 'on' : ''}`} onClick={() => setVerValor((v) => !v)} aria-pressed={mostra} disabled={!sel}
+          title={!sel ? 'Clique no nome de um consultor para mostrar só os valores dele' : mostra ? `Ocultar os valores de ${sel.nome}` : `Mostrar só os valores de ${sel.nome}`}>{mostra ? Ico.olhoFechado : Ico.olho}{mostra ? 'Ocultar valores' : 'Mostrar valores'}</button>
         <button type="button" className="fv-regionalizar" onClick={() => setEditar(true)} disabled={!!rg.semBanco || !!rg.carregando}
           title={rg.semBanco ? 'Rode a migração 019_consultor_regional.sql no Supabase' : 'Definir a regional de cada consultor'}>Regionalizar consultores</button>
+        </span>
       </div>
       {rg.semBanco && <p className="fv-alerta">A tabela de regionalização ainda não existe no banco (migração 019). Por enquanto, cada consultor aparece na regional onde tem mais municípios.</p>}
       {rg.erro && <p className="fv-alerta">Não foi possível ler a regionalização: {rg.erro}</p>}
@@ -562,7 +589,7 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
         </div>
 
         <div className="fv-caixa fv-cons">
-          <p className="fv-caixa-tit">Evolução por consultor <small>carteira inteira de cada consultor, em qualquer regional</small></p>
+          <p className="fv-caixa-tit">Evolução por consultor <small>clique no nome para ver as oportunidades · carteira inteira de cada consultor, em qualquer regional</small></p>
           <div className="fv-cons-tab">
             <table>
               <thead><tr>
@@ -572,9 +599,10 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
                 <th className="num">Propostas a enviar</th><th className="num">Propostas encaminhadas</th><th className="num">Valor contratual</th>
               </tr></thead>
               <tbody>
-                {cons.map((c) => (
-                  <tr key={c.chave}>
-                    <td className="nome">{c.nome}
+                {consOrd.map((c) => (
+                  <tr key={c.chave} className={consSel === c.chave ? 'sel' : ''}>
+                    <td className="nome"><button type="button" className="fv-cons-nome" onClick={() => escolherCons(c.chave)} aria-pressed={consSel === c.chave}
+                      title={consSel === c.chave ? 'Voltar às propostas da equipe' : `Ver as oportunidades de ${c.nome}`}>{c.nome}</button>
                       {!c.cadastrada && !rg.semBanco && <span className="fv-tag aviso" title="Regional sugerida pela planilha; confirme em Regionalizar consultores">sem cadastro</span>}
                       {c.fora > 0 && <span className="fv-tag" title="Municípios deste consultor que ficam em outras regionais">+{n(c.fora)} fora da {regional}</span>}
                     </td>
@@ -584,7 +612,7 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
                     <td className="num">{c.tupsNeg ? n(c.tupsNeg) : <span className="fv-nao">—</span>}</td>
                     <td className="num">{c.aEnviar ? n(c.aEnviar) : <span className="fv-nao">—</span>}</td>
                     <td className="num forte">{c.enc ? n(c.enc) : <span className="fv-nao">—</span>}</td>
-                    <td className="num forte">{c.valor ? fmtMoeda(c.valor) : <span className="fv-nao">—</span>}</td>
+                    <td className="num forte">{c.valor ? R(c.valor, c.chave) : <span className="fv-nao">—</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -598,19 +626,22 @@ function AcaoConsultores({ senha, base, regional, ger, recarregarGer }) {
           {semConsultor > 0 && <p className="fv-nota">{n(semConsultor)} {semConsultor === 1 ? 'município' : 'municípios'} da regional {regional} ainda sem consultor na planilha (fora desta conta).</p>}
         </div>
 
-        {propostas.length > 0 && (
-          <div className="fv-caixa fv-props">
-            <p className="fv-caixa-tit">Propostas encaminhadas da equipe <small>{n(propostas.length)} · maior valor primeiro</small></p>
+        {(sel || propostas.length > 0) && (
+          <div className="fv-caixa fv-props" ref={caixaOport}>
+            <p className="fv-caixa-tit">{sel ? <>Oportunidades de {sel.nome} <small>{n(cartoes.length)} {cartoes.length === 1 ? 'município' : 'municípios'} · propostas encaminhadas primeiro</small></>
+              : <>Propostas encaminhadas da equipe <small>{n(propostas.length)} · clique num consultor para ver as oportunidades dele</small></>}
+              {sel && <button type="button" className="fv-regionalizar fv-props-volta" onClick={() => { setConsSel(''); setVerValor(false); }}>Ver a equipe toda</button>}</p>
+            {!cartoes.length ? <p className="a2-note">{sel.nome} ainda não tem oportunidade aberta na planilha.</p> : (
             <div className="fv-props-lista">
-              {propostas.map((p) => (
-                <div key={`${p.uf}|${p.municipio}`} className="fv-prop">
-                  <span className="mun"><b>{p.municipio}</b> / {p.uf}{p.fora && <span className="fv-tag">outra regional</span>}<small>{p.consultor}</small></span>
+              {cartoes.map((p) => (
+                <div key={`${p.uf}|${p.municipio}`} className={`fv-prop ${p.enc ? '' : 'aberta'}`}>
+                  <span className="mun"><b>{p.municipio}</b> / {p.uf}{p.fora && <span className="fv-tag">outra regional</span>}<small>{sel ? p.situacao || 'Em negociação' : p.consultor}</small></span>
                   <span className="tups"><b>{n(p.tups)}</b> TUPs</span>
-                  <span className="valor">{p.valor ? fmtMoeda(p.valor) : '—'}</span>
+                  <span className="valor">{p.enc ? (p.valor ? R(p.valor, sel?.chave) : '—') : ''}</span>
                   <span className="prev">{p.previsao ? `Previsão ${p.previsao}` : 'Sem previsão'}{p.temperatura ? ` · ${p.temperatura}` : ''}</span>
                 </div>
               ))}
-            </div>
+            </div>)}
           </div>
         )}
       </>}
