@@ -19,6 +19,7 @@ const UsoSistema = dynamic(() => import('@/components/UsoSistema'), { ssr: false
 const GestaoEntrada = dynamic(() => import('@/components/GestaoEntrada'), { ssr: false });
 const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: false });
 const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: false });
+const FrenteVendas = dynamic(() => import('@/components/FrenteVendas'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
@@ -197,7 +198,7 @@ const TV_TEMPO = {
 };
 
 // telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
-const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG'];
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas'];
 
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
 // (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
@@ -1462,6 +1463,8 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}
       {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
       {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {/* Frente de Vendas (Painel de Gestão): o nome do município abre o município no mapa */}
+      {adminTela === 'vendas' && <FrenteVendas onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} onVerMunicipio={verMunicipioAcao} />}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
           onFechar={() => { setAdminTela(null); setSdrInicial(null); }}

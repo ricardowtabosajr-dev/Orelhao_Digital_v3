@@ -48,6 +48,18 @@ const ITENS = [
       </svg>
     ),
   },
+  {
+    id: 'vendas', nome: 'Frente de Vendas', desc: 'Municípios, orelhões, localidades e clientes de carteira por regional', cor: '#2dd4bf', cor2: '#0f766e',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="9" y="9" width="46" height="46" rx="8" fill="#fff" />
+        <circle cx="32" cy="32" r="6" fill="#0f766e" />
+        <path d="M32 26 22 18M32 26l10-8M32 38l-10 8M32 38l10 8" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="14" y="13" width="12" height="9" rx="2" fill="#f59e0b" /><rect x="38" y="13" width="12" height="9" rx="2" fill="#a78bfa" />
+        <rect x="14" y="42" width="12" height="9" rx="2" fill="#f472b6" /><rect x="38" y="42" width="12" height="9" rx="2" fill="#38bdf8" />
+      </svg>
+    ),
+  },
 ];
 
 const IcoVoltar = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
