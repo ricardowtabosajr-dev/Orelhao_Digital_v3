@@ -229,6 +229,7 @@ const nodes = ITEMS.map((it, i) => {
     new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(color).multiplyScalar(["cases", "loc", "tic"].includes(d.group) ? 0.85 : 0.4), emissive: color, emissiveIntensity: ["cases", "loc", "tic"].includes(d.group) ? 0.15 : 0.22,
       metalness: 0.2, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.5, transparent: true,
+      colorWrite: false, depthWrite: false, // 09/12: a bola de vidro saiu (só o ícone com o contorno); ela continua invisível como área de clique
     })
   );
   holder.add(orb);
