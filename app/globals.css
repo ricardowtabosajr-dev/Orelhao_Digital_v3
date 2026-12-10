@@ -2564,10 +2564,39 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 /* ---------- Apoio › Portfólio de Soluções (Mandala 3D em public/portfolio, sem alteração) ---------- */
 .pf-tela { width: calc(100vw - 2rem); padding: 0; background: #050b18; }
 .pf-tela:fullscreen { width: 100vw; height: 100vh; top: 0; bottom: 0; margin: 0; border-radius: 0; border: 0; }
-.pf-quadro { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; display: block; background: #050b18; }
+.pf-quadro { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; overflow: hidden; background: #050b18; }
 .pf-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
 .pf-vol { display: inline-flex; align-items: center; gap: 4px; }
 .pf-vol b { min-width: 2ch; text-align: center; font-size: 0.85rem; color: #fff; }
 .topbar-acao .cta.pf-on { box-shadow: inset 0 0 0 2px #2dd4bf; }
 @media (max-width: 900px) { .pf-tela { width: calc(100vw - 1rem); } .com-banner .pf-tela { top: var(--abaixo-banner, 8rem); } }
 @media (max-width: 600px) { .pf-vol b { display: none; } }
+
+/* Gestão › Vídeos da Mandala (components/VideosMandala.jsx, migração 021) */
+.mv .mv-conta { margin: 14px 0 8px; font-weight: 700; color: #5eead4; }
+.mv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mv-lista li { display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(140px, 1fr) auto; align-items: center; gap: 6px 14px;
+  padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-left: 4px solid var(--k); }
+.mv-lista li.com { background: rgba(45,212,191,.08); }
+.mv-nome { display: flex; flex-direction: column; min-width: 0; }
+.mv-nome b { color: #fff; }
+.mv-nome small, .mv-estado small { color: #94a3b8; font-size: 12px; }
+.mv-estado { color: #ccfbf1; font-size: 14px; overflow-wrap: anywhere; }
+.mv-botoes { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.mv-botoes .cta { text-decoration: none; }
+.mv-botoes .cta:disabled { opacity: .5; cursor: default; }
+.mv-botoes .mv-tirar { color: #fecaca; }
+.mv-videos { grid-column: 1 / -1; list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
+.mv-lista .mv-videos li { grid-template-columns: 28px 1fr auto; padding: 6px 8px; border-left: 0; background: rgba(255,255,255,.04); border-radius: 8px; }
+.mv-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--k); color: #04121f; font-weight: 800; font-size: 13px; }
+.mv-titulo { color: #e2e8f0; font-size: 14px; overflow-wrap: anywhere; }
+.mv-titulo small { color: #94a3b8; font-size: 12px; margin-left: 4px; }
+.mv-botoes .mv-mini { min-width: 0; padding-left: 10px; padding-right: 10px; }
+.mv-aviso { grid-column: 1 / -1; font-size: 13px; color: #a7f3d0; }
+.mv-erro { color: #fca5a5 !important; }
+@media (max-width: 700px) {
+  .mv-lista li { grid-template-columns: 1fr; }
+  .mv-botoes { justify-content: flex-start; }
+  .mv-lista .mv-videos li { grid-template-columns: 28px 1fr; }
+  .mv-videos .mv-botoes { grid-column: 1 / -1; }
+}

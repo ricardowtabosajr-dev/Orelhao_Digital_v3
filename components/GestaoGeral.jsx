@@ -60,6 +60,17 @@ const ITENS = [
       </svg>
     ),
   },
+  {
+    id: 'mvideos', nome: 'Vídeos da Mandala', desc: 'O vídeo oficial de cada painel do Portfólio de Soluções, igual para todos', cor: '#2dd4bf', cor2: '#0e7490',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="9" y="13" width="46" height="34" rx="6" fill="#fff" />
+        <path d="M28 22v16l13-8Z" fill="#0e7490" />
+        <rect x="20" y="51" width="24" height="3" rx="1.5" fill="#2dd4bf" />
+        <circle cx="48" cy="17" r="7" fill="#fbbf24" /><path d="M48 13.5v7M44.5 17h7" stroke="#0d3b3c" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 const IcoVoltar = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -67,7 +78,7 @@ const IcoSair = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none
 const IcoFechar = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>;
 
 // botões no topo (faixa principal): Voltar ao painel (opcional), Sair (esquece a senha e volta ao mapa), Fechar
-function BotoesTopo({ onVoltar, onFechar }) {
+export function BotoesTopo({ onVoltar, onFechar }) {
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
   useEffect(() => {
@@ -87,7 +98,7 @@ function BotoesTopo({ onVoltar, onFechar }) {
 }
 
 // confere a senha guardada nesta aba; sem ela (ou vencida), volta ao mapa
-function useSenhaGestao(onFechar) {
+export function useSenhaGestao(onFechar) {
   const [senha] = useState(lerSessao);
   const [ok, setOk] = useState(false);
   const [erro, setErro] = useState('');

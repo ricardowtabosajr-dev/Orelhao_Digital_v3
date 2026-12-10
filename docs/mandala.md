@@ -1,0 +1,111 @@
+# Portfólio de Soluções (Mandala 3D)
+
+Apresentação de vendas em 3D do Grupo Método, aberta pelo menu **Apoio › Portfólio de Soluções**.
+Veio do projeto Mandala3D (dez/2026) e agora é mantida **só aqui no sistema**.
+
+## Onde fica cada coisa
+
+| O quê | Onde |
+|---|---|
+| Tela do sistema (topo, Esc, tela cheia, sessão) | `components/Portfolio.jsx` |
+| Textos, números e listas de cada serviço | `components/mandala/data.js` (procure o `id` do item) |
+| Roda 3D, painéis, satélites, evento da Oi, narração | `components/mandala/motor.js` |
+| Música de fundo (faixa por área, troca suave) | `components/mandala/musica.js` |
+| Desenho da telefonia em nuvem (painel STFC) | `components/mandala/diagrama.js` |
+| Visual (cores, letras, espaçamentos) | `components/mandala/mandala.css` (tudo preso dentro de `.mandala`) |
+| Esqueleto HTML da tela | `components/mandala/esqueleto.js` |
+| Fotos, ícones 3D, narrações, músicas, logos de parceiros | `public/portfolio/assets/` |
+| Narração gravada ("Ouvir"): gerador e textos | `scripts/mandala/` (passo a passo no README de lá) |
+| Vídeos oficiais de cada painel | Painel de Gestão › **Vídeos da Mandala** (`components/VideosMandala.jsx`, migrações 021 e 022, bucket `mandala-videos`) |
+
+Créditos: ícones 3D Microsoft Fluent Emoji 3D (MIT); fotos em `public/portfolio/assets/CREDITOS_FOTOS.txt`;
+músicas em `public/portfolio/assets/music/CREDITOS.txt` (a gravação do Boléro ainda precisa de confirmação de direitos:
+fica por enquanto, para apresentação, e será trocada).
+
+## Regras aprovadas (diretoria e marketing) — não mudam sem decisão registrada
+
+**Conteúdo da roda**
+1. Só entra na roda o que a Método presta como serviço. Informação de apoio (benefícios, parcerias, números) vai dentro do painel do serviço.
+2. As 5 áreas seguem a revista "Cidades Conectadas": Comunicação, Conectividade, Segurança Eletrônica, Distribuidora TIC, Locação de Veículos Pesados.
+3. Colaboração não é item da roda: fica dentro de STFC e de Comunicação Unificada e Colaboração.
+4. Números e fatos: a fonte oficial é a revista Cidades Conectadas (V8 ou mais nova). Dado fora da revista só entra com confirmação do dono do dado. **Só entra o que está confirmado.**
+5. Satélites (órbita de fora) são projetos e parcerias: Vivo, QR Code, COLR, TP-Link, Starlink, Fibra óptica, Parceiros. Chegam perto dos ícones da roda, mas nunca ficam por cima. Clicar numa foto de painel amplia; clicar de novo volta.
+
+**Painéis**
+6. Texto grande e legível, sem barra de rolagem no computador; o conteúdo se ajusta ao painel.
+7. Modelo de referência: Centrais Telefônicas (fotos em cima, depois texto e listas).
+8. A foto sempre preenche o quadro dela.
+9. Painel do Grupo Método: 4 abas (O Grupo · Soluções · Resultados · Como contratar) e rodapé de contato sempre visível.
+10. Ícones 3D no mesmo estilo (Fluent Emoji 3D).
+
+**Identidade**
+11. Verde do cabeçalho `#2f9190`. Logo branca da Método só sobre fundo verde.
+12. "OI" e "MÉTODO" em maiúsculo nos destaques do painel da Oi.
+
+**Evento da Oi**
+13. Acontece uma vez por abertura e só quando alguém clica na logo da Oi. Antes disso, só a Oi responde a clique.
+14. A Oi entra no globo, a placa verde da Método surge (só balança para os lados), a Oi fica embaixo do nome. Depois: parte da Oi abre o painel da Oi; parte da Método abre o painel do Grupo.
+15. Roteiro do COLR (depois da Oi): ícone nasce → satélite se ilumina → traço dourado → voa até o ícone → entra com clarão. Vale para qualquer satélite que virar ícone da roda.
+16. Cada apresentação é uma sessão nova: fechar e abrir de novo (ou ficar mais de 10 min fora) recomeça do início. Nada é gravado entre sessões.
+
+**Telas estreitas**
+17. Até 800 px de largura (ou em pé): painel vira gaveta embaixo, roda em cima, satélites mais próximos.
+
+## Narração e vídeos
+- **Narração:** todos os painéis, abas e cases têm áudio gravado com voz neural (Francisca/Antonio). Texto mudou? Regrave
+  pelo `scripts/mandala` (o texto é lido da própria tela, então o áudio fala o que o painel mostra).
+- **Vídeos:** até 6 vídeos oficiais por painel (migração 022), com título e ordem, enviados no Painel de Gestão
+  (senha de gestão geral), MP4 ou WebM até 50 MB cada. O painel só mostra "Assistir vídeo" (ou "Assistir vídeos (N)")
+  quando tem vídeo; sem vídeo fica só a foto. Com mais de um, aparece a faixa "◀ 2 de 3 · título ▶" enquanto toca, e
+  "Ampliar" mostra a lista de títulos. **O vídeo seguinte nunca começa sozinho** (decisão do usuário): no fim, o vídeo
+  para e espera um clique. Fechar ou trocar de painel para o vídeo. O COLR da roda usa os vídeos do COLR do satélite
+  (`videoDe`), por isso aparece uma vez só na tela de gestão. Não existe "Adicionar vídeo" na apresentação.
+
+## Peso e velocidade (Fase 2)
+- **Música só quando liga:** nada da pasta `music/` é baixado com a música desligada; ao ligar, baixa só a faixa
+  do menu atual, e ao trocar de menu, só a nova. Faixas em MP3 96 kbps (31 MB no total; eram 52 MB a 160 kbps).
+  Para regravar uma faixa nova no mesmo padrão: `ffmpeg -i entrada.mp3 -codec:a libmp3lame -b:a 96k -ar 44100 saida.mp3`.
+- **Ícones 3D em WebP** (`assets/icons3d/*.webp`, qualidade 88): 0,8 MB no total; eram 2,7 MB em PNG.
+  Os PNG originais estão no projeto antigo (`Downloads\Mandala3D\Mandala3D\assets\icons3d`).
+- **Resolução adaptativa** (`medirQualidade` no motor): a cada 2 s mede os quadros por segundo; abaixo de 40 em duas
+  medições seguidas, desce um degrau (2 → 1,5 → 1,25 → 1 → 0,85). Se descer não melhorou pelo menos 12%, volta ao
+  degrau anterior e para. Nunca sobe. Fica de fora enquanto um vídeo toca (o 3D já é limitado de propósito).
+  `__mandala.state().qualidade` mostra as medições.
+- **Celular em pé** (tela com largura/altura < 0,8; `retrato` no motor e media query no fim do `mandala.css`):
+  Oi pequena no canto de cima com o texto à esquerda; roda maior e mais baixa; órbita dos satélites estreita na
+  largura e comprida na altura (passam acima e abaixo da roda); nome em destaque menor; Oi some com painel aberto.
+  Computador e celular deitado não mudam.
+
+## Padrão dos painéis (Fase 3, 09/12/2026)
+- Todos os painéis de serviço seguem o padrão novo: duas imagens no alto (foto + cartão com a frase de destaque,
+  `tagline`), texto principal, números, etiquetas, cartões de lista e o contato. COLR, QR Code e Vivo Emergência
+  passaram para ele; as fotos verticais usam `fotoGrande` (quadro mais alto) e os folhetos aparecem inteiros
+  (`contain` no `FOCUS`).
+- **Exceção de propósito:** Parceiros Método é uma vitrine de logos, não um painel de serviço, e fica no formato próprio.
+- Ícones: COLR = orelhão (`m_orelhao`), Vivo = telefone vermelho (`centrais`), QR Code = barras de sinal (`wifi`).
+- Celular: o conteúdo do painel começa abaixo dos botões Ouvir / setas / fechar (títulos longos ficavam por baixo deles).
+
+## Ligações com o sistema (Fase 4, 09/12/2026)
+
+- **COLR e QR Code** (no futuro e o COLR da roda): bloco "Na nossa base hoje" com os números ao vivo da base
+  carregada no mapa (orelhões, municípios e estados) e dois botões: "Ver os orelhões no mapa" (fecha a Mandala e
+  mostra o mapa) e "Gerar proposta para a Prefeitura" (abre o gerador de propostas; o "‹ Portfólio" volta para a
+  Mandala, numa sessão nova). Sem dados carregados, os números não aparecem.
+- **Grupo Método**: "Ver na revista", abaixo dos números da aba "O Grupo". A Revista digital abre por cima da Mandala,
+  que fica montada (mesma sessão, mesmo painel); fechar a revista (X ou Esc) volta para onde estava. Enquanto a revista
+  está aberta a Mandala não ouve teclas. Se estiver em tela cheia, a tela cheia sai antes de abrir a revista.
+- Ligação: `Home.jsx` passa `numeros`, `onVerMapa`, `onGerarProposta`, `onAbrirRevista` e `revistaAberta` ao
+  `Portfolio.jsx`, que entrega ao motor como `opcoes.numeros/verMapa/gerarProposta/abrirRevista/pausado`.
+
+## Fora do sistema (ficou no projeto antigo)
+Papel de parede do Windows (Lively/instalador .exe), botão de download, ferramentas de geração de imagens e backups.
+
+## Pendências de conteúdo (aguardando confirmação)
+- Satélite "Fornecedores" aguarda logos e nomes (vai no formato do painel de Parceiros).
+- As 9 perguntas para técnicos e diretoria estão num documento compartilhável (Claude Docs, "Portfólio de Soluções: perguntas em aberto", 09/12/2026).
+- Respostas recebidas em 09/12/2026 (técnicos e diretoria) e aplicadas: Starlink recebe chamada com o celular
+  bloqueado, liga para 190/192/193 (cai na central da cidade) e funciona em movimento; velocidade e latência,
+  desenho do STFC e serviços de Fibra confirmados; Grupo Método com "+300 colaboradores" e "+80 mil equipamentos vendidos".
+- Sistema de telefonia: **UC4X** (confirmado em 09/12/2026), citado na Starlink (O pacote e Como funciona).
+- Falta: o QR Code real do telefone (existe; falta o arquivo da imagem e o que ele abre).
+- Ficam fora, salvo autorização: preços, quantidades, propostas a clientes, fichas técnicas, faturamento e patrimônio.

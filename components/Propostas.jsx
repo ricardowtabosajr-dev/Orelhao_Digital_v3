@@ -68,7 +68,7 @@ export default function Propostas({ onFechar, onVoltar, contexto = null, orelhoe
   }, [onFechar]);
 
   const voltar = tela === 'inicio' || inicial ? onVoltar : () => setTela('inicio');
-  const rotuloVoltar = inicial?.de === 'acao' ? 'Ação TUPs' : tela === 'inicio' ? 'Apoio' : 'Propostas';
+  const rotuloVoltar = inicial?.de === 'acao' ? 'Ação TUPs' : inicial?.de === 'portfolio' ? 'Portfólio' : tela === 'inicio' ? 'Apoio' : 'Propostas';
   return (
     <>
       <div className="admin-fundo prop-fundo" /* clicar fora não fecha: só pelos botões (evita perder o que está sendo feito) */ />

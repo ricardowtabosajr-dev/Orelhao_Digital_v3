@@ -1,16 +1,16 @@
 'use client';
 
-// Apoio › Portfólio de Soluções: a Mandala 3D do Grupo Método (apresentação de vendas), do jeito que foi aprovada.
-// Os arquivos da Mandala ficam em public/portfolio/ SEM alteração (index.html + dist/app.js + assets usados ao rodar);
-// para atualizar, copie de novo da pasta do projeto Mandala (dist/app.js, index.html e assets) — não editar aqui.
-// Aqui ela só ganha o padrão do sistema: a barra própria dela some e os controles que fazem sentido
-// (música, volume, tela cheia) vão para a faixa do topo, junto com Apoio e Fechar. O botão de baixar o
-// papel de parede do Windows fica de fora. Cada abertura recarrega a Mandala (regra dela: cada apresentação é uma sessão nova).
+// Apoio › Portfólio de Soluções: a Mandala 3D do Grupo Método (apresentação de vendas).
+// O código da Mandala agora é do sistema (components/mandala: motor.js, data.js, musica.js, diagrama.js, mandala.css);
+// fotos, áudios e músicas ficam em public/portfolio/assets. Ela roda dentro desta tela (sem moldura/iframe):
+// música, volume, tela cheia, Apoio e Fechar ficam na faixa do topo. Regras aprovadas da Mandala: docs/mandala.md.
+// Cada abertura é uma sessão nova (a Mandala é montada do zero e desmontada ao fechar).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
-const ESCONDER = '#bar, #dlwp, #dlmodal, body > #fs { display: none !important; }';
+import esqueleto from '@/components/mandala/esqueleto';
+import '@/components/mandala/mandala.css';
+import { fetchVideosMandala } from '@/lib/supabase';
 
 const Ico = {
   musica: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6" cy="18" r="3" stroke="currentColor" strokeWidth="2" /><circle cx="18" cy="16" r="3" stroke="currentColor" strokeWidth="2" /></svg>,
@@ -21,41 +21,58 @@ const Ico = {
   fechar: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>,
 };
 
-export default function Portfolio({ onVoltar, onFechar }) {
-  const tela = useRef(null), quadro = useRef(null);
+// numeros: { orelhoes, municipios, estados } da base (COLR e QR Code); onVerMapa / onGerarProposta / onAbrirRevista: atalhos
+// do sistema (Fase 4). revistaAberta: a Revista digital está por cima; a Mandala fica montada (mesma sessão) e não ouve teclas.
+export default function Portfolio({ onVoltar, onFechar, numeros = null, onVerMapa, onGerarProposta, onAbrirRevista, revistaAberta = false }) {
+  const tela = useRef(null), raiz = useRef(null), motor = useRef(null);
   const [slot, setSlot] = useState(null);
   const [pronto, setPronto] = useState(false);
-  const [som, setSom] = useState({ tocando: false, vol: '' });
+  const [erro, setErro] = useState('');
+  const [sessao, setSessao] = useState(0); // muda para recomeçar a apresentação do zero
+  const [som, setSom] = useState({ tocando: false, vol: 70 });
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
+  // vídeos oficiais dos painéis (migração 021; enviados em Gestão › Vídeos da Mandala). Sem eles, cada painel fica só com a foto.
+  const videos = useRef({});
+  const ext = useRef({});
+  ext.current = { numeros, onVerMapa, onGerarProposta, onAbrirRevista, revistaAberta };
+  useEffect(() => { fetchVideosMandala().then((v) => { videos.current = v; }).catch(() => {}); }, [sessao]);
 
-  // Esc fecha (quando o foco está fora da Mandala; dentro dela, o Esc fecha o painel aberto, como sempre foi)
+  const telaCheia = useCallback(() => { if (document.fullscreenElement) document.exitFullscreen(); else tela.current?.requestFullscreen?.(); }, []);
+
+  // monta a Mandala; desmonta ao fechar (para o desenho, a música e a narração)
   useEffect(() => {
-    const esc = (e) => { if (e.key === 'Escape' && !document.fullscreenElement) onFechar(); };
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
+    const el = raiz.current;
+    if (!el) return undefined;
+    let vivo = true;
+    el.innerHTML = esqueleto;
+    setPronto(false);
+    import('@/components/mandala/motor').then(({ iniciarMandala }) => {
+      if (!vivo) return;
+      motor.current = iniciarMandala(el, {
+        telaCheia,
+        reiniciar: () => setSessao((k) => k + 1),
+        aoMudarSom: (x) => { if (vivo) setSom(x); },
+        video: (painel) => videos.current[painel] || [],
+        numeros: () => ext.current.numeros,
+        verMapa: onVerMapa ? () => ext.current.onVerMapa?.() : null,
+        gerarProposta: onGerarProposta ? () => ext.current.onGerarProposta?.() : null,
+        abrirRevista: onAbrirRevista ? () => { if (document.fullscreenElement) document.exitFullscreen(); ext.current.onAbrirRevista?.(); } : null, // a revista abre fora da tela cheia da Mandala
+        pausado: () => ext.current.revistaAberta,
+      });
+      setSom(motor.current.som());
+      setPronto(true);
+    }).catch((e) => { if (vivo) setErro('Não foi possível abrir o Portfólio: ' + (e?.message || e)); });
+    return () => { vivo = false; motor.current?.destruir(); motor.current = null; el.innerHTML = ''; };
+  }, [sessao, telaCheia]);
+
+  // Esc: com painel ou foto aberta, quem fecha é a Mandala; sem nada aberto, fecha a tela
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape' && !ext.current.revistaAberta && !document.fullscreenElement && !motor.current?.painelAberto()) onFechar(); };
+    addEventListener('keydown', esc, true);
+    return () => removeEventListener('keydown', esc, true);
   }, [onFechar]);
 
-  const doc = () => { try { return quadro.current?.contentDocument || null; } catch { return null; } };
-  const clicar = (sel) => doc()?.querySelector(sel)?.click();
-
-  const aoCarregar = useCallback(() => {
-    const d = doc();
-    if (!d) return;
-    const st = d.createElement('style'); st.textContent = ESCONDER; d.head.appendChild(st);
-    const ler = () => {
-            setSom({ tocando: !!d.getElementById('music')?.classList.contains('on'), vol: d.getElementById('vnum')?.textContent || '' });
-    };
-    ler();
-    const mo = new MutationObserver(ler);
-    ['music', 'vnum'].forEach((id) => { const el = d.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true }); });
-    quadro.current._mo?.disconnect(); quadro.current._mo = mo;
-    setPronto(true);
-    quadro.current.focus();
-  }, []);
-  useEffect(() => () => quadro.current?._mo?.disconnect(), []);
-
-  const telaCheia = () => { if (document.fullscreenElement) document.exitFullscreen(); else tela.current?.requestFullscreen?.(); };
-
+  const c = () => motor.current?.controles;
   return (
     <>
       <div className="admin-fundo prop-fundo" />
@@ -63,12 +80,12 @@ export default function Portfolio({ onVoltar, onFechar }) {
         {slot && createPortal(
           <>
             {pronto && <>
-              <button type="button" className={`cta ${som.tocando ? 'pf-on' : ''}`} onClick={() => clicar('#music')} title="Música ambiente (M)" aria-pressed={som.tocando}>
+              <button type="button" className={`cta ${som.tocando ? 'pf-on' : ''}`} onClick={() => c()?.musica()} title="Música ambiente (M)" aria-pressed={som.tocando}>
                 {Ico.musica}<span className="rotulo">{som.tocando ? 'Silenciar música' : 'Ligar música'}</span></button>
               <span className="pf-vol" aria-label="Volume da música">
-                <button type="button" className="cta" onClick={() => clicar('#vdn')} title="Diminuir volume">{Ico.menos}</button>
+                <button type="button" className="cta" onClick={() => c()?.menos()} title="Diminuir volume">{Ico.menos}</button>
                 <b>{som.vol}</b>
-                <button type="button" className="cta" onClick={() => clicar('#vup')} title="Aumentar volume">{Ico.mais}</button>
+                <button type="button" className="cta" onClick={() => c()?.mais()} title="Aumentar volume">{Ico.mais}</button>
               </span>
               <button type="button" className="cta" onClick={telaCheia} title="Tela cheia: para apresentar ao cliente (Esc sai)">{Ico.tela}<span className="rotulo">Tela cheia</span></button>
             </>}
@@ -77,9 +94,10 @@ export default function Portfolio({ onVoltar, onFechar }) {
           </>,
           slot,
         )}
-        {!pronto && <p className="a2-note pf-carregando">Carregando o Portfólio de Soluções…</p>}
-        <iframe ref={quadro} className="pf-quadro" src="/portfolio/index.html" title="Portfólio de Soluções · Mandala do Grupo Método"
-          allow="fullscreen; autoplay" onLoad={aoCarregar} />
+        <div className="pf-quadro">
+          <div ref={raiz} key={sessao} className="mandala" />
+          {!pronto && <p className="a2-note pf-carregando">{erro || 'Carregando o Portfólio de Soluções…'}</p>}
+        </div>
       </section>
     </>
   );

@@ -21,6 +21,7 @@ const GestaoGeral = dynamic(() => import('@/components/GestaoGeral'), { ssr: fal
 const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: false });
 const FrenteVendas = dynamic(() => import('@/components/FrenteVendas'), { ssr: false });
 const Portfolio = dynamic(() => import('@/components/Portfolio'), { ssr: false });
+const VideosMandala = dynamic(() => import('@/components/VideosMandala'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
@@ -199,7 +200,7 @@ const TV_TEMPO = {
 };
 
 // telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
-const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas', 'portfolio'];
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas', 'portfolio', 'mvideos'];
 
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
 // (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
@@ -1006,6 +1007,14 @@ export default function Home({ regioes = false, novidades = false, tv = false })
   // painel de administração (botão no lugar do antigo "Perto de mim"); fecha com Esc
   const [admin, setAdmin] = useState(false);
   const [adminTela, setAdminTela] = useState(null); // tela aberta a partir do painel (ex.: 'propostas')
+  const [revistaNaMandala, setRevistaNaMandala] = useState(false); // Revista digital aberta por cima do Portfólio (Mandala segue montada)
+  // números ao vivo da base para os painéis COLR e QR Code do Portfólio
+  const numerosBase = useMemo(() => {
+    if (!all.length) return null;
+    const mun = new Set(), ufs = new Set();
+    all.forEach((p) => { if (p.uf) ufs.add(p.uf); if (p.municipio && p.uf) mun.add(`${p.uf}|${String(p.municipio).toUpperCase()}`); });
+    return { orelhoes: all.length, municipios: mun.size, estados: ufs.size };
+  }, [all]);
   const [propostaInicial, setPropostaInicial] = useState(null); // proposta aberta já preenchida (vinda da Ação TUPs)
   const [sdrInicial, setSdrInicial] = useState(null); // município aberto direto na Ferramenta SDR
   const [gestaoPedir, setGestaoPedir] = useState(false); // janela de senha do botão Gestão
@@ -1480,13 +1489,21 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'gestao' && <GestaoGeral onAbrir={(id) => setAdminTela(id)} onFechar={() => setAdminTela(null)} />}
       {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {adminTela === 'mvideos' && <VideosMandala onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'revista' && <RevistaSobreposta onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {adminTela === 'guia' && <RevistaSobreposta qual="guia" onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}
       {adminTela === 'obrig' && <ObrigacaoTup sessao="obrigSenha" onFechar={() => setAdminTela(null)} />}
       {adminTela === 'obrigG' && <ObrigacaoTup sessao="gestaoSenha" onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {/* Frente de Vendas (Painel de Gestão): o nome do município abre o município no mapa */}
-      {adminTela === 'portfolio' && <Portfolio onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
+      {adminTela === 'portfolio' && (
+        <Portfolio onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }}
+          numeros={numerosBase} revistaAberta={revistaNaMandala}
+          onVerMapa={() => setAdminTela(null)}
+          onGerarProposta={() => { setPropostaInicial({ de: 'portfolio' }); setAdminTela('propostas'); }}
+          onAbrirRevista={() => setRevistaNaMandala(true)} />
+      )}
+      {adminTela === 'portfolio' && revistaNaMandala && <RevistaSobreposta onFechar={() => setRevistaNaMandala(false)} />}
       {adminTela === 'vendas' && <FrenteVendas onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} onVerMunicipio={verMunicipioAcao} />}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
