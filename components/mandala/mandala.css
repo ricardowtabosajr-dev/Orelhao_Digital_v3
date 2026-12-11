@@ -655,3 +655,17 @@
 /* 11/12: os nomes dos satélites saíram da tela (a roda fica limpa); o nome do ícone da roda aparece só ao passar o mouse */
 .mandala .flabel { display: none !important; }
 .mandala .p-icon:empty { display: none; }
+
+/* 11/12: nome do ícone em telas de toque: tocar no nome abre o card; tamanho conforme o aparelho */
+.mandala.toque .label.hot { pointer-events: auto; cursor: pointer; }
+@media (max-width: 1200px) and (pointer: coarse) {
+  .mandala .label.hot { font-size: 18px; padding: 8px 18px 9px 18px; }
+  .mandala .label.hot small { font-size: 10px; letter-spacing: .16em; }
+}
+@media (max-width: 560px) {
+  .mandala .label.hot { font-size: 14px; padding: 6px 12px 7px 15px; border-radius: 10px; gap: 2px; }
+  .mandala .label.hot small { font-size: 8.5px; letter-spacing: .14em; }
+  .mandala .label.hot::before { left: 6px; top: 7px; bottom: 7px; }
+  .mandala .label.hot::after { height: 10px; }
+}
+.mandala .label.hot::after { left: calc(50% + var(--ax, 0px)); } /* fio aponta para o ícone mesmo com o nome encostado na borda */

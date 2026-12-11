@@ -43,6 +43,9 @@ function fitPanel() {
   // acha o maior zoom (0,42x a 1,6x) em que tudo cabe: encolhe se faltar espaco, amplia fotos e letras se sobrar
   let lo = 0.42, hi = pz.querySelector(".gq-body") ? 2.4 : 1.6;
   for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; pz.style.zoom = m.toFixed(3); if (pz.getBoundingClientRect().height <= avail) lo = m; else hi = m; }
+  // 11/12: em tela de toque (tablet, celular) a letra não fica miúda: abaixo do piso o painel rola com o dedo
+  const piso = raiz.clientWidth <= 600 ? 0.62 : 0.78; // celular: as letras do painel já são maiores na base
+  if (lo < piso && matchMedia("(pointer: coarse)").matches) lo = piso;
   pz.style.zoom = lo.toFixed(3);
 }
 function watchFit() {
@@ -256,6 +259,7 @@ const nodes = ITEMS.map((it, i) => {
   el.style.setProperty("--ink", GROUPS[d.group].ink);
   el.innerHTML = `<small>${GROUPS[d.group].name.replace(/</g, "&lt;")}</small><b>${d.title.replace(/</g, "&lt;")}</b>`; // etiqueta holográfica: área em cima, serviço embaixo
   labelsEl.appendChild(el);
+  el.addEventListener("click", (e) => { e.stopPropagation(); if (hovered === i) { hovered = -1; activate(i); } }); // toque no nome abre o card
   orb.userData.idx = i;
   return { it, d, holder, orb, pivot, sat, glow, icon, e: 0, el, line, color, role: "main", a: 0, ta: 0, sbase: 0, vis: 1, tvis: 1, m: 0, tm: 0, phase: Math.random() * 6.28, scale: 1 };
 });
@@ -637,7 +641,7 @@ function applyPose(snap) {
   { const k = retrato ? 0.48 : narrow ? 0.62 : 0.88, kz = retrato ? 1.2 : k, kf = narrow ? 0.8 : 0.88, kfz = retrato ? 1.05 : narrow ? kf : 0.92; // satélites dos projetos (kf): por fora da roda, também no celular
     if (futTilt.scale.x !== kf || futTilt.scale.z !== kfz) { futTilt.scale.set(kf, 1, kfz); futTilt.updateMatrix(); }
     if (satTilt.scale.x !== k || satTilt.scale.z !== kz) { satTilt.scale.set(k, 1, kz); satTilt.updateMatrix(); } } // telas estreitas: os satelites ficam mais perto da roda
-  const d = Math.max((narrow ? (withSats ? 10.4 : 10) * (retrato ? (COM_OI ? 0.85 : 0.74) : 1) : withSats ? 11.2 : 10.6) / (tanH * fw), (retrato && livre ? 9.4 : withSats ? 6.1 : 5.9) / (tanV * fh)); // 11/12: no computador a roda ficou maior (satélites um pouco mais perto) // em pé: reserva a altura da órbita (satélites acima e abaixo)
+  const d = Math.max((narrow ? (withSats ? 10.4 : 10) * (retrato ? (COM_OI ? 0.85 : 0.66) : 1) : withSats ? 11.2 : 10.6) / (tanH * fw), (retrato && livre ? 9.4 : withSats ? 6.1 : 5.9) / (tanV * fh)); // 11/12: no computador a roda ficou maior (satélites um pouco mais perto) // em pé: reserva a altura da órbita (satélites acima e abaixo)
   const cx = ((x0 + x1) / 2 / w) * 2 - 1, cy = 1 - ((y0 + y1) / 2 / h) * 2;
   const sx = -cx * tanH * d, sy = -cy * tanV * d - (narrow ? 0 : tanV * d * 0.27); // 11/12: no computador a roda sobe um pouco (a frente, mais perto da câmera, ocupa mais tela e era cortada embaixo)
   tgtPos.set(sx, sy + d * (retrato && livre ? 0.3 : 0.27), d);
@@ -685,7 +689,12 @@ function pickPlate(ev) {
   const h = ray.intersectObject(oiPlate)[0];
   return h ? (h.uv.y < 0.52 ? OI : METODO) : null;
 }
+// 11/12: tela de toque (celular, tablet) não tem "passar o mouse": o 1º toque num ícone mostra o nome,
+// o 2º toque (no ícone ou no nome) abre o card. Com mouse continua igual (passar mostra, clicar abre).
+let toque = false;
+renderer.domElement.addEventListener("pointerdown", (e) => { toque = e.pointerType === "touch" || e.pointerType === "pen"; raiz.classList.toggle("toque", toque); });
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return; // no toque o nome fica no ícone tocado (não acompanha o dedo)
   mx = (e.clientX / raiz.clientWidth) * 2 - 1;
   my = (e.clientY / raiz.clientHeight) * 2 - 1;
   if (locked()) { hovered = -1; renderer.domElement.style.cursor = "default"; return; }
@@ -695,6 +704,8 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 renderer.domElement.addEventListener("click", (e) => {
   if (locked()) return;
   const pl = pickPlate(e), i = pick(e);
+  if (toque && !pl && i >= 0 && i !== hovered && i !== selected && !(selected >= 0 || futOpen)) { hovered = i; return; } // 1º toque: só o nome
+  if (toque && hovered >= 0) { const tinha = hovered; hovered = -1; if (i < 0 && !pl && !pickFuture(e) && tinha !== selected) return; } // toque no vazio: só some o nome
   if (pl) openFuture(pl);
   else if (i >= 0) activate(i);
   else if (pickFuture(e)) openFuture(pickFuture(e));
@@ -1222,7 +1233,7 @@ function advance(dt) {
   const t = T;
   const selMain = isMain();
   if (selMain) ring.rotation.y += (focusTheta - ring.rotation.y) * (1 - Math.exp(-dt * 3));
-  else ring.rotation.y += dt * 0.07;
+  else if (!(hovered >= 0 && raiz.classList.contains("toque"))) ring.rotation.y += dt * 0.07; // no toque, a roda para enquanto o nome está na tela (para o 2º toque acertar o ícone)
   tilt.rotation.z = 0.2 + Math.sin(t * 0.25) * 0.03;
   hub.rotation.y += dt * 0.15;
   core2.rotation.x -= dt * 0.3;
@@ -1311,7 +1322,10 @@ function advance(dt) {
       q.y += ICONE_ESC * n.scale * 0.5; v.copy(q).project(camera);
       abaixo = Math.max(46, (sy - (-v.y * 0.5 + 0.5) * h) * 0.7 / n.scale); focusBelow = true;
     }
-    n.el.style.transform = `translate(-50%, ${focusBelow ? "0" : "-100%"}) translate(${sx}px, ${sy + (focusBelow ? abaixo : acima) * n.scale}px)`;
+    // 11/12: o nome não sai pela lateral da tela (celular): encosta na borda e o fio continua apontando para o ícone
+    let lx = sx;
+    if (show) { const meia = n.el.offsetWidth / 2 + 6; lx = Math.min(Math.max(sx, meia), w - meia); n.el.style.setProperty("--ax", (sx - lx).toFixed(1) + "px"); }
+    n.el.style.transform = `translate(-50%, ${focusBelow ? "0" : "-100%"}) translate(${lx}px, ${sy + (focusBelow ? abaixo : acima) * n.scale}px)`;
     n.el.style.opacity = show ? 1 : 0;
     n.el.classList.toggle("hot", show);
     n.el.classList.toggle("below", show && focusBelow);
