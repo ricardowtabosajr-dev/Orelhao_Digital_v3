@@ -245,23 +245,17 @@ const ADMIN_FUNCOES = [
     ),
   },
   {
-    // ícone: a própria Mandala do Portfólio (globo no centro, roda de bolhas nas cores das áreas)
-    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Mandala do Grupo Método: todas as soluções em 3D, para apresentar ao cliente', cor: '#2dd4bf', cor2: '#0e7490',
+    // Em atualização (11/12/2026): ícone "em construção" e travado pela senha de gestão geral (a mesma do Painel de Gestão).
+    // Ícone antigo (a própria Mandala) guardado em ICONE_MANDALA, para voltar quando a Mandala for liberada a todos.
+    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Em construção: pede a senha de gestão', cor: '#fbbf24', cor2: '#b45309', senhaGestao: 'geral',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="21" stroke="#cffafe" strokeWidth="1.2" strokeDasharray="2 2.5" opacity="0.8" />
-        <path d="M32 32 32 11M32 32 46.8 17.2M32 32 53 32M32 32 46.8 46.8M32 32 32 53M32 32 17.2 46.8M32 32 11 32M32 32 17.2 17.2" stroke="#cffafe" strokeWidth="0.9" opacity="0.55" />
-        <circle cx="32" cy="32" r="9.5" fill="#0e7490" stroke="#fff" strokeWidth="1.6" />
-        <ellipse cx="32" cy="32" rx="4.2" ry="9.5" stroke="#a5f3fc" strokeWidth="1.1" />
-        <path d="M22.8 29h18.4M22.8 35h18.4" stroke="#a5f3fc" strokeWidth="1.1" />
-        <circle cx="32" cy="11" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="46.8" cy="17.2" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="53" cy="32" r="5" fill="#fbbf24" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="46.8" cy="46.8" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="32" cy="53" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="17.2" cy="46.8" r="5" fill="#a78bfa" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="11" cy="32" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
-        <circle cx="17.2" cy="17.2" r="5" fill="#f472b6" stroke="#fff" strokeWidth="1.4" />
+        <path d="M32 9 21 47h22Z" fill="#f97316" />
+        <path d="M27.6 24h8.8l1.9 7H25.7ZM24.4 35h15.2l1.8 6.5H22.6Z" fill="#fff" />
+        <rect x="15" y="46" width="34" height="6" rx="2" fill="#fff" />
+        <rect x="6" y="38" width="52" height="7" rx="1.5" fill="#fbbf24" />
+        <path d="M12 38 17 45M22 38l5 7M32 38l5 7M42 38l5 7M52 38l5 7" stroke="#1f2937" strokeWidth="3" />
+        <path d="M10 45v11M54 45v11" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -287,6 +281,26 @@ const ADMIN_FUNCOES = [
     ),
   },
 ];
+
+// ícone da Mandala do Portfólio (globo no centro, roda de bolhas): volta para o bloco quando a Mandala for liberada a todos
+// eslint-disable-next-line no-unused-vars
+const ICONE_MANDALA = (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="21" stroke="#cffafe" strokeWidth="1.2" strokeDasharray="2 2.5" opacity="0.8" />
+        <path d="M32 32 32 11M32 32 46.8 17.2M32 32 53 32M32 32 46.8 46.8M32 32 32 53M32 32 17.2 46.8M32 32 11 32M32 32 17.2 17.2" stroke="#cffafe" strokeWidth="0.9" opacity="0.55" />
+        <circle cx="32" cy="32" r="9.5" fill="#0e7490" stroke="#fff" strokeWidth="1.6" />
+        <ellipse cx="32" cy="32" rx="4.2" ry="9.5" stroke="#a5f3fc" strokeWidth="1.1" />
+        <path d="M22.8 29h18.4M22.8 35h18.4" stroke="#a5f3fc" strokeWidth="1.1" />
+        <circle cx="32" cy="11" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="46.8" cy="17.2" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="53" cy="32" r="5" fill="#fbbf24" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="46.8" cy="46.8" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="32" cy="53" r="5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="17.2" cy="46.8" r="5" fill="#a78bfa" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="11" cy="32" r="5" fill="#2dd4bf" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="17.2" cy="17.2" r="5" fill="#f472b6" stroke="#fff" strokeWidth="1.4" />
+      </svg>
+);
 
 // ---- Busca tolerante (geral e dentro do estado): sem acento, sem pontuação, pelo começo de
 // qualquer palavra e, se nada bater, aceitando 1–2 letras erradas ("santaren" acha Santarém) ----
@@ -1445,12 +1459,12 @@ export default function Home({ regioes = false, novidades = false, tv = false })
           {ADMIN_FUNCOES.some((f) => !f.gestao) ? (
             <div className="admin-grade admin-grade-icones">
               {ADMIN_FUNCOES.filter((f) => !f.gestao).map((f) => (
-                <button key={f.id} id={`admin-${f.id}`} type="button" className="admin-item" title={f.desc} style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => { setAdmin(false); setAdminTela(f.id); }}>
+                <button key={f.id} id={`admin-${f.id}`} type="button" className="admin-item" title={f.desc} style={{ '--cor': f.cor, '--cor2': f.cor2 }} onClick={() => { if (f.senhaGestao) { setGestaoPedir({ so: f.senhaGestao, destino: f.id, titulo: f.nome }); return; } setAdmin(false); setAdminTela(f.id); }}>
                   <i className="admin-icone">{f.icone}</i>
                   <span className="admin-txt">
                     <b>{f.nome}</b>
                   </span>
-                  {f.senha && <em className="admin-cadeado" title="Pede a senha da equipe SDR"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" strokeWidth="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" /></svg>senha</em>}
+                  {(f.senha || f.senhaGestao) && <em className="admin-cadeado" title={f.senhaGestao ? 'Pede a senha de gestão' : 'Pede a senha da equipe SDR'}><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.2" stroke="currentColor" strokeWidth="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" /></svg>senha</em>}
                 </button>
               ))}
               {/* Gestão: mesmo padrão dos blocos; pede a senha e abre o painel que ela libera (GestaoEntrada) */}
@@ -1493,6 +1507,8 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       )}
       {gestaoPedir && (
         <GestaoEntrada onCancelar={() => setGestaoPedir(false)}
+          {...(gestaoPedir.so ? { so: gestaoPedir.so, destino: gestaoPedir.destino, titulo: gestaoPedir.titulo,
+            texto: 'Área em construção. Informe a senha de gestão para entrar.' } : {})}
           onAbrir={(tela) => { setGestaoPedir(false); setAdmin(false); setAdminTela(tela); }} />
       )}
       {/* Painel de Gestão (senha de gestão geral): ícones das ferramentas; cada uma volta para ele */}

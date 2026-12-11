@@ -866,6 +866,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   font-style: normal; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cor);
   background: color-mix(in srgb, var(--cor) 12%, transparent); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent); }
 .admin-cadeado svg { width: 11px; height: 11px; }
+/* nos blocos pequenos de ícone, o cadeado vai só como ícone no canto (o texto cobria o ícone) */
+.admin-grade-icones .admin-cadeado { top: 0.4rem; right: 0.4rem; padding: 0.22rem; font-size: 0; gap: 0; }
 @keyframes admin-cartao { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 .admin-vazio { display: grid; justify-items: center; gap: 0.4rem; padding: 1.6rem 1rem; text-align: center; border-radius: 14px;
   border: 1.5px dashed rgba(92, 195, 197, 0.4); color: #b9dcdd; }

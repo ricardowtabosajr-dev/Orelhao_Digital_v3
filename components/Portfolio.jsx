@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import esqueleto from '@/components/mandala/esqueleto';
 import '@/components/mandala/mandala.css';
 import { fetchVideosMandala } from '@/lib/supabase';
+import { useSenhaEsquecida } from '@/lib/senha';
 
 const Ico = {
   musica: <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><circle cx="6" cy="18" r="3" stroke="currentColor" strokeWidth="2" /><circle cx="18" cy="16" r="3" stroke="currentColor" strokeWidth="2" /></svg>,
@@ -31,6 +32,8 @@ export default function Portfolio({ onVoltar, onFechar, numeros = null, onVerMap
   const [sessao, setSessao] = useState(0); // muda para recomeçar a apresentação do zero
   const [som, setSom] = useState({ tocando: false, vol: 70 });
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
+  // em construção: entra com a senha de gestão geral (GestaoEntrada so="geral"); se ela deixar de valer na aba, fecha
+  useSenhaEsquecida('gestaoSenha', () => onFechar?.());
   // vídeos oficiais dos painéis (migração 021; enviados em Gestão › Vídeos da Mandala). Sem eles, cada painel fica só com a foto.
   const videos = useRef({});
   const ext = useRef({});
