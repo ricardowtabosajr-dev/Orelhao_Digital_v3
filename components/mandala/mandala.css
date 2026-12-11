@@ -385,7 +385,7 @@
     background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 85%, #fff) 0%, color-mix(in srgb, var(--c) 40%, transparent) 45%, color-mix(in srgb, var(--c) 18%, transparent) 100%);
     clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(1.2px); opacity: .75; }
 .mandala .flabel b { text-shadow: 0 0 10px color-mix(in srgb, var(--c) 70%, transparent), 0 1px 8px rgba(0,0,0,.8); }
-.mandala #panel.wide { width: min(56cqw, 860px); }
+.mandala #panel.wide { width: min(50cqw, 780px); } /* 11/12: meio a meio com a imagem do foco */
 .mandala #panel.xwide { width: min(66cqw, 1060px); }
 .mandala #panel.wide.open ~ * {}
 .mandala .split { display: grid; grid-template-columns: 31% 1fr; gap: 16px; margin-top: 10px; align-items: stretch; }
@@ -634,13 +634,15 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 0 60px color-mix(in srgb, var(--c) 25%, transparent);
     animation: fc-gira 14s linear infinite; }
 .mandala #foco .fc-halo::before { content: ""; position: absolute; inset: -3%; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--c) 45%, transparent); }
-.mandala #foco img { position: relative; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0,0,0,.55)); animation: floaty 5s ease-in-out infinite; }
+.mandala #foco img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0,0,0,.55)); animation: floaty 5s ease-in-out infinite; }
 .mandala #foco b { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding: 6px 16px; border-radius: 99px;
     font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(4,21,42,.78); border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
     box-shadow: 0 0 22px color-mix(in srgb, var(--c) 35%, transparent); backdrop-filter: blur(6px); }
 .mandala #foco .fc-box.in { animation: fc-in .7s cubic-bezier(.2,.9,.25,1.15) both; }
 @keyframes fc-in { from { opacity: 0; transform: scale(.35) translateY(40px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes fc-gira { to { transform: rotate(360deg); } }
+/* 11/12 (2): sem o círculo em volta, só a imagem, maior (o halo fica no código, escondido) */
+.mandala #foco .fc-halo { display: none; }
 .mandala #stage canvas, .mandala #labels { transition: opacity .6s ease; }
 .mandala.foco-on #stage canvas { opacity: .14; }
 .mandala.foco-on #labels { opacity: 0; }

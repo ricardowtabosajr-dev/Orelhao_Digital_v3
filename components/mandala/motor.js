@@ -29,7 +29,7 @@ focoBox.addEventListener("click", (e) => e.stopPropagation()); // clicar no íco
 const panelBody = $("#panel-body");
 // encolhe o conteudo do painel (zoom) ate caber na altura da tela, sem precisar rolar
 let fitObs = null;
-const panelW = (w) => panel.classList.contains("xwide") ? Math.min(0.66 * w, 1060) : panel.classList.contains("wide") ? Math.min(0.56 * w, 860) : Math.min(0.46 * w, 680);
+const panelW = (w) => panel.classList.contains("xwide") ? Math.min(0.66 * w, 1060) : panel.classList.contains("wide") ? Math.min(0.5 * w, 780) : Math.min(0.46 * w, 680);
 function fitPanel() {
   const pz = $("#pz"); if (!pz) return;
   pz.style.zoom = 1;
@@ -89,6 +89,7 @@ function glowTexture(color) {
 }
 // icone 3D colorido (PNG) com sombra suave projetada
 const ICONE_LIMPO = true;
+const ICONE_ESC = 2.25; // tamanho dos ícones na roda (era 1.9 até 11/12)
 function iconTexture(name) {
   const tex = new THREE.Texture();
   const img = new Image();
@@ -242,7 +243,7 @@ const nodes = ITEMS.map((it, i) => {
   holder.add(glow);
   glow.visible = false; sat.visible = false; // 11/12: ícones limpos, sem o brilho (sombreado) atrás e sem o anel em volta
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTexture(d.icon), transparent: true, depthWrite: false, depthTest: false }));
-  icon.scale.set(1.9, 1.9, 1); // 11/12: ícones realistas (cenas 3D) maiores, para ler o serviço
+  icon.scale.set(ICONE_ESC, ICONE_ESC, 1); // 11/12: ícones realistas (cenas 3D) maiores, para ler o serviço
   icon.renderOrder = 10;
   holder.add(icon);
   scene.add(holder); // posicao em coordenadas do mundo (mistura orbita principal e de satelite)
@@ -742,7 +743,7 @@ function showFoco(d, icon = d.icon, titulo = d.title) {
 }
 function hideFoco() { raiz.classList.remove("foco-on"); }
 function placeFoco(x0, y0, x1, y1) {
-  const s = Math.max(Math.min(x1 - x0, y1 - y0) * 0.86, 120);
+  const s = Math.max(Math.min(x1 - x0, y1 - y0) * 1.0, 120);
   Object.assign(focoBox.style, { left: (x0 + x1 - s) / 2 + "px", top: (y0 + y1 - s) / 2 + "px", width: s + "px", height: s + "px" });
 }
 function closePanel() {
@@ -1290,7 +1291,7 @@ function advance(dt) {
     const on = i === hovered || i === selected || top;
     n.scale += ((top ? 1.5 : on ? 1.3 : 1) - n.scale) * 0.1;
     n.orb.scale.setScalar(n.scale);
-    n.icon.scale.set(1.9 * n.scale, 1.9 * n.scale, 1); // 11/12: o ícone em destaque (ou sob o mouse) também cresce
+    n.icon.scale.set(ICONE_ESC * n.scale, ICONE_ESC * n.scale, 1); // 11/12: o ícone em destaque (ou sob o mouse) também cresce
     n.pivot.rotation.z += dt * 0.25;
     const sat = n.m > 0.5;
     // icones que estao fora da bola (satelites do menu) ficam bem fracos, para nao poluir; ao passar o mouse ficam mais visiveis
@@ -1301,9 +1302,16 @@ function advance(dt) {
     n.glow.material.opacity = (on ? 1 : sat ? 0.5 : 0.75) * fade;
     n.holder.getWorldPosition(q);
     v.copy(q).project(camera);
-    const focusBelow = selMain && i === selected && w / h >= 1, acima = w <= 800 && w / h < 0.8 ? -40 : -54; // celular em pé: nome mais perto da esfera
-    n.el.style.transform = `translate(-50%, ${focusBelow ? "0" : "-100%"}) translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h + (focusBelow ? 46 : acima) * n.scale}px)`;
     const show = n.vis > 0.5 && i === hovered && i !== selected; // 11/12: os nomes saíram da roda; aparece só ao passar o mouse
+    const acima = w <= 800 && w / h < 0.8 ? -40 : -54; // celular em pé: nome mais perto da esfera
+    const sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
+    let focusBelow = selMain && i === selected && w / h >= 1, abaixo = 46;
+    // 11/12: ícone perto do alto da tela: o nome iria para baixo da faixa do topo; então aparece embaixo do ícone
+    if (show && !focusBelow && sy + acima * n.scale - n.el.offsetHeight < 8) {
+      q.y += ICONE_ESC * n.scale * 0.5; v.copy(q).project(camera);
+      abaixo = Math.max(46, (sy - (-v.y * 0.5 + 0.5) * h) * 0.7 / n.scale); focusBelow = true;
+    }
+    n.el.style.transform = `translate(-50%, ${focusBelow ? "0" : "-100%"}) translate(${sx}px, ${sy + (focusBelow ? abaixo : acima) * n.scale}px)`;
     n.el.style.opacity = show ? 1 : 0;
     n.el.classList.toggle("hot", show);
     n.el.classList.toggle("below", show && focusBelow);
