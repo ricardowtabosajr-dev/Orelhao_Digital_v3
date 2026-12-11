@@ -19,6 +19,13 @@ const startId = opcoes.abrir || "";
 const stage = $("#stage");
 const labelsEl = $("#labels");
 const panel = $("#panel");
+// foco (11/12): ícone grande do serviço aberto, no lugar da roda (ver showFoco)
+const foco = document.createElement("div");
+foco.id = "foco";
+foco.innerHTML = '<div class="fc-box"><div class="fc-halo"></div><img alt=""><b></b></div>';
+labelsEl.after(foco);
+const focoBox = foco.firstChild, focoImg = foco.querySelector("img"), focoTit = foco.querySelector("b");
+focoBox.addEventListener("click", (e) => e.stopPropagation()); // clicar no ícone grande não fecha; clicar fora dele (na roda apagada) fecha
 const panelBody = $("#panel-body");
 // encolhe o conteudo do painel (zoom) ate caber na altura da tela, sem precisar rolar
 let fitObs = null;
@@ -80,41 +87,19 @@ function glowTexture(color) {
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 }
-// cor predominante de cada icone 3D (ex.: telefone vermelho) - usada pelo "I.A" do centro
-const ICON_COLOR = {};
-function dominantColor(img) {
-  const n = 40, c = document.createElement("canvas"); c.width = c.height = n;
-  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, n, n);
-  const d = g.getImageData(0, 0, n, n).data;
-  let R = 0, G = 0, B = 0, W = 0, r0 = 0, g0 = 0, b0 = 0, w0 = 0;
-  for (let i = 0; i < d.length; i += 4) {
-    const a = d[i + 3] / 255; if (a < 0.8) continue;
-    const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0;
-    r0 += r; g0 += gg; b0 += b; w0++;
-    const w = sat * sat * (0.35 + mx / 255); // pixels bem coloridos pesam mais
-    R += r * w; G += gg * w; B += b * w; W += w;
-  }
-  const col = new THREE.Color();
-  if (W > 4) col.setRGB(R / W / 255, G / W / 255, B / W / 255, THREE.SRGBColorSpace); else col.setRGB(r0 / w0 / 255, g0 / w0 / 255, b0 / w0 / 255, THREE.SRGBColorSpace);
-  const hsl = {}; col.getHSL(hsl, THREE.SRGBColorSpace);
-  const pale = hsl.s < 0.55; col.setHSL(hsl.h, pale ? hsl.s * 0.7 : Math.min(1, hsl.s * 1.15), pale ? 0.86 : Math.min(0.64, Math.max(0.5, hsl.l)), THREE.SRGBColorSpace); // brilhante, legivel no escuro
-  return col;
-}
 // icone 3D colorido (PNG) com sombra suave projetada
-const MTINT = { m_veiculos: "#d0d0dc", m_stfc: "#33c4ae", m_centrais: "#33c4ae", m_onprem: "#33c4ae", m_unificada: "#33c4ae", m_nuvem: "#33c4ae", m_callcenter: "#33c4ae", m_omni: "#33c4ae",
-  m_firewall: "#4aa0ff", m_redes: "#4aa0ff", m_wifi: "#4aa0ff", m_audiovideo: "#b79cff", m_suporte: "#7cc4ff", m_iot: "#7cc4ff", m_inteligentes: "#7cc4ff", m_facial: "#7cc4ff", m_acesso: "#7cc4ff", m_orelhao: "#33c4ae" };
+const ICONE_LIMPO = true;
 function iconTexture(name) {
   const tex = new THREE.Texture();
   const img = new Image();
   img.onload = () => {
-    ICON_COLOR[name] = MTINT[name] ? new THREE.Color(MTINT[name]) : dominantColor(img); // icones da mandala: cor da categoria
-    const S = 256, size = 206, off = (S - size) / 2 - 5;
+    const S = 512, size = 448, off = (S - size) / 2 - 6; // 11/12: ícones realistas (cenas 3D) pedem mais resolução
     const c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d");
-    g.save(); g.filter = "blur(6px)"; g.globalAlpha = 0.5; g.shadowColor = "#000";
+    g.save(); g.filter = "blur(10px)"; g.globalAlpha = 0.5; g.shadowColor = "#000";
     const sh = document.createElement("canvas"); sh.width = sh.height = S;
     const sg = sh.getContext("2d"); sg.drawImage(img, off, off, size, size); sg.globalCompositeOperation = "source-in"; sg.fillStyle = "#001018"; sg.fillRect(0, 0, S, S);
-    g.drawImage(sh, 4, 12); g.restore();
+    if (!ICONE_LIMPO) g.drawImage(sh, 6, 18); g.restore(); // 11/12: sem a sombra desenhada embaixo (as maquetes já têm sombra própria)
     g.drawImage(img, off, off, size, size);
     tex.image = c; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
   };
@@ -147,14 +132,25 @@ hub.add(core2);
 const hubGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("#33c4ae"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 hubGlow.scale.set(6, 6, 1);
 hub.add(hubGlow);
-new THREE.TextureLoader().load(logoUrl, (t) => {
-  t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-  s.scale.set(4.2, 4.2, 1);
-  s.material.depthTest = false; s.renderOrder = 5;
-  logoSprite = s;
-  hub.add(s);
-});
+// 11/12: o nome da Método saiu da frente do globo (cobria a I.A) e virou uma faixa logo abaixo dele, em branco com brilho
+const LOGO_W = 2.7, LOGO_H = LOGO_W * 185 / 721;
+{
+  const im = new Image();
+  im.onload = () => {
+    const c = Object.assign(document.createElement("canvas"), { width: 801, height: 265 }), g = c.getContext("2d");
+    const t2 = Object.assign(document.createElement("canvas"), { width: 721, height: 185 }), c2 = t2.getContext("2d");
+    c2.drawImage(im, 90, 374, 721, 185, 0, 0, 721, 185); c2.globalCompositeOperation = "source-in"; c2.fillStyle = "#ffffff"; c2.fillRect(0, 0, 721, 185);
+    g.shadowColor = "rgba(90,230,215,.9)"; g.shadowBlur = 26; g.drawImage(t2, 40, 40); g.shadowBlur = 0; g.drawImage(t2, 40, 40);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
+    s.scale.set(LOGO_W * 801 / 721, LOGO_H * 265 / 185, 1);
+    s.position.set(0, -2.35, 0);
+    s.material.depthTest = false; s.renderOrder = 5;
+    logoSprite = s;
+    hub.add(s);
+  };
+  im.src = logoUrl;
+}
 
 // "I.A" 3D preso dentro do globo interno, girando; a cor acompanha o icone que passa no topo
 let aiGroup = null, aiMat = null, aiGlow = null;
@@ -185,8 +181,10 @@ const aiColor = new THREE.Color("#33c4ae");
 const ITEMS = NODES.map((d) => ({ d, kind: "base", parent: null }));
 
 const VIEWS = { all: "Todas as soluções", com: GROUPS.com.name, con: GROUPS.con.name, seg: GROUPS.seg.name, tic: GROUPS.tic.name, loc: GROUPS.loc.name, col: GROUPS.col.name, cases: GROUPS.cases.name };
+// 11/12: a Oi saiu da abertura (a roda já começa viva). COM_OI = true traz de volta a Oi, a placa Método + Oi e a entrada do COLR.
+const COM_OI = false;
 let colrStarted = false;
-let colrIn = false; // o COLR entra na roda quando a Oi entra no globo
+let colrIn = !COM_OI; // com a Oi, o COLR entra na roda quando a Oi entra no globo; sem ela, o orelhão já está na roda
 let view = "all";
 // papel de cada esfera em cada visao: "main" gira na mandala, "sat" orbita ao redor como satelite, "hidden" fica oculta
 const roleOf = (it, v) => {
@@ -199,7 +197,7 @@ const roleOf = (it, v) => {
 
 // ---- orbita inclinada (efeito satelite) ----
 const tilt = new THREE.Group();
-tilt.rotation.set(0.5, 0, 0.2);
+tilt.rotation.set(0.68, 0, 0.2); // 11/12: roda mais de frente (mais redonda na tela); antes 0.5
 scene.add(tilt);
 const ring = new THREE.Group();
 tilt.add(ring);
@@ -242,8 +240,9 @@ const nodes = ITEMS.map((it, i) => {
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex[color], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.scale.set(2.3, 2.3, 1);
   holder.add(glow);
+  glow.visible = false; sat.visible = false; // 11/12: ícones limpos, sem o brilho (sombreado) atrás e sem o anel em volta
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTexture(d.icon), transparent: true, depthWrite: false, depthTest: false }));
-  icon.scale.set(1.28, 1.28, 1);
+  icon.scale.set(1.9, 1.9, 1); // 11/12: ícones realistas (cenas 3D) maiores, para ler o serviço
   icon.renderOrder = 10;
   holder.add(icon);
   scene.add(holder); // posicao em coordenadas do mundo (mistura orbita principal e de satelite)
@@ -254,7 +253,7 @@ const nodes = ITEMS.map((it, i) => {
   el.className = "label";
   el.style.setProperty("--c", color);
   el.style.setProperty("--ink", GROUPS[d.group].ink);
-  el.textContent = d.title;
+  el.innerHTML = `<small>${GROUPS[d.group].name.replace(/</g, "&lt;")}</small><b>${d.title.replace(/</g, "&lt;")}</b>`; // etiqueta holográfica: área em cima, serviço embaixo
   labelsEl.appendChild(el);
   orb.userData.idx = i;
   return { it, d, holder, orb, pivot, sat, glow, icon, e: 0, el, line, color, role: "main", a: 0, ta: 0, sbase: 0, vis: 1, tvis: 1, m: 0, tm: 0, phase: Math.random() * 6.28, scale: 1 };
@@ -292,9 +291,13 @@ const FUTURES = [
   { name: "Parceiros Método", sub: "Clientes públicos e privados", color: "#ff9a5c", dish: 0.3, clickable: true, data: PARCEIROS },
   { name: "Fibra óptica", sub: "Ligações de fibra", color: "#4d84ff", dish: 0.26, clickable: true, data: FIBRA },
 ];
-const RFX = 11.6, RFZ = 6.2;
+// 11/12: fora da órbita por enquanto (voltam no futuro: é só tirar daqui). Starlink entrou na roda; sem a Oi, o COLR já está na roda.
+const FORA_DA_ORBITA = [VIVO, FIBRA, STARLINK, ...(COM_OI ? [] : [COLR])];
+FUTURES.splice(0, FUTURES.length, ...FUTURES.filter((f) => !FORA_DA_ORBITA.includes(f.data)));
+// 11/12: a órbita fica no mesmo plano da roda e por fora dela: os satélites dão a volta sem passar por cima dos ícones
+const RFX = 10.6, RFZ = 10.6;
 const futTilt = new THREE.Group();
-futTilt.rotation.set(0.68, 0.15, -0.2); // orbita bem inclinada: passa por cima e por baixo da mandala, nunca pelo meio do globo
+futTilt.rotation.copy(tilt.rotation); // mesmo plano da roda (antes: inclinada, cruzava os ícones)
 scene.add(futTilt);
 futTilt.updateMatrix();
 {
@@ -322,11 +325,19 @@ decalTex.colorSpace = THREE.SRGBColorSpace; decalTex.anisotropy = 8;
 const decalMat = new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const qrTex = new THREE.TextureLoader().load(qrUrl); qrTex.colorSpace = THREE.SRGBColorSpace; qrTex.anisotropy = 8;
 const qrMat = new THREE.MeshBasicMaterial({ map: qrTex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+// 11/12: os satélites da órbita usam o mesmo satélite que aparece dentro do ícone da Starlink (recorte em assets/satelite.webp);
+// SAT_IMAGEM = false volta para o satélite montado em 3D (caixa, painéis, antena e plaquinha da Método)
+const SAT_IMAGEM = true;
+const satImgTex = SAT_IMAGEM ? new THREE.TextureLoader().load("/portfolio/assets/satelite.webp", (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }) : null;
 const futs = FUTURES.map((f, i) => {
   const holder = new THREE.Group();
   const col = new THREE.Color(f.color);
-  const body = new THREE.Mesh(futBody, new THREE.MeshStandardMaterial({ color: 0xcfd8e2, metalness: 0.7, roughness: 0.3, emissive: col, emissiveIntensity: 0.25 }));
+  const body = SAT_IMAGEM
+    ? new THREE.Sprite(new THREE.SpriteMaterial({ map: satImgTex, transparent: true, depthWrite: false }))
+    : new THREE.Mesh(futBody, new THREE.MeshStandardMaterial({ color: 0xcfd8e2, metalness: 0.7, roughness: 0.3, emissive: col, emissiveIntensity: 0.25 }));
+  if (SAT_IMAGEM) { body.scale.set(2.5, 2.5 * 229 / 431, 1); body.position.y = 0.3; }
   holder.add(body);
+  if (!SAT_IMAGEM) {
   const pm = new THREE.MeshStandardMaterial({ color: 0x1d4f9a, metalness: 0.5, roughness: 0.25, emissive: 0x0a3c8a, emissiveIntensity: 0.55 });
   for (const sx of [-1, 1]) { const p = new THREE.Mesh(futPanel, pm); p.position.x = sx * 0.9; holder.add(p); }
   const dish = new THREE.Mesh(new THREE.SphereGeometry(f.dish, 20, 10, 0, TAU, 0, Math.PI / 2.2), new THREE.MeshStandardMaterial({ color: 0xf2f6fa, metalness: 0.4, roughness: 0.35, side: THREE.DoubleSide, emissive: col, emissiveIntensity: 0.15 }));
@@ -334,15 +345,17 @@ const futs = FUTURES.map((f, i) => {
   if (f.qr) { dish.rotation.x *= -1; dish.position.z *= -1; } // no satelite do QR Code a cupula vai para tras e a frente da caixa fica livre para o QR
   holder.add(dish);
   if (f.qr) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.37, 0.37), qrMat); q.position.set(0, 0, 0.202); holder.add(q); } // QR colado so na frente da caixa
-  const hit = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.y = 0.4; hit.userData.data = f.data; holder.add(hit);
   // nome da Metodo estampado na cupula (antena): acompanha o satelite e so aparece quando a cupula passa de frente
   // plaquinha branca com a marca da Metodo sobre uma haste, no alto do satelite: cresce e diminui junto com ele
   { const plate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.03), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.35, emissive: 0xffffff, emissiveIntensity: 0.25 }));
     plate.position.set(0, 0.66, 0); holder.add(plate);
     for (const sz of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.3), decalMat); m.position.set(0, 0.66, sz * 0.0165); if (sz < 0) m.rotation.y = Math.PI; holder.add(m); } }
   const pole = new THREE.Mesh(futPole, new THREE.MeshBasicMaterial({ color: 0xcfd8e2 })); pole.position.set(0, 0.31, 0); holder.add(pole); // anteninha pequena sobre a caixa
+  }
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.y = 0.4; hit.userData.data = f.data; holder.add(hit);
   const led = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(f.color), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  led.scale.set(0.9, 0.9, 1); led.position.set(0, 0.43, 0); holder.add(led);
+  if (SAT_IMAGEM) { led.scale.set(0.55, 0.55, 1); led.position.set(-0.29, -0.08, 0.05); } else { led.scale.set(0.9, 0.9, 1); led.position.set(0, 0.43, 0); }
+  holder.add(led);
   scene.add(holder);
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: col, dashSize: 0.22, gapSize: 0.2, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   line.frustumCulled = false; scene.add(line);
@@ -443,7 +456,8 @@ function updateFutures(t, w, h) {
     o.holder.position.copy(fPos);
     const dg = fPos.length(), kk = THREE.MathUtils.clamp((dg - 5) / 7, 0, 1);
     o.holder.scale.setScalar((0.85 + 0.8 * kk) * 0.5 * (1 - ease(lp)) * (1 + 0.55 * gl)); // o satelite (e a logo pintada nele) cresce ao se afastar do globo e diminui ao se aproximar
-    o.holder.rotation.y = o.fixRot ?? t * 0.35 + i; o.body.rotation.z = Math.sin(t * 0.5 + i) * 0.1;
+    if (SAT_IMAGEM) { o.holder.rotation.y = 0; o.body.material.rotation = Math.sin(t * 0.5 + i) * 0.12; } // imagem: só balança de leve (girar a imagem não faz sentido)
+    else { o.holder.rotation.y = o.fixRot ?? t * 0.35 + i; o.body.rotation.z = Math.sin(t * 0.5 + i) * 0.1; }
     o.led.material.opacity = 0.55 + 0.45 * Math.sin(t * 3 + i * 2);
     // ciclo: espera -> estica o traco ate perto do globo -> segura piscando -> volta
     const u = ((t + o.off) % o.per) / o.per;
@@ -484,7 +498,7 @@ oiEl.innerHTML = `<i class="oi-tail"></i><i class="oi-glow"></i><img src="${oiUr
 const oiFlash = document.createElement("div"); oiFlash.className = "oi-flash";
 const colrFlash = document.createElement("div"); colrFlash.className = "oi-flash";
 const colrGlow = document.createElement("div"); colrGlow.className = "oi-flash gold"; colrGlow.style.opacity = 0;
-labelsEl.append(oiEl, oiFlash, colrFlash, colrGlow);
+labelsEl.append(...(COM_OI ? [oiEl] : []), oiFlash, colrFlash, colrGlow);
 oiEl.querySelector("img").addEventListener("click", (e) => { e.stopPropagation(); if (oiStart === null) oiStart = clockT; }); // 1o clique: a Oi entra no globo (so uma vez por sessao)
 const oiLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0x5be34f, dashSize: 0.3, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
 oiLine.frustumCulled = false; scene.add(oiLine);
@@ -500,6 +514,7 @@ function oiWorld(px, py, w, h, out) {
   return out.copy(camera.position).addScaledVector(oiV, camera.position.length());
 }
 function updateOi(t, w, h) {
+  if (!COM_OI) { clockT = t; return; }
   const narrow = w <= 800 || w / h < 1, open = selected >= 0 || futOpen;
   const pw = narrow || !open ? 0 : panelW(w);
   const retrato = narrow && w / h < 0.8; // celular em pé: Oi pequena no canto de cima, texto à esquerda dela (mandala.css)
@@ -612,15 +627,18 @@ function applyPose(snap) {
   // de baixo, antes vazia), e a órbita dos satélites fica estreita na largura e comprida na altura: eles passam acima
   // e abaixo da roda, sem sair pelas laterais nem cobrir o globo
   const retrato = narrow && w / h < 0.8, livre = !(selected >= 0 || futOpen);
-  if (retrato && livre) y0 = TOP + h * 0.24;
+  if (retrato && livre && COM_OI) y0 = TOP + h * 0.24; // sem a Oi, a faixa de cima não precisa ficar reservada
   if (selected >= 0 || futOpen) { if (narrow) y1 = h * 0.42; else { x1 = w - panelW(w); if (panel.classList.contains("xwide")) { x0 = -w * 0.04; x1 -= w * 0.05; } } }
+  placeFoco(x0, y0, x1, y1);
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
   const fw = (x1 - x0) / w, fh = (y1 - y0) / h;
   const withSats = view !== "all";
-  { const k = retrato ? 0.48 : narrow ? 0.62 : 1, kz = retrato ? 1.2 : k; if (futTilt.scale.x !== k || futTilt.scale.z !== kz) { futTilt.scale.set(k, 1, kz); futTilt.updateMatrix(); satTilt.scale.set(k, 1, kz); satTilt.updateMatrix(); } } // telas estreitas: os satelites ficam mais perto da roda
-  const d = Math.max((narrow ? (withSats ? 10.4 : 10) * (retrato ? 0.85 : 1) : withSats ? 13.4 : 12.4) / (tanH * fw), (retrato && livre ? 9.4 : withSats ? 7.6 : 7.2) / (tanV * fh)); // em pé: reserva a altura da órbita (satélites acima e abaixo)
+  { const k = retrato ? 0.48 : narrow ? 0.62 : 0.88, kz = retrato ? 1.2 : k, kf = narrow ? 0.8 : 0.88, kfz = retrato ? 1.05 : narrow ? kf : 0.92; // satélites dos projetos (kf): por fora da roda, também no celular
+    if (futTilt.scale.x !== kf || futTilt.scale.z !== kfz) { futTilt.scale.set(kf, 1, kfz); futTilt.updateMatrix(); }
+    if (satTilt.scale.x !== k || satTilt.scale.z !== kz) { satTilt.scale.set(k, 1, kz); satTilt.updateMatrix(); } } // telas estreitas: os satelites ficam mais perto da roda
+  const d = Math.max((narrow ? (withSats ? 10.4 : 10) * (retrato ? (COM_OI ? 0.85 : 0.74) : 1) : withSats ? 11.2 : 10.6) / (tanH * fw), (retrato && livre ? 9.4 : withSats ? 6.1 : 5.9) / (tanV * fh)); // 11/12: no computador a roda ficou maior (satélites um pouco mais perto) // em pé: reserva a altura da órbita (satélites acima e abaixo)
   const cx = ((x0 + x1) / 2 / w) * 2 - 1, cy = 1 - ((y0 + y1) / 2 / h) * 2;
-  const sx = -cx * tanH * d, sy = -cy * tanV * d;
+  const sx = -cx * tanH * d, sy = -cy * tanV * d - (narrow ? 0 : tanV * d * 0.27); // 11/12: no computador a roda sobe um pouco (a frente, mais perto da câmera, ocupa mais tela e era cortada embaixo)
   tgtPos.set(sx, sy + d * (retrato && livre ? 0.3 : 0.27), d);
   tgtLook.set(sx, sy, 0);
   if (snap) { camPos.copy(tgtPos); camLook.copy(tgtLook); }
@@ -650,8 +668,15 @@ function pick(ev) {
 }
 // placa da Metodo (depois que a Oi entrou): parte de baixo = Oi (abre o painel da Oi), parte de cima = Metodo (abre o painel da Metodo)
 // tela inicial: o unico clique possivel e o botao da Oi (ate ela entrar, ou ate abrir por endereco direto)
-const locked = () => oiStart === null && !startId && selected < 0 && !futOpen;
+const locked = () => COM_OI && oiStart === null && !startId && selected < 0 && !futOpen;
 function pickPlate(ev) {
+  if (!COM_OI) { // 11/12: sem a Oi, o nome da Método (abaixo do globo) abre o painel da Método, como fazia a placa
+    if (!logoSprite) return null;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObject(logoSprite)[0] ? METODO : null;
+  }
   if (!oiDone || !oiPlate || oiPow < 0.9) return null;
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
@@ -705,8 +730,23 @@ function openFuture(d) {
   applyPose();
   raiz.classList.add("focus");
 }
+// ---- foco (11/12): ao abrir um serviço, o ícone dele aparece grande no lugar da roda, ao lado do painel ----
+const SEM_FOCO = ["oi", "metodo", "parceiros", "vivo"]; // painéis sem ícone próprio (logos, slides): a roda continua visível
+function showFoco(d, icon = d.icon, titulo = d.title) {
+  if (d.grupo || SEM_FOCO.includes(d.id) || !icons[icon]) { hideFoco(); return; }
+  const novo = !raiz.classList.contains("foco-on") || focoImg.dataset.n !== icon;
+  focoImg.dataset.n = icon; focoImg.src = icons[icon]; focoTit.textContent = titulo;
+  foco.style.setProperty("--c", GROUPS[d.group].color);
+  if (novo) { focoBox.classList.remove("in"); void focoBox.offsetWidth; focoBox.classList.add("in"); } // anima a entrada de novo a cada ícone
+  raiz.classList.add("foco-on");
+}
+function hideFoco() { raiz.classList.remove("foco-on"); }
+function placeFoco(x0, y0, x1, y1) {
+  const s = Math.max(Math.min(x1 - x0, y1 - y0) * 0.86, 120);
+  Object.assign(focoBox.style, { left: (x0 + x1 - s) / 2 + "px", top: (y0 + y1 - s) / 2 + "px", width: s + "px", height: s + "px" });
+}
 function closePanel() {
-  stopSpeech(); pararVideos();
+  stopSpeech(); pararVideos(); hideFoco();
   selected = -1; futOpen = false;
   applyPose();
   panel.classList.remove("open");
@@ -727,7 +767,7 @@ const listHTML = (l) => `<section class="card" ${sty()}><h4>${md(esc(l.title))}<
 const paras = (a) => a.map((t, k) => (k === 0 ? `<p class="lead" ${sty()}>${md(esc(t))}</p>` : `<p class="body" ${sty()}>${md(esc(t))}</p>`)).join("");
 const statsHTML = (st) => `<div class="stats">${st.map(([v, l]) => `<div class="stat" ${sty()}><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
 // enquadramento de cada foto (object-position vertical, em %): mantem rostos/objetos dentro do quadro; "contain" mostra a foto inteira
-const FOCUS = { acesso: 45, analitica: 50, callcenter: 28, centrais: 30, facial: 42, foto_cases: 20, foto_colab: 50, foto_omni_cx: 55, foto_omni_wapp: 8, foto_teams: 15, foto_webex: 25, omni: 4, onprem: 0, stfc: 0, unificada: 25, suporte: 25, case_uberlandia: 35, foto_c_ship: 40, foto_c_law: 50, veiculos: 50, veiculos2: 62, redes: 40, iot: 40, inteligentes: 40, firewall: 40, audiovideo: 35, foto_colr: 58, oi_servicos: 50, fibra_feixe: 50, fibra_corte: "contain", starlink_passos: "contain", starlink_qr: "contain", starlink_combo: "contain", starlink_mini: "contain", starlink_standard: "contain", starlink_telefone: "contain", tp_modem: "contain", tp_router: "contain", foto_qr: "contain", foto_vivo: "contain", wifi: 65, monit: 65, perim: 55, case_delrey: 50, case_ufu: 50 };
+const FOCUS = { acesso: 45, analitica: 50, callcenter: 28, centrais: 30, facial: 42, foto_cases: 20, foto_colab: 50, foto_omni_cx: 55, foto_omni_wapp: 8, foto_teams: 15, foto_webex: 25, omni: 4, onprem: 0, stfc: 0, unificada: 25, suporte: 25, case_uberlandia: 35, foto_c_ship: 40, foto_c_law: 50, veiculos: 50, veiculos2: 62, redes: 40, iot: 40, inteligentes: 40, firewall: 40, audiovideo: 35, foto_colr: 58, foto_colr_revista: 4, oi_servicos: 50, fibra_feixe: 50, fibra_corte: "contain", starlink_passos: "contain", starlink_qr: "contain", starlink_combo: "contain", starlink_mini: "contain", starlink_standard: "contain", starlink_telefone: "contain", tp_modem: "contain", tp_router: "contain", foto_qr: "contain", foto_vivo: "contain", wifi: 65, monit: 65, perim: 55, case_delrey: 50, case_ufu: 50 };
 // fotos com rosto ficam mais altas (o zoom do painel compensa)
 const TALL = { facial: 1.8, foto_teams: 2.1, foto_webex: 2.1, foto_omni_wapp: 2.1, omni: 2.0, onprem: 2.1, stfc: 2.1, unificada: 2.1, oi_servicos: 1.78 };
 const shot = (src, cls = "") => {
@@ -830,6 +870,7 @@ function bindPhotoVideo(d) {
   const fig = $("#pz .shot:not(.tab)"); if (!fig) return;
   const img = fig.querySelector(".hero"); if (!img) return;
   mountVideo(fig, (on) => { img.style.visibility = on ? "hidden" : ""; }, chaveVideo(d));
+  if (/foto_colr_revista/.test(img.src)) fig.insertAdjacentHTML("beforeend", '<span class="qr-hint">&#128269; Clique para ampliar</span>'); // 11/12: a imagem da revista mostra só o topo no card; ampliada, aparece inteira
 }
 // clicar em qualquer foto do painel abre a imagem ampliada; clicar de novo (ou Esc) volta ao tamanho original
 {
@@ -949,6 +990,7 @@ function openPanel(d) {
   if (d.qrBig) bindQR(d);
   watchFit();
   panel.classList.add("open");
+  showFoco(d);
 }
 function renderMain(d) {
   let h = d.side || d.tv ? "" : paras(d.intro || []);
@@ -969,6 +1011,7 @@ function bindDynamic(d) {
       curTab = i; stag = 0;
       dyn.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", +b.dataset.tab === i));
       if ($("#duo2")) $("#duo2").innerHTML = shot(t.img, "tab");
+      if (d.id === "inteligentes") showFoco(d, t.icon, t.heading); // abas de Soluções Inteligentes: o ícone grande acompanha a aba (ao abrir o card, openPanel mostra o de Soluções Inteligentes)
       $("#tabbody").innerHTML =
         `<h3 ${sty()}>${esc(t.heading)}</h3>${$("#duo2") ? "" : shot(t.img, "tab")}${paras(t.intro)}` + (t.stats ? statsHTML(t.stats) : "") +
         `<div class="cols">${t.lists.map(listHTML).join("")}</div>` + (t.note ? `<p class="note" ${sty()}>${esc(t.note)}</p>` : "");
@@ -1231,12 +1274,12 @@ function advance(dt) {
   core.material.color.lerp(new THREE.Color(selColor), 0.08);
   hubGlow.material.color.copy(core.material.color);
   pulse *= Math.exp(-dt * 1.8);
-  if (logoSprite) { const ps = 4.2 * (1 + 0.14 * pulse + 0.025 * Math.sin(t * 2.2)); logoSprite.scale.set(ps, ps, 1); }
+  if (logoSprite) { const ps = 1 + 0.05 * pulse + 0.015 * Math.sin(t * 2.2); logoSprite.scale.set(LOGO_W * 801 / 721 * ps, LOGO_H * 265 / 185 * ps, 1); }
   hubGlow.scale.setScalar(6 * (1 + 0.25 * pulse));
   if (aiGroup) {
     aiGroup.rotation.y += dt * (0.3 + 1.1 * Math.abs(Math.sin(aiGroup.rotation.y)) + 1.0 * pulse); // demora mais de frente (legivel), passa rapido de lado
     aiGroup.rotation.x = Math.sin(t * 0.7) * 0.12;
-    if (activeTop >= 0) aiColor.lerp(ICON_COLOR[nodes[activeTop].d.icon] || new THREE.Color(nodes[activeTop].color), 1 - Math.exp(-dt * 3.5));
+    if (activeTop >= 0) aiColor.lerp(nodes[activeTop].cor3 ||= new THREE.Color(nodes[activeTop].color), 1 - Math.exp(-dt * 3.5)); // globo na cor da área do ícone em destaque
     aiMat.color.copy(aiColor); aiMat.emissive.copy(aiColor); aiMat.emissiveIntensity = 0.7 + 0.5 * pulse;
     aiGlow.material.color.copy(aiColor); aiGlow.material.opacity = 0.4 + 0.15 * Math.sin(t * 1.7) + 0.3 * pulse;
   }
@@ -1247,6 +1290,7 @@ function advance(dt) {
     const on = i === hovered || i === selected || top;
     n.scale += ((top ? 1.5 : on ? 1.3 : 1) - n.scale) * 0.1;
     n.orb.scale.setScalar(n.scale);
+    n.icon.scale.set(1.9 * n.scale, 1.9 * n.scale, 1); // 11/12: o ícone em destaque (ou sob o mouse) também cresce
     n.pivot.rotation.z += dt * 0.25;
     const sat = n.m > 0.5;
     // icones que estao fora da bola (satelites do menu) ficam bem fracos, para nao poluir; ao passar o mouse ficam mais visiveis
@@ -1259,7 +1303,7 @@ function advance(dt) {
     v.copy(q).project(camera);
     const focusBelow = selMain && i === selected && w / h >= 1, acima = w <= 800 && w / h < 0.8 ? -40 : -54; // celular em pé: nome mais perto da esfera
     n.el.style.transform = `translate(-50%, ${focusBelow ? "0" : "-100%"}) translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h + (focusBelow ? 46 : acima) * n.scale}px)`;
-    const show = n.vis > 0.5 && (i === hovered || i === selected || i === activeTop);
+    const show = n.vis > 0.5 && i === hovered && i !== selected; // 11/12: os nomes saíram da roda; aparece só ao passar o mouse
     n.el.style.opacity = show ? 1 : 0;
     n.el.classList.toggle("hot", show);
     n.el.classList.toggle("below", show && focusBelow);

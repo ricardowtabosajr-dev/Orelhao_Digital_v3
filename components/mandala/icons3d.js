@@ -1,3 +1,3 @@
 // ícones 3D (Microsoft Fluent Emoji 3D, licença MIT) — arquivos em public/portfolio/assets/icons3d
-const nomes = ["acesso","analitica","callcenter","cases","centrais","colab","c_gov","c_law","c_ship","c_shop","c_uni","facial","monit","m_acesso","m_audiovideo","m_callcenter","m_centrais","m_facial","m_firewall","m_inteligentes","m_iot","m_nuvem","m_omni","m_onprem","m_orelhao","m_redes","m_stfc","m_suporte","m_unificada","m_veiculos","m_wifi","nuvem","omni","onprem","perim","stfc","suporte","teams","unificada","webex","wifi"];
+const nomes = ["acesso","analitica","audiovideo","c_gov","c_law","c_ship","c_shop","c_uni","callcenter","cases","centrais","colab","facial","fibra","firewall","inteligentes","iot","monit","nuvem","omni","onprem","orelhao","perim","qr","redes","starlink","stfc","suporte","teams","tplink","unificada","veiculos","webex","wifi"];
 export default Object.fromEntries(nomes.map((n) => [n, `/portfolio/assets/icons3d/${n}.webp`]));

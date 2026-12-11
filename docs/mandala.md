@@ -29,20 +29,20 @@ fica por enquanto, para apresentação, e será trocada).
 2. As 5 áreas seguem a revista "Cidades Conectadas": Comunicação, Conectividade, Segurança Eletrônica, Distribuidora TIC, Locação de Veículos Pesados.
 3. Colaboração não é item da roda: fica dentro de STFC e de Comunicação Unificada e Colaboração.
 4. Números e fatos: a fonte oficial é a revista Cidades Conectadas (V8 ou mais nova). Dado fora da revista só entra com confirmação do dono do dado. **Só entra o que está confirmado.**
-5. Satélites (órbita de fora) são projetos e parcerias: Vivo, QR Code, COLR, TP-Link, Starlink, Fibra óptica, Parceiros. Chegam perto dos ícones da roda, mas nunca ficam por cima. Clicar numa foto de painel amplia; clicar de novo volta.
+5. Satélites (órbita de fora) são projetos e parcerias: hoje QR Code, TP-Link e Parceiros. Desde 11/12/2026 Vivo e Fibra óptica saíram da órbita (dados mantidos em `data.js`, lista `FORA_DA_ORBITA` em `motor.js`), e Starlink e COLR estão na roda. Giram no mesmo plano da roda, por fora, e nunca passam por cima dos ícones. Clicar numa foto de painel amplia; clicar de novo volta.
 
 **Painéis**
 6. Texto grande e legível, sem barra de rolagem no computador; o conteúdo se ajusta ao painel.
 7. Modelo de referência: Centrais Telefônicas (fotos em cima, depois texto e listas).
 8. A foto sempre preenche o quadro dela.
 9. Painel do Grupo Método: 4 abas (O Grupo · Soluções · Resultados · Como contratar) e rodapé de contato sempre visível.
-10. Ícones 3D no mesmo estilo (Fluent Emoji 3D).
+10. Ícones 3D no mesmo estilo: desde 11/12/2026, maquetes isométricas (dioramas) geradas por IA, limpas (sem sombra, brilho nem anel).
 
 **Identidade**
 11. Verde do cabeçalho `#2f9190`. Logo branca da Método só sobre fundo verde.
 12. "OI" e "MÉTODO" em maiúsculo nos destaques do painel da Oi.
 
-**Evento da Oi**
+**Evento da Oi** (desligado desde 11/12/2026: `COM_OI = false` em `motor.js`; o código fica para voltar se for pedido)
 13. Acontece uma vez por abertura e só quando alguém clica na logo da Oi. Antes disso, só a Oi responde a clique.
 14. A Oi entra no globo, a placa verde da Método surge (só balança para os lados), a Oi fica embaixo do nome. Depois: parte da Oi abre o painel da Oi; parte da Método abre o painel do Grupo.
 15. Roteiro do COLR (depois da Oi): ícone nasce → satélite se ilumina → traço dourado → voa até o ícone → entra com clarão. Vale para qualquer satélite que virar ícone da roda.
@@ -96,6 +96,20 @@ fica por enquanto, para apresentação, e será trocada).
   está aberta a Mandala não ouve teclas. Se estiver em tela cheia, a tela cheia sai antes de abrir a revista.
 - Ligação: `Home.jsx` passa `numeros`, `onVerMapa`, `onGerarProposta`, `onAbrirRevista` e `revistaAberta` ao
   `Portfolio.jsx`, que entrega ao motor como `opcoes.numeros/verMapa/gerarProposta/abrirRevista/pausado`.
+
+## Visual da roda (Fase 5, 10/12/2026; refeito em 11/12/2026)
+
+- Ícones da roda: maquetes isométricas 3D (`public/portfolio/assets/icons3d/<id>.webp`, 512 px), uma por produto.
+  Os prompts usados ficam fora do repositório (pasta `icones-mandala` do autor). Os de traço neon (`m_*`) saíram.
+- Ícone limpo (`ICONE_LIMPO`): sem sombra, sem brilho e sem anel. O nome do ícone só aparece ao passar o mouse;
+  as etiquetas fixas e os nomes dos satélites saíram.
+- Roda maior, menos inclinada (mais redonda) e mais perto do alto da tela.
+- Clicar num ícone mostra a maquete grande no lugar da roda (`#foco`), com o painel ao lado; fechar volta à roda.
+  Nas abas de Soluções Inteligentes, a maquete acompanha a aba (Monitoramento mostra o shopping).
+- Logo da Método embaixo do globo (não cobre mais a I.A); clicar nela abre o painel do Grupo MÉTODO.
+- Satélites (`SAT_IMAGEM`): a mesma imagem de satélite (tirada da maquete da Starlink, `assets/satelite.webp`).
+- COLR: foto do painel é a página 6 da revista (`foto_colr_revista.webp`, com "Clique para ampliar") e o destaque
+  diz "5 funções" (a lista continua com 6 itens, por decisão de 11/12/2026).
 
 ## Fora do sistema (ficou no projeto antigo)
 Papel de parede do Windows (Lively/instalador .exe), botão de download, ferramentas de geração de imagens e backups.

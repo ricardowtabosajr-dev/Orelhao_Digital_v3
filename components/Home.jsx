@@ -11,6 +11,7 @@ import InstalarApp from '@/components/InstalarApp';
 import MunicipioCartoes, { usePlanilhaAcao } from '@/components/MunicipioCartoes';
 import { chaveMun as chaveMunAcao } from '@/lib/acaoTups';
 import { iniciarUso, registrarUso } from '@/lib/usoLog';
+import AberturaSatelite from '@/components/AberturaSatelite';
 // gerador de propostas (Administração): carregado só quando for aberto (inclui o gerador de Word)
 const Propostas = dynamic(() => import('@/components/Propostas'), { ssr: false });
 const AcaoTups = dynamic(() => import('@/components/AcaoTups'), { ssr: false });
@@ -356,10 +357,16 @@ export default function Home({ regioes = false, novidades = false, tv = false })
   const [toast, setToast] = useState(null);
   const searchRef = useRef(null);
 
+  // Abertura "satélite" (normal desde 11/12/2026): ?abertura=classica volta à abertura antiga; a TV usa a dela
+  const [aberturaSat, setAberturaSat] = useState(!tv);
+  const [dadosProntos, setDadosProntos] = useState(false);
+  const pontosAbertura = useRef([]);
   useEffect(() => {
+    const sat = !tv && new URLSearchParams(location.search).get('abertura') !== 'classica';
+    setAberturaSat(sat);
     let loaded = 0;
-    fetchOrelhoes((n, total) => { loaded += n; setProgress(Math.round((loaded / total) * 100)); })
-      .then((d) => { setAll(d); setTimeout(() => setBooted(true), 450); })
+    fetchOrelhoes((n, total, linhas) => { loaded += n; if (sat && linhas) pontosAbertura.current.push(...linhas); setProgress(Math.round((loaded / total) * 100)); })
+      .then((d) => { setAll(d); setDadosProntos(true); if (!sat) setTimeout(() => setBooted(true), 450); })
       .catch((e) => setError(e.message));
   }, []);
 
@@ -1149,7 +1156,10 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       <h1 className="sr-only">Orelhão Digital — mapa dos orelhões do Brasil</h1>
 
       {/* Splash */}
-      <div className={`splash ${booted ? 'gone' : ''}`} aria-hidden={booted}>
+      {aberturaSat && !booted && (
+        <AberturaSatelite pontosRef={pontosAbertura} progresso={progress} pronto={dadosProntos} erro={error} onFim={() => setBooted(true)} />
+      )}
+      <div className={`splash ${booted || aberturaSat ? 'gone' : ''}`} aria-hidden={booted || aberturaSat}>
         <div className="splash-ring"><span /><span /><span /><div className="splash-icon"><PhoneIcon size={44} /></div></div>
         <div className="splash-title">Orelhão <b>Digital</b></div>
         <div className="splash-bar"><i style={{ width: `${progress}%` }} /></div>

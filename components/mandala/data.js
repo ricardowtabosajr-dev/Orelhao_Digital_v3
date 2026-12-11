@@ -14,7 +14,7 @@ export const GROUPS = {
 
 export const NODES = [
   {
-    id: "stfc", group: "com", icon: "m_stfc", img: "/portfolio/assets/stfc.webp", diagrama: true,
+    id: "stfc", group: "com", icon: "stfc", img: "/portfolio/assets/stfc.webp", diagrama: true,
     title: "STFC", subtitle: "Telefonia Fixa Inteligente",
     tagline: "Telefonia fixa robusta, confiável e sem interrupções",
     intro: [
@@ -28,7 +28,7 @@ export const NODES = [
     ],
   },
   {
-    id: "centrais", group: "com", icon: "m_centrais", img: "/portfolio/assets/centrais.webp",
+    id: "centrais", group: "com", icon: "centrais", img: "/portfolio/assets/centrais.webp",
     title: "Centrais Telefônicas", subtitle: "PABX sem Complicação",
     tagline: "O PABX certo para o tamanho da sua empresa",
     intro: [
@@ -41,7 +41,7 @@ export const NODES = [
     ],
   },
   {
-    id: "onprem", group: "com", icon: "m_onprem", img: "/portfolio/assets/onprem.webp",
+    id: "onprem", group: "com", icon: "onprem", img: "/portfolio/assets/onprem.webp",
     title: "Comunicação On-Premises", subtitle: "Controle Total",
     tagline: "Autonomia e poder local: domine sua comunicação interna",
     intro: [
@@ -53,7 +53,7 @@ export const NODES = [
     ],
   },
   {
-    id: "unificada", group: "com", icon: "m_unificada", img: "/portfolio/assets/unificada.webp",
+    id: "unificada", group: "com", icon: "unificada", img: "/portfolio/assets/unificada.webp",
     title: "Comunicação Unificada", subtitle: "Tudo em um Só Lugar",
     tagline: "Converse. Conecte-se. Colabore.",
     intro: [
@@ -61,7 +61,7 @@ export const NODES = [
     ],
   },
   {
-    id: "nuvem", group: "com", icon: "m_nuvem", img: "/portfolio/assets/nuvem.webp",
+    id: "nuvem", group: "com", icon: "nuvem", img: "/portfolio/assets/nuvem.webp",
     title: "Comunicação em Nuvem", subtitle: "Mobilidade e Escala",
     tagline: "O futuro da comunicação está aqui",
     intro: [
@@ -73,7 +73,7 @@ export const NODES = [
     ],
   },
   {
-    id: "callcenter", group: "com", icon: "m_callcenter", img: "/portfolio/assets/callcenter.webp",
+    id: "callcenter", group: "com", icon: "callcenter", img: "/portfolio/assets/callcenter.webp",
     title: "Call Center", subtitle: "Atendimento que Constrói Valor",
     tagline: "A voz do seu negócio",
     intro: [
@@ -85,7 +85,7 @@ export const NODES = [
     ],
   },
   {
-    id: "omni", group: "com", icon: "m_omni", img: "/portfolio/assets/omni.webp",
+    id: "omni", group: "com", icon: "omni", img: "/portfolio/assets/omni.webp",
     title: "Contact Center Omnichannel", subtitle: "Atendimento sem Barreiras",
     tagline: "Conectando vozes, construindo soluções",
     intro: [
@@ -150,7 +150,7 @@ export const NODES = [
     ],
   },
   {
-    id: "facial", group: "seg", icon: "m_facial", img: "/portfolio/assets/facial.webp",
+    id: "facial", group: "seg", icon: "facial", img: "/portfolio/assets/facial.webp",
     title: "Reconhecimento Facial",
     tagline: "O rosto é a sua chave",
     intro: ["No mundo em que a identificação precisa se tornou crucial, a Método leva o reconhecimento facial a novos patamares. **Tornamos cada rosto uma chave digital única,** combinando segurança com conveniência de ponta."],
@@ -190,7 +190,7 @@ export const NODES = [
     ],
   },
   {
-    id: "acesso", group: "seg", icon: "m_acesso", img: "/portfolio/assets/acesso.webp",
+    id: "acesso", group: "seg", icon: "acesso", img: "/portfolio/assets/acesso.webp",
     title: "Controle de Acesso",
     tagline: "Sua entrada, nosso controle",
     intro: ["Com a Método System, você tem controle total, **garantindo que apenas indivíduos autorizados circulem em suas instalações.**"],
@@ -200,7 +200,7 @@ export const NODES = [
     ],
   },
   {
-    id: "suporte", group: "seg", icon: "m_suporte", img: "/portfolio/assets/suporte.webp",
+    id: "suporte", group: "seg", icon: "suporte", img: "/portfolio/assets/suporte.webp",
     title: "Suporte e Manutenção",
     tagline: "Estamos aqui, sempre",
     intro: ["Não se trata apenas de instalar sistemas de ponta; **é sobre garantir que eles funcionem perfeitamente ao longo do tempo.** A Método oferece serviços de suporte e manutenção para que sua infraestrutura continue operando em máxima eficiência, enquanto você foca no que realmente importa."],
@@ -211,7 +211,7 @@ export const NODES = [
     ],
   },
   {
-    id: "wifi", group: "con", icon: "m_wifi", img: "/portfolio/assets/wifi.webp",
+    id: "wifi", group: "con", icon: "wifi", img: "/portfolio/assets/wifi.webp",
     title: "Wi-Fi", subtitle: "Conexões que Elevam a sua Experiência",
     tagline: "Conexões que elevam",
     intro: ["Com a Método System, sua empresa conta com uma rede **Wi-Fi rápida, estável e segura,** pronta para os desafios do mundo digital — com gestão em nuvem, proteção avançada e alta performance."],
@@ -306,20 +306,20 @@ export const CONTACT = {
 // projeto futuro (satelite "COLR · Orelhao" na mandala): abre o painel ao clicar no satelite
 GROUPS.fut = { name: "Projeto em parceria com Prefeituras", color: "#ffc247", ink: "#04283e" };
 export const COLR = {
-  id: "colr", group: "fut", icon: "m_orelhao", img: "/portfolio/assets/foto_colr.webp", fotoGrande: true,
-  tagline: "Orelhão inteligente: 6 funções em um só ponto",
+  id: "colr", group: "fut", icon: "orelhao", img: "/portfolio/assets/foto_colr_revista.webp", fotoGrande: true, side: true, // 11/12: imagem vertical da revista ao lado do texto (inteira, sem ficar espremida)
+  tagline: "Orelhão inteligente: 5 funções em um só ponto",
   title: "COLR · Orelhão", subtitle: "Orelhão conectado: telefone e internet para quem mais precisa",
   intro: ["Uma parceria com a Prefeitura para levar às comunidades mais carentes o **orelhão disponível 24 horas por dia, 7 dias por semana**, para ligar para os serviços de emergência, e **Wi-Fi gratuito para toda a população ao redor**."],
-  stats: [["24 h", "7 dias por semana"], ["6", "funções em um só poste"], ["190 · 192 · 193", "Polícia · SAMU · Bombeiros"]],
+  stats: [["24 h", "7 dias por semana"], ["5", "funções em um só poste"], ["190 · 192 · 193", "Polícia · SAMU · Bombeiros"]],
   tags: ["Internet via satélite", "Wi-Fi gratuito", "Câmera com IA", "Rack antivandalismo", "Base e aterramento"],
   lists: [
-    { title: "Orelhão inteligente: 6 funções em um só ponto", items: ["**1 · Internet via satélite:** conexão onde não há cabo nem fibra", "**2 · Wi-Fi para a população:** sinal gratuito para quem está ao redor", "**3 · Rack antivandalismo:** roteador, injetor PoE e energia protegidos", "**4 · Orelhão VoIP:** ligação gratuita para **190**, **192** e **193**", "**5 · Base e aterramento:** concreto, eletroduto e aterramento", "**6 · Câmera com IA:** integrada à central de monitoramento"] },
+    { title: "Orelhão inteligente: 5 funções em um só ponto", items: ["**1 · Internet via satélite:** conexão onde não há cabo nem fibra", "**2 · Wi-Fi para a população:** sinal gratuito para quem está ao redor", "**3 · Rack antivandalismo:** roteador, injetor PoE e energia protegidos", "**4 · Orelhão VoIP:** ligação gratuita para **190**, **192** e **193**", "**5 · Base e aterramento:** concreto, eletroduto e aterramento", "**6 · Câmera com IA:** integrada à central de monitoramento"] },
     { title: "Como funciona a parceria com a Prefeitura", items: ["A Método instala e opera o orelhão, a antena, o Wi-Fi e a caixa de equipamentos, tudo fixado na parede", "A Prefeitura só informa o local (parede de alvenaria) e o ponto elétrico", "Equipamento protegido contra vandalismo: gabinete com fechadura, abraçadeiras e eletroduto, sem cabos expostos", "A Prefeitura ganha um canal direto com o cidadão (saúde, educação, assistência, ouvidoria) e relatórios de acesso, conforme a LGPD"] },
   ],
 };
 
 export const QR = {
-  id: "qr", group: "fut", icon: "wifi", img: "/portfolio/assets/foto_qr.webp", fotoGrande: true, tagline: "O orelhão evoluiu: agora conecta uma comunidade inteira", qrBig: "/portfolio/assets/qr_projeto.png", chip: "Projeto COLR · Método",
+  id: "qr", group: "fut", icon: "qr", img: "/portfolio/assets/foto_qr.webp", fotoGrande: true, tagline: "O orelhão evoluiu: agora conecta uma comunidade inteira", qrBig: "/portfolio/assets/qr_projeto.png", chip: "Projeto COLR · Método",
   title: "Projeto QR CODE", subtitle: "Seu orelhão agora é digital",
   intro: ["O orelhão evoluiu: com o **Projeto QR CODE**, ele deixa de ser só um telefone na rua e passa a **conectar uma comunidade inteira**. No mesmo ponto, a população encontra **Wi-Fi público** e um **telefone virtual acessado por QR Code**, direto no próprio celular."],
   stats: [["QR Code", "telefone virtual no celular"], ["Wi-Fi", "hot spot público"], ["COLR", "conectividade e inclusão digital"]],
@@ -334,7 +334,7 @@ export const QR = {
 // Video do painel: enviado em Gestao > Videos da Mandala (migracao 021); o painel mostra "Assistir video" so quando tem um.
 NODES.push(
   {
-    id: "veiculos", group: "loc", icon: "m_veiculos", chip: "Total Flex Locadora · Grupo Método", img: "/portfolio/assets/veiculos.webp", img2: "/portfolio/assets/veiculos2.webp",
+    id: "veiculos", group: "loc", icon: "veiculos", chip: "Total Flex Locadora · Grupo Método", img: "/portfolio/assets/veiculos.webp", img2: "/portfolio/assets/veiculos2.webp",
     title: "Veículos Pesados", subtitle: "Soluções em Locações de Frotas",
     tagline: "Frota pesada para grandes operações",
     screen: { kicker: "Total Flex Locadora", headline: "Frota pesada para grandes operações", points: ["Munck", "Pipa", "Prancha", "Comboio", "Roll On Roll Off", "Limpa Fossa", "Abastecedor"] },
@@ -345,7 +345,7 @@ NODES.push(
     ],
   },
   {
-    id: "firewall", group: "con", icon: "m_firewall", chip: "Soluções de Conectividade", img: "/portfolio/assets/firewall.webp",
+    id: "firewall", group: "con", icon: "firewall", chip: "Soluções de Conectividade", img: "/portfolio/assets/firewall.webp",
     title: "Firewall", subtitle: "Proteção robusta contra ameaças virtuais",
     tagline: "Sua rede protegida em tempo real",
     screen: { kicker: "Conectividade · Rede e Segurança", headline: "Sua rede protegida em tempo real", points: ["Blindagem contra invasões e vazamentos", "Monitoramento do tráfego e dos dispositivos", "Infraestrutura pronta para crescer"] },
@@ -355,7 +355,7 @@ NODES.push(
     ],
   },
   {
-    id: "redes", group: "con", icon: "m_redes", chip: "Soluções de Conectividade", img: "/portfolio/assets/redes.webp",
+    id: "redes", group: "con", icon: "redes", chip: "Soluções de Conectividade", img: "/portfolio/assets/redes.webp",
     title: "Redes e Periféricos", subtitle: "Infraestrutura física de alta velocidade",
     tagline: "Infraestrutura robusta e estável",
     screen: { kicker: "Conectividade · Redes Cabeadas", headline: "Infraestrutura robusta e estável", points: ["Projetos sob medida de alta velocidade", "Cabeamento estruturado", "Gerenciamento centralizado de ativos de rede"] },
@@ -366,7 +366,7 @@ NODES.push(
     ],
   },
   {
-    id: "audiovideo", group: "tic", icon: "m_audiovideo", chip: "SigmaOne · Distribuidora TIC", img: "/portfolio/assets/audiovideo.webp",
+    id: "audiovideo", group: "tic", icon: "audiovideo", chip: "SigmaOne · Distribuidora TIC", img: "/portfolio/assets/audiovideo.webp",
     title: "Áudio e Vídeo", subtitle: "Videowall, automação e sala multimídia",
     tagline: "Áudio, videoconferência e sinalização digital",
     screen: { kicker: "SigmaOne · Distribuidora nacional de TIC", headline: "Áudio, videoconferência e sinalização digital", points: ["Salas de reunião e videoconferência", "Painéis de LED e videowall", "Áudio profissional"] },
@@ -377,7 +377,7 @@ NODES.push(
     ],
   },
   {
-    id: "iot", group: "seg", icon: "m_iot", chip: "Soluções em Segurança Eletrônica", img: "/portfolio/assets/iot.webp",
+    id: "iot", group: "seg", icon: "iot", chip: "Soluções em Segurança Eletrônica", img: "/portfolio/assets/iot.webp",
     title: "IoT", subtitle: "Internet das Coisas aplicada à segurança",
     tagline: "Sensores e dispositivos conectados",
     screen: { kicker: "Método System", headline: "Sensores e dispositivos conectados", points: ["Prevenção de desastres e falhas", "Alertas automáticos em tempo real", "Monitoramento ambiental", "Controle do consumo de energia"] },
@@ -389,7 +389,7 @@ NODES.push(
     ],
   },
   {
-    id: "inteligentes", group: "seg", icon: "m_inteligentes", chip: "Soluções em Segurança Eletrônica", img: "/portfolio/assets/inteligentes.webp",
+    id: "inteligentes", group: "seg", icon: "inteligentes", chip: "Soluções em Segurança Eletrônica", img: "/portfolio/assets/inteligentes.webp",
     title: "Soluções Inteligentes", subtitle: "em Segurança Eletrônica",
     tagline: "Tecnologia integrada para cada setor",
     mapa: "/portfolio/assets/tira_cidade.webp",
@@ -422,7 +422,7 @@ export const PARCEIROS = {
 };
 
 export const VIVO = {
-  id: "vivo", group: "fut", icon: "centrais", img: "/portfolio/assets/foto_vivo.webp", fotoGrande: true, tagline: "Tecnologia e conectividade a serviço da vida", chip: "Vivo + Método + Starlink",
+  id: "vivo", group: "fut", icon: "stfc", img: "/portfolio/assets/foto_vivo.webp", fotoGrande: true, tagline: "Tecnologia e conectividade a serviço da vida", chip: "Vivo + Método + Starlink",
   title: "Vivo Emergência Brasil", subtitle: "Emergência sempre acessível, mesmo sem cobertura móvel",
   intro: ["Agora, clientes Vivo podem acionar os números de emergência **190, 192 e 193** diretamente pelo celular, via **satélite Starlink**, em qualquer lugar do Brasil."],
   stats: [["190", "Polícia"], ["192", "SAMU"], ["193", "Bombeiros"]],
@@ -436,7 +436,7 @@ export const VIVO = {
 // satelite "TP-Link" na mandala: parceiro de equipamentos (modems, roteadores e Wi-Fi)
 GROUPS.tp = { name: "Parceiro de equipamentos", color: "#4acbd6", ink: "#04283e" };
 export const TPLINK = {
-  id: "tplink", group: "tp", icon: "m_wifi", img: "/portfolio/assets/tp_modem.webp", img2: "/portfolio/assets/tp_router.webp",
+  id: "tplink", group: "tp", icon: "tplink", img: "/portfolio/assets/tp_modem.webp", img2: "/portfolio/assets/tp_router.webp",
   title: "TP-Link", subtitle: "Modems, roteadores e Wi-Fi de última geração",
   tagline: "Da internet de entrada ao Wi-Fi 7: tudo na mesma rede",
   intro: ["A **TP-Link** é uma das maiores fabricantes de redes do mundo e **parceira de equipamentos da Método**. Do **modem que traz a internet** ao **roteador Wi-Fi 7 que a distribui**, entregamos a rede completa, instalada, configurada e com suporte."],
@@ -452,7 +452,7 @@ export const TPLINK = {
 // Sem precos: planos e valores sob consulta.
 GROUPS.sl = { name: "Internet por satélite", color: "#8fb8ff", ink: "#04182e" };
 export const STARLINK = {
-  id: "starlink", group: "sl", icon: "m_wifi", img: "/portfolio/assets/starlink_combo.webp", chip: "Starlink + Telefone + Webex", fotoGrande: true,
+  id: "starlink", group: "sl", icon: "starlink", img: "/portfolio/assets/starlink_combo.webp", chip: "Starlink + Telefone + Webex", fotoGrande: true,
   title: "A Starlink agora tem telefone", subtitle: "Internet, número no seu celular e reuniões por vídeo num só pacote Método",
   intro: ["**Acabou o sinal na estrada? Com a antena Starlink, você continua falando.** Um **número exclusivo** para **ligar e receber** no seu celular, com **Webex**. Basta a antena ligada e com céu aberto. Planos e valores sob consulta."],
   tabs: [
@@ -499,7 +499,7 @@ export const STARLINK = {
 // satelite "Fibra optica" na mandala: painel informativo (o que e, como funciona, onde a Metodo usa). Ilustracoes proprias (tools/gerar_fibra.py).
 GROUPS.fb = { name: "Infraestrutura de rede", color: "#4d84ff", ink: "#04283e" };
 export const FIBRA = {
-  id: "fibra", group: "fb", icon: "m_wifi", img: "/portfolio/assets/fibra_feixe.webp", img2: "/portfolio/assets/fibra_corte.webp",
+  id: "fibra", group: "fb", icon: "fibra", img: "/portfolio/assets/fibra_feixe.webp", img2: "/portfolio/assets/fibra_corte.webp",
   title: "Fibra óptica", subtitle: "A infraestrutura que leva a internet na velocidade da luz",
   tagline: "Dados viajando como pulsos de luz",
   intro: ["A **fibra óptica** é um filamento finíssimo de vidro que transporta informação em forma de **luz**. É a base das redes modernas: de **cidades inteligentes** e **câmeras de monitoramento** aos **backbones** da telefonia fixa, tudo que precisa de **velocidade, estabilidade e segurança** passa por ela."],
@@ -526,7 +526,7 @@ export const OI = {
 // painel do Grupo Metodo (abre ao clicar na placa da Metodo, depois que a Oi entrou). Dados: material institucional "Cidades Conectadas · Grupo Metodo"
 GROUPS.mt = { name: "O Grupo Método", color: "#2f9190", ink: "#04283e" };
 export const METODO = {
-  id: "metodo", group: "mt", icon: "stfc", wide: true,
+  id: "metodo", group: "mt", icon: "", wide: true, // 11/12: sem ícone no topo (o do STFC confundia; o logo da Método já aparece grande no painel)
   title: "Grupo MÉTODO", subtitle: "Múltiplas soluções, um só parceiro",
   grupo: {
     label: "O Grupo Método",
@@ -560,5 +560,9 @@ export const METODO = {
 };
 
 // COLR entra na roda (grupo Comunicacao) quando a Oi entra no globo: no inicio fica oculto (so existe o satelite)
-export const COLR_NODE = { ...COLR, audio: ["colr"], videoDe: "colr", id: "orelhao", group: "com", icon: "m_orelhao", chip: "COLR · Projeto com Prefeituras" };
+export const COLR_NODE = { ...COLR, audio: ["colr"], videoDe: "colr", id: "orelhao", group: "com", icon: "orelhao", chip: "COLR · Projeto com Prefeituras" };
 NODES.splice(NODES.findIndex((n) => n.id === "omni") + 1, 0, COLR_NODE);
+
+// 11/12: a Starlink saiu da órbita dos satélites e entrou na roda, na área de Conectividade (logo depois do Wi-Fi)
+export const STARLINK_NODE = { ...STARLINK, group: "con" };
+NODES.splice(NODES.findIndex((n) => n.id === "wifi") + 1, 0, STARLINK_NODE);

@@ -69,6 +69,22 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .splash-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s ease; }
 .splash-sub { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
 
+/* Abertura satélite (em teste: ?abertura=satelite) */
+.abertura-sat { position: absolute; inset: 0; z-index: 101; background: #02030a; }
+.abertura-sat canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.abertura-sat-txt { position: absolute; left: 0; right: 0; bottom: 7vh; display: flex; flex-direction: column; align-items: center; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+.abertura-sat-txt .splash-title { margin-bottom: 1rem; }
+.abertura-sat-txt { transition: opacity .5s ease; }
+.abertura-sat-txt .splash-bar i { background: linear-gradient(90deg, #34d399, #fbbf24); transition: width .15s linear; }
+.abertura-sat .abertura-sat-frase { display: none; }
+.abertura-sat.com-frase .abertura-sat-frase { display: flex; }
+.abertura-sat .abertura-sat-frase { top: 31%; right: 4rem; }
+.abertura-sat .abertura-sat-frase .tv-frase-texto { max-width: 21rem; padding: 0.85rem 1.2rem 0.95rem; }
+.abertura-sat .abertura-sat-frase .tv-frase-texto p { font-size: 1.2rem; }
+.abertura-sat .abertura-sat-frase .tv-frase-texto strong { font-size: 2.7rem; }
+@media (max-width: 900px) { .abertura-sat .abertura-sat-frase { top: auto; right: 0.75rem; bottom: 9vh; }
+  .abertura-sat .abertura-sat-frase .tv-frase-texto p { font-size: 1.05rem; } .abertura-sat .abertura-sat-frase .tv-frase-texto strong { font-size: 2.1rem; } }
+
 @keyframes spin { 100% { transform: rotate(360deg); } }
 @keyframes pulse { 50% { opacity: 0.5; transform: scale(0.95); } }
 

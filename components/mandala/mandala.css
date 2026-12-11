@@ -229,6 +229,13 @@
 .mandala .p-head { gap: 14px; }
 .mandala .p-icon { width: 64px; height: 64px; border-radius: 20px; box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -6px 12px rgba(0,0,0,.3), 0 6px 0 color-mix(in srgb, var(--c) 30%, #02101c), 0 12px 22px rgba(0,0,0,.5), 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
 .mandala .p-icon img { width: 44px; height: 44px; }
+/* 11/12: ícones realistas (cenas 3D) maiores no topo do painel */
+.mandala .p-icon { width: 104px; height: 104px; border-radius: 26px; }
+.mandala .p-icon img { width: 94px; height: 94px; }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+.mandala .p-icon { width: 84px; height: 84px; border-radius: 22px; }
+.mandala .p-icon img { width: 76px; height: 76px; }
+ }
 .mandala h2 { font-size: 27px; }
 .mandala .sub { font-size: 14.5px; margin-top: 4px; }
 .mandala .shot { margin: 14px 0 2px; padding: 4px; border-radius: 18px; transform: none; box-shadow: 0 2px 0 rgba(255,255,255,.2) inset, 0 7px 0 -2px color-mix(in srgb, var(--c) 28%, #02101c), 0 16px 28px -10px rgba(0,0,0,.7); }
@@ -563,3 +570,86 @@
 .mandala .bx-bts button:hover { transform: translateY(-2px); }
 .mandala .gq-rev { justify-content: flex-start; margin: 4px 0 18px; }
 @media (max-width: 560px) { .mandala .bx-base { padding: 14px; } .mandala .bx-bts button { flex: 1 1 100%; } }
+
+/* Fase 5 (C): etiqueta holográfica do ícone em destaque: vidro escuro, borda acesa na cor da área,
+   área em cima (pequena) e serviço embaixo (forte), fio de luz até o ícone; entra com uma varredura */
+.mandala .label small { display: none; }
+.mandala .label.hot { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; line-height: 1.1;
+    font-size: 22px; font-weight: 800; letter-spacing: .01em; color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
+    padding: 10px 22px 11px 20px; border-radius: 14px; overflow: visible;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 45%), linear-gradient(135deg, rgba(9,30,52,.95), rgba(3,12,24,.95));
+    border: 1px solid color-mix(in srgb, var(--c) 85%, #fff 15%);
+    box-shadow: inset 0 0 22px color-mix(in srgb, var(--c) 16%, transparent), 0 0 0 4px color-mix(in srgb, var(--c) 12%, transparent),
+      0 0 34px color-mix(in srgb, var(--c) 45%, transparent), 0 14px 32px rgba(0,0,0,.6);
+    backdrop-filter: blur(8px); animation: holo-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.mandala .label.hot small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; text-shadow: none;
+    color: color-mix(in srgb, var(--c) 80%, #fff 20%); }
+.mandala .label.hot b { font-weight: 800; }
+/* barra de luz à esquerda */
+.mandala .label.hot::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--c); box-shadow: 0 0 10px var(--c); }
+/* fio de luz até o ícone, com um ponto na ponta */
+.mandala .label.hot::after { content: ""; position: absolute; left: 50%; top: 100%; bottom: auto; width: 2px; height: 16px; border: 0; border-radius: 2px; transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--c), transparent); box-shadow: 0 0 8px var(--c); }
+.mandala .label.hot.below::after { top: auto; bottom: 100%; transform: translateX(-50%); background: linear-gradient(0deg, var(--c), transparent); }
+@keyframes holo-in {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); filter: brightness(2.2); }
+  60% { opacity: 1; filter: brightness(1.4); }
+  100% { opacity: 1; clip-path: inset(-60px -60px -60px -60px); filter: none; }
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .mandala .label.hot { font-size: 17px; padding: 8px 16px 9px 17px; border-radius: 12px; gap: 2px; }
+  .mandala .label.hot small { font-size: 9.5px; letter-spacing: .16em; }
+  .mandala .label.hot::before { left: 6px; top: 8px; bottom: 8px; }
+  .mandala .label.hot::after { height: 12px; }
+}
+
+/* Fase 5 (C): nomes dos satélites (COLR, QR Code, Vivo, Starlink…) no mesmo estilo holográfico, menores */
+.mandala .flabel { padding: 5px 11px 6px; border-radius: 9px; text-shadow: none;
+    background: linear-gradient(135deg, rgba(9,30,52,.9), rgba(3,12,24,.9)); border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+    box-shadow: inset 0 0 12px color-mix(in srgb, var(--c) 14%, transparent), 0 0 18px color-mix(in srgb, var(--c) 30%, transparent), 0 6px 16px rgba(0,0,0,.5); }
+.mandala .flabel b { font-size: 12px; font-weight: 800; letter-spacing: .01em; color: #fff; text-shadow: 0 0 10px color-mix(in srgb, var(--c) 50%, transparent); }
+.mandala .flabel span { font-size: 8px; font-weight: 700; letter-spacing: .14em; margin-top: 2px; }
+.mandala .flabel b::before { content: none; }
+.mandala .flabel::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: calc(var(--gap) - 8px); transform: translateX(-50%); border-radius: 2px;
+    background: linear-gradient(0deg, var(--c), transparent); box-shadow: 0 0 6px var(--c); opacity: .85; }
+.mandala .flabel.conn { border-color: var(--c); box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 25%, transparent), 0 0 26px color-mix(in srgb, var(--c) 60%, transparent); }
+.mandala .flabel.conn b { color: #fff; }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .mandala .flabel { padding: 4px 8px 5px; border-radius: 7px; }
+  .mandala .flabel b { font-size: 10px; }
+  .mandala .flabel span { font-size: 7px; letter-spacing: .1em; }
+}
+@media (max-width: 800px) and (max-aspect-ratio: 4/5) {
+  .mandala .flabel { padding: 3px 7px 4px; border-radius: 6px; }
+  .mandala .flabel b { font-size: 9.5px; }
+  .mandala .flabel span { display: none; }
+}
+
+/* ---- foco (11/12): ao abrir um serviço, o ícone dele aparece grande no lugar da roda; a roda fica apagada atrás ---- */
+.mandala #foco { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+.mandala #foco .fc-box { position: absolute; display: none; place-items: center; pointer-events: none; }
+.mandala.foco-on #foco .fc-box { display: grid; pointer-events: auto; }
+.mandala #foco .fc-halo { position: absolute; inset: 6%; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 32%, transparent) 0%, color-mix(in srgb, var(--c) 10%, transparent) 45%, transparent 70%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 0 60px color-mix(in srgb, var(--c) 25%, transparent);
+    animation: fc-gira 14s linear infinite; }
+.mandala #foco .fc-halo::before { content: ""; position: absolute; inset: -3%; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--c) 45%, transparent); }
+.mandala #foco img { position: relative; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0,0,0,.55)); animation: floaty 5s ease-in-out infinite; }
+.mandala #foco b { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding: 6px 16px; border-radius: 99px;
+    font-size: 15px; font-weight: 800; letter-spacing: .02em; color: #fff; background: rgba(4,21,42,.78); border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--c) 35%, transparent); backdrop-filter: blur(6px); }
+.mandala #foco .fc-box.in { animation: fc-in .7s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes fc-in { from { opacity: 0; transform: scale(.35) translateY(40px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fc-gira { to { transform: rotate(360deg); } }
+.mandala #stage canvas, .mandala #labels { transition: opacity .6s ease; }
+.mandala.foco-on #stage canvas { opacity: .14; }
+.mandala.foco-on #labels { opacity: 0; }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+.mandala #foco b { font-size: 12.5px; padding: 4px 12px; }
+ }
+@media (prefers-reduced-motion: reduce) {
+.mandala #foco .fc-halo, .mandala #foco img, .mandala #foco .fc-box.in { animation: none; }
+ }
+/* 11/12: os nomes dos satélites saíram da tela (a roda fica limpa); o nome do ícone da roda aparece só ao passar o mouse */
+.mandala .flabel { display: none !important; }
+.mandala .p-icon:empty { display: none; }
