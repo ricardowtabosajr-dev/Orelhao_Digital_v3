@@ -126,7 +126,9 @@ let stars;
 }
 
 // ---- hub central ----
-let logoSprite = null;
+let logoSprite = null, logoPivot = null;
+// 11/12 (teste): a logo da Método gira em volta do globo, no plano da roda (false = fica parada abaixo do globo)
+const LOGO_GIRA = true, LOGO_R = 2.75;
 const hub = new THREE.Group();
 scene.add(hub);
 const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.7, 2), new THREE.MeshBasicMaterial({ color: 0x33c4ae, wireframe: true, transparent: true, opacity: 0.35 }));
@@ -148,10 +150,10 @@ const LOGO_W = 2.7, LOGO_H = LOGO_W * 185 / 721;
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
     s.scale.set(LOGO_W * 801 / 721, LOGO_H * 265 / 185, 1);
-    s.position.set(0, -2.35, 0);
     s.material.depthTest = false; s.renderOrder = 5;
     logoSprite = s;
-    hub.add(s);
+    if (LOGO_GIRA) { logoPivot = new THREE.Group(); tilt.add(logoPivot); s.position.set(LOGO_R, 0, 0); logoPivot.add(s); }
+    else { s.position.set(0, -2.35, 0); hub.add(s); }
   };
   im.src = logoUrl;
 }
@@ -297,7 +299,7 @@ const FUTURES = [
   { name: "Fibra óptica", sub: "Ligações de fibra", color: "#4d84ff", dish: 0.26, clickable: true, data: FIBRA },
 ];
 // 11/12: fora da órbita por enquanto (voltam no futuro: é só tirar daqui). Starlink entrou na roda; sem a Oi, o COLR já está na roda.
-const FORA_DA_ORBITA = [VIVO, FIBRA, STARLINK, ...(COM_OI ? [] : [COLR])];
+const FORA_DA_ORBITA = [VIVO, FIBRA, STARLINK, PARCEIROS, ...(COM_OI ? [] : [COLR])]; // 11/12: Parceiros virou aba do painel do Grupo MÉTODO
 FUTURES.splice(0, FUTURES.length, ...FUTURES.filter((f) => !FORA_DA_ORBITA.includes(f.data)));
 // 11/12: a órbita fica no mesmo plano da roda e por fora dela: os satélites dão a volta sem passar por cima dos ícones
 const RFX = 10.6, RFZ = 10.6;
@@ -424,6 +426,7 @@ function arcAngle(f) {
   let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ARC[m] <= L) lo = m; else hi = m; }
   return ((lo + (L - ARC[lo]) / (ARC[hi] - ARC[lo])) / n) * TAU;
 }
+const tiltInv = new THREE.Matrix4();
 function updateFutures(t, w, h) {
   futLastT = futLastT || t;
   futs.forEach((o, i) => {
@@ -460,7 +463,15 @@ function updateFutures(t, w, h) {
     }
     o.holder.position.copy(fPos);
     const dg = fPos.length(), kk = THREE.MathUtils.clamp((dg - 5) / 7, 0, 1);
-    o.holder.scale.setScalar((0.85 + 0.8 * kk) * 0.5 * (1 - ease(lp)) * (1 + 0.55 * gl)); // o satelite (e a logo pintada nele) cresce ao se afastar do globo e diminui ao se aproximar
+    // 11/12: perto do alto e do fim da tela o satélite encolhe; nas laterais cresce, para ver e reconhecer o produto
+    v.copy(fPos).project(camera);
+    const borda = Math.min(1, Math.abs(h > w ? v.x : v.y)), // em pé (celular) o espaço livre fica em cima e embaixo: lá ele cresce e encolhe nas laterais
+      kTela = THREE.MathUtils.clamp(1.3 - 0.75 * Math.pow(borda, 1.6), 0.55, 1.3);
+    // por dentro da roda (celular em pé, ao passar pelas laterais): bem pequeno e sem nome, para não disputar com os ícones
+    dvN.copy(fPos).applyMatrix4(tiltInv.copy(tilt.matrix).invert());
+    const dentro = Math.hypot(dvN.x, dvN.z) < RADIUS + 0.6, kAlvo = dentro ? 0.5 : kTela;
+    o.kTela = o.kTela === undefined ? kAlvo : o.kTela + (kAlvo - o.kTela) * 0.15;
+    o.holder.scale.setScalar((0.85 + 0.8 * kk) * 0.5 * (1 - ease(lp)) * (1 + 0.55 * gl) * o.kTela); // o satelite (e a logo pintada nele) cresce ao se afastar do globo e diminui ao se aproximar
     if (SAT_IMAGEM) { o.holder.rotation.y = 0; o.body.material.rotation = Math.sin(t * 0.5 + i) * 0.12; } // imagem: só balança de leve (girar a imagem não faz sentido)
     else { o.holder.rotation.y = o.fixRot ?? t * 0.35 + i; o.body.rotation.z = Math.sin(t * 0.5 + i) * 0.1; }
     o.led.material.opacity = 0.55 + 0.45 * Math.sin(t * 3 + i * 2);
@@ -486,8 +497,10 @@ function updateFutures(t, w, h) {
     const behind = v.z > 1;
     const gap = 6 + 24 * o.holder.scale.x;
     o.el.style.setProperty("--gap", (gap + 2).toFixed(1) + "px");
-    o.el.style.transform = `translate(-50%, 0) translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h + gap}px)`;
-    o.el.style.opacity = behind ? 0 : 1;
+    const ek = 0.55 + 0.45 * (o.kTela ?? 1), meia = (o.el.offsetWidth * ek) / 2 + 6; // o nome não sai pela lateral da tela
+    const ex = Math.min(Math.max((v.x * 0.5 + 0.5) * w, meia), w - meia);
+    o.el.style.transform = `translate(-50%, 0) translate(${ex}px, ${(-v.y * 0.5 + 0.5) * h + gap}px) scale(${ek.toFixed(3)})`;
+    o.el.style.opacity = behind || (o.kTela ?? 1) < 0.8 ? 0 : 1; // 11/12: pequeno (perto da borda) fica sem o nome
     o.el.classList.toggle("conn", hold);
     if (lp > 0) { o.line.material.opacity = 0; o.tip.material.opacity = 0; o.el.style.opacity = 0; }
   });
@@ -638,7 +651,7 @@ function applyPose(snap) {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
   const fw = (x1 - x0) / w, fh = (y1 - y0) / h;
   const withSats = view !== "all";
-  { const k = retrato ? 0.48 : narrow ? 0.62 : 0.88, kz = retrato ? 1.2 : k, kf = narrow ? 0.8 : 0.88, kfz = retrato ? 1.05 : narrow ? kf : 0.92; // satélites dos projetos (kf): por fora da roda, também no celular
+  { const k = retrato ? 0.48 : narrow ? 0.62 : 0.88, kz = retrato ? 1.2 : k, kf = retrato ? 0.5 : narrow ? 0.8 : 0.88, kfz = retrato ? 1.45 : narrow ? kf : 0.92; // 11/12: em pé a órbita fica estreita e comprida: os satélites passam acima e abaixo da roda, dentro da tela // satélites dos projetos (kf): por fora da roda, também no celular
     if (futTilt.scale.x !== kf || futTilt.scale.z !== kfz) { futTilt.scale.set(kf, 1, kfz); futTilt.updateMatrix(); }
     if (satTilt.scale.x !== k || satTilt.scale.z !== kz) { satTilt.scale.set(k, 1, kz); satTilt.updateMatrix(); } } // telas estreitas: os satelites ficam mais perto da roda
   const d = Math.max((narrow ? (withSats ? 10.4 : 10) * (retrato ? (COM_OI ? 0.85 : 0.66) : 1) : withSats ? 11.2 : 10.6) / (tanH * fw), (retrato && livre ? 9.4 : withSats ? 6.1 : 5.9) / (tanV * fh)); // 11/12: no computador a roda ficou maior (satélites um pouco mais perto) // em pé: reserva a altura da órbita (satélites acima e abaixo)
@@ -932,7 +945,8 @@ function grupoHTML(d) {
   const cats = g.cats.map((k, n) => `<section class="gq-area gq-a${n}" style="--k:${k.c}" ${sty()}><h4><i></i>${esc(k.n)}</h4><ul>${k.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("");
   const emp = g.empresas.map(([n, x]) => `<div class="gq-co" ${sty()}><b>${esc(n)}</b><span>${esc(x)}</span></div>`).join("");
   const pg = (n, body) => `<div class="gq-pg${n === 0 ? " on" : ""}" data-pg="${n}">${body}</div>`;
-  const tabs = ["O Grupo", "Soluções", "Resultados", "Como contratar"].map((x, n) => `<button class="gq-tab${n === 0 ? " on" : ""}" data-gp="${n}">${esc(x)}</button>`).join("");
+  // 11/12: a aba Parceiros (antes o satélite "Parceiros Método") é a nº 4 (narração metodo.t4), mostrada antes de "Como contratar"
+  const tabs = [[0, "O Grupo"], [1, "Soluções"], [2, "Resultados"], [4, "Parceiros"], [3, "Como contratar"]].map(([n, x]) => `<button class="gq-tab${n === 0 ? " on" : ""}" data-gp="${n}">${esc(x)}</button>`).join("");
   const p0 = `<div class="gp-top"><figure class="gp-logo" ${sty()}><img src="/portfolio/assets/logo_bar.webp" alt="Método"><span>${esc(g.mission)}</span></figure><div class="tagcard" ${sty()}><span>${esc(g.label)}</span><b>${esc(g.tagline)}</b></div></div>` +
     `<p class="lead" ${sty()}>${md(esc(g.intro))}</p>` +
     `<div class="gq-stats">${g.stats.map(([x, l]) => `<div class="gp-stat" ${sty()}><b>${esc(x)}</b><span>${esc(l)}</span></div>`).join("")}</div>` +
@@ -943,7 +957,8 @@ function grupoHTML(d) {
     `<section class="card gq-pion" ${sty()}><h4>${esc(pi[0])}</h4><div class="gq-pg4">${pi[1].map(([n, x]) => `<div><b>${esc(n)}</b><span>${esc(x)}</span></div>`).join("")}</div></section></div>`;
   const p3 = `<section class="card gq-taas" ${sty()}><h4>${esc(t[0])}</h4><div class="gq-t4">${t[1].map(([n, x]) => `<div><b>${esc(n)}</b><span>${esc(x)}</span></div>`).join("")}</div><p class="gq-mp">${esc(t[2])}</p><div class="gq-steps">${t[3].map((x, n) => `<div><b>0${n + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></section>` +
     `<section class="gp-where" ${sty()}><b>${esc(g.matriz)}</b><div>${g.filiais.map((f) => `<span>${esc(f)}</span>`).join("")}</div></section>`;
-  return `<div class="gq-tabs">${tabs}</div><div class="gq-body">${pg(0, p0)}${pg(1, p1)}${pg(2, p2)}${pg(3, p3)}</div>` +
+  const p4 = `<div class="gq-parc">${partnersHTML(PARCEIROS)}</div>`;
+  return `<div class="gq-tabs">${tabs}</div><div class="gq-body">${pg(0, p0)}${pg(1, p1)}${pg(2, p2)}${pg(3, p3)}${pg(4, p4)}</div>` +
     `<div class="cta"><div class="cta-t"><b>${esc(g.cta[0])}</b><span>${esc(g.cta[1])}</span></div><div class="cta-b">${g.cta[2].map((x, k) => `<a ${k < 2 ? `href="tel:${x.replace(/[^\d+]/g, "")}"` : ""}>${esc(x)}</a>`).join("")}</div></div>` +
     `<p class="note gp-note">${esc(g.nota)}</p>`;
 }
@@ -1286,7 +1301,17 @@ function advance(dt) {
   core.material.color.lerp(new THREE.Color(selColor), 0.08);
   hubGlow.material.color.copy(core.material.color);
   pulse *= Math.exp(-dt * 1.8);
-  if (logoSprite) { const ps = 1 + 0.05 * pulse + 0.015 * Math.sin(t * 2.2); logoSprite.scale.set(LOGO_W * 801 / 721 * ps, LOGO_H * 265 / 185 * ps, 1); }
+  if (logoSprite) {
+    let ps = 1 + 0.05 * pulse + 0.015 * Math.sin(t * 2.2);
+    if (logoPivot) {
+      logoPivot.rotation.y = ring.rotation.y + t * 0.3; // segue a roda e dá a volta no globo (~21 s por volta)
+      logoSprite.getWorldPosition(q);
+      const atras = q.distanceTo(camera.position) > camera.position.length(); // do outro lado do globo
+      logoSprite.material.opacity += ((atras ? 0.28 : 1) - logoSprite.material.opacity) * 0.08;
+      ps *= atras ? 0.78 : 0.9;
+    }
+    logoSprite.scale.set(LOGO_W * 801 / 721 * ps, LOGO_H * 265 / 185 * ps, 1);
+  }
   hubGlow.scale.setScalar(6 * (1 + 0.25 * pulse));
   if (aiGroup) {
     aiGroup.rotation.y += dt * (0.3 + 1.1 * Math.abs(Math.sin(aiGroup.rotation.y)) + 1.0 * pulse); // demora mais de frente (legivel), passa rapido de lado

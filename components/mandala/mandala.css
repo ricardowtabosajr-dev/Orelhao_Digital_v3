@@ -653,7 +653,8 @@
 .mandala #foco .fc-halo, .mandala #foco img, .mandala #foco .fc-box.in { animation: none; }
  }
 /* 11/12: os nomes dos satélites saíram da tela (a roda fica limpa); o nome do ícone da roda aparece só ao passar o mouse */
-.mandala .flabel { display: none !important; }
+/* 11/12: os dois satélites que ficaram (QR Code e TP-Link) voltam a mostrar o nome, para reconhecer o produto */
+.mandala .flabel { transform-origin: 50% 0; }
 .mandala .p-icon:empty { display: none; }
 
 /* 11/12: nome do ícone em telas de toque: tocar no nome abre o card; tamanho conforme o aparelho */

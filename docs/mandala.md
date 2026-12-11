@@ -29,13 +29,13 @@ fica por enquanto, para apresentação, e será trocada).
 2. As 5 áreas seguem a revista "Cidades Conectadas": Comunicação, Conectividade, Segurança Eletrônica, Distribuidora TIC, Locação de Veículos Pesados.
 3. Colaboração não é item da roda: fica dentro de STFC e de Comunicação Unificada e Colaboração.
 4. Números e fatos: a fonte oficial é a revista Cidades Conectadas (V8 ou mais nova). Dado fora da revista só entra com confirmação do dono do dado. **Só entra o que está confirmado.**
-5. Satélites (órbita de fora) são projetos e parcerias: hoje QR Code, TP-Link e Parceiros. Desde 11/12/2026 Vivo e Fibra óptica saíram da órbita (dados mantidos em `data.js`, lista `FORA_DA_ORBITA` em `motor.js`), e Starlink e COLR estão na roda. Giram no mesmo plano da roda, por fora, e nunca passam por cima dos ícones. Clicar numa foto de painel amplia; clicar de novo volta.
+5. Satélites (órbita de fora) são projetos e parcerias: hoje só QR Code e TP-Link. Desde 11/12/2026 Vivo, Fibra óptica e Parceiros saíram da órbita (Parceiros virou aba do painel do Grupo) (dados mantidos em `data.js`, lista `FORA_DA_ORBITA` em `motor.js`), e Starlink e COLR estão na roda. Giram no mesmo plano da roda, por fora, e nunca passam por cima dos ícones. Clicar numa foto de painel amplia; clicar de novo volta.
 
 **Painéis**
 6. Texto grande e legível, sem barra de rolagem no computador; o conteúdo se ajusta ao painel.
 7. Modelo de referência: Centrais Telefônicas (fotos em cima, depois texto e listas).
 8. A foto sempre preenche o quadro dela.
-9. Painel do Grupo Método: 4 abas (O Grupo · Soluções · Resultados · Como contratar) e rodapé de contato sempre visível.
+9. Painel do Grupo Método: 5 abas (O Grupo · Soluções · Resultados · Parceiros · Como contratar) e rodapé de contato sempre visível. A aba Parceiros (11/12/2026) é a nº 4 no código (narração `metodo.t4.mp3`, cópia de `parceiros.mp3`).
 10. Ícones 3D no mesmo estilo: desde 11/12/2026, maquetes isométricas (dioramas) geradas por IA, limpas (sem sombra, brilho nem anel).
 
 **Identidade**
@@ -106,8 +106,19 @@ fica por enquanto, para apresentação, e será trocada).
 - Roda maior, menos inclinada (mais redonda) e mais perto do alto da tela.
 - Clicar num ícone mostra a maquete grande no lugar da roda (`#foco`), com o painel ao lado; fechar volta à roda.
   Nas abas de Soluções Inteligentes, a maquete acompanha a aba (Monitoramento mostra o shopping).
-- Logo da Método embaixo do globo (não cobre mais a I.A); clicar nela abre o painel do Grupo MÉTODO.
-- Satélites (`SAT_IMAGEM`): a mesma imagem de satélite (tirada da maquete da Starlink, `assets/satelite.webp`).
+- Logo da Método gira em volta do globo, no plano da roda (`LOGO_GIRA`; false volta para baixo do globo); atrás do globo fica apagada.
+  Clicar nela abre o painel do Grupo MÉTODO.
+- Satélites (`SAT_IMAGEM`): a mesma imagem de satélite (tirada da maquete da Starlink, `assets/satelite.webp`), com o nome
+  do produto embaixo. Encolhem perto do alto e de baixo da tela e crescem nas laterais (no celular em pé, o contrário:
+  a órbita é estreita e comprida, e por dentro da roda ficam pequenos e sem nome).
+- Ícones da roda: `ICONE_ESC` 2.25. Ao abrir, a maquete aparece sozinha (sem halo) e o painel ocupa metade da tela.
+
+## Celular, tablet e computador (11/12/2026)
+
+- Mouse: passar mostra o nome do ícone, clicar abre. Toque: 1º toque mostra o nome (a roda para), 2º toque abre.
+- Nome do ícone: 14 px no celular, 18 px no tablet; nunca sai pela lateral; no alto da roda vai para baixo do ícone.
+- Em tela de toque o painel não encolhe a letra abaixo de um mínimo (0,62 celular, 0,78 tablet): rola com o dedo.
+- Testar sempre nos três (celular 390×844, tablet 820×1180 e 1180×820, computador 1366×768 e 1920×1080).
 - COLR: foto do painel é a página 6 da revista (`foto_colr_revista.webp`, com "Clique para ampliar") e o destaque
   diz "5 funções" (a lista continua com 6 itens, por decisão de 11/12/2026).
 
