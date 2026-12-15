@@ -133,7 +133,7 @@ fica por enquanto, para apresentação, e será trocada).
 ## Aba "A Oi" no painel do Grupo MÉTODO (14/12/2026)
 
 - Abas: O Grupo · **A Oi** · Soluções · Resultados · Parceiros · Como contratar. A aba nº 5 traz o conteúdo do
-  antigo painel da Oi (`OI` em `data.js`): destaque MÉTODO + OI, slide `oi_servicos.webp` (clique amplia), texto e
+  antigo painel da Oi (`OI` em `data.js`): destaque MÉTODO + OI, imagem realista `oi_infra.webp` (gerada no Gemini em 14/12, com as 8 etiquetas; clique amplia; o slide antigo `oi_servicos.webp` continua na pasta), texto e
   as três listas. Narração `audio/metodo.t5.mp3` (cópia da antiga `oi.mp3`).
 - Tela larga (≥ 1000 px): slide à esquerda, texto e listas à direita; celular e tablet em pé: um embaixo do outro.
 - Voz: "telefonia da Oi", "aquisição" ou "compra da Oi" abrem a aba ("oi" sozinho é cumprimento e não abre).

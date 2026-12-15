@@ -513,7 +513,7 @@ export const FIBRA = {
 // logo da Oi na mandala: aquisicao da telefonia fixa (clicar na logo abre este painel). Foto: salvar o slide em /portfolio/assets/oi_servicos.webp e trocar "img" abaixo
 GROUPS.oi = { name: "Aquisição · Telefonia fixa da Oi", color: "#5be34f", ink: "#04283e" };
 export const OI = {
-  id: "oi", group: "oi", icon: "stfc", slide: true, img: "/portfolio/assets/oi_servicos.webp", tagLabel: "MÉTODO + OI", tagline: "A expertise da MÉTODO traz uma nova força à telefonia da OI", chip: "Aquisição · Telefonia fixa da OI",
+  id: "oi", group: "oi", icon: "stfc", slide: true, img: "/portfolio/assets/oi_infra.webp", tagLabel: "MÉTODO + OI", tagline: "A expertise da MÉTODO traz uma nova força à telefonia da OI", chip: "Aquisição · Telefonia fixa da OI",
   title: "OI Serviços Telefônicos S.A.", subtitle: "A telefonia fixa da {oi} chega à {metodo}",
   intro: ["A MÉTODO comprou a **telefonia fixa da OI**. Para o mercado, é só telefonia fixa; por trás dela vêm **orelhões, imóveis e antenas**, além de toda a infraestrutura que os sustenta."],
   lists: [
