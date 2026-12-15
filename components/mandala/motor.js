@@ -912,7 +912,7 @@ const tituloVideo = (lista, i) => `${i + 1} de ${lista.length}${lista[i].titulo 
 function fecharVideoGrande() { const o = $("#vidbig"); if (!o) return; const v = o.querySelector("video"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); } o.classList.remove("on"); o.innerHTML = ""; }
 // fechar o painel ou trocar de painel para todo vídeo (o elemento removido da tela continuaria tocando)
 function pararVideos() { panelBody.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); fecharVideoGrande(); }
-function bigVideo(lista, i = 0, t = 0) {
+function bigVideo(lista, i = 0, t = 0, tocar = false) { // 15/12: só toca sozinho se o vídeo pequeno já estava tocando
   let o = $("#vidbig");
   if (!o) {
     o = document.createElement("div"); o.id = "vidbig"; raiz.appendChild(o);
@@ -927,30 +927,31 @@ function bigVideo(lista, i = 0, t = 0) {
   v.controls = v.playsInline = true; v.loop = lista.length === 1;
   col.appendChild(v);
   const nav = document.createElement("div"); nav.className = "vb-lista"; if (lista.length > 1) col.appendChild(nav);
-  o._ir = (k, tempo = 0) => {
+  o._ir = (k, tempo = 0, play = false) => {
     i = (k + lista.length) % lista.length;
-    v.src = lista[i].url;
+    v.preload = "metadata"; v.src = lista[i].url;
     if (tempo) v.addEventListener("loadedmetadata", () => { try { v.currentTime = tempo; } catch (e) {} }, { once: true });
-    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    if (play) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     nav.innerHTML = `<button type="button" class="vb-seta" data-vi="${i - 1}" title="Vídeo anterior">&#9664;</button>` +
       lista.map((x, k2) => `<button type="button" data-vi="${k2}" class="${k2 === i ? "on" : ""}"><b>${k2 + 1}</b>${x.titulo ? " " + esc(x.titulo) : ""}</button>`).join("") +
       `<button type="button" class="vb-seta" data-vi="${i + 1}" title="Próximo vídeo">&#9654;</button>`;
   };
   o.classList.add("on");
-  o._ir(i, t);
+  o._ir(i, t, tocar);
 }
 function mountVideo(host, hide, id) {
   const lista = listaVideos(id);
   if (!lista.length) return;
   const varios = lista.length > 1;
   host.classList.add("vslot"); host.classList.toggle("multi", varios);
-  host.insertAdjacentHTML("beforeend", '<div class="vctl"></div>' + (varios ? '<div class="vbar"></div>' : ""));
+  // 15/12: "Assistir" abre o vídeo PARADO (para o apresentador falar antes); só toca no play
+  host.insertAdjacentHTML("beforeend", '<div class="vctl"></div>' + (varios ? '<div class="vbar"></div>' : "") + '<button type="button" class="vstart" data-act="start" title="Tocar o vídeo" aria-label="Tocar o vídeo">&#9654;</button>');
   const ctl = host.querySelector(".vctl"), bar = host.querySelector(".vbar");
   let v = null, i = 0;
   const B = (act, label, t = "") => `<button type="button" data-act="${act}" title="${t || label.replace(/<[^>]+>|&#\d+;/g, "").trim()}">${label}</button>`;
   const render = () => {
     ctl.innerHTML = v ? B("img", "&#128247; Voltar à imagem") + B("big", "&#9974; Ampliar") : B("play", varios ? `&#9654; Assistir vídeos (${lista.length})` : "&#9654; Assistir vídeo");
-    host.classList.toggle("playing", !!v);
+    host.classList.toggle("playing", !!v); if (!v) host.classList.remove("tocando");
     if (bar) bar.innerHTML = v ? B("ant", "&#9664;", "Vídeo anterior") + `<span>${tituloVideo(lista, i)}</span>` + B("prox", "&#9654;", "Próximo vídeo") : "";
   };
   const stop = () => { if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); v = null; } hide(false); render(); };
@@ -960,22 +961,29 @@ function mountVideo(host, hide, id) {
       const el = v = document.createElement("video");
       el.className = "vplay"; el.playsInline = el.controls = true; el.loop = !varios; // vários: no fim, para; o próximo só com clique
       el.onerror = () => { if (v === el) stop(); };
+      el.preload = "metadata";
+      el.onplay = () => { if (v === el) host.classList.add("tocando"); };
+      el.onpause = () => { if (v === el) host.classList.remove("tocando"); };
       host.insertBefore(el, ctl); hide(true);
     }
     const el = v;
-    el.src = lista[i].url; el.muted = false;
-    render();
+    el.src = lista[i].url; el.muted = false; host.classList.remove("tocando");
+    render(); // não toca sozinho: espera o play
+  };
+  const tocar = () => {
+    const el = v; if (!el) return;
     el.play().catch(() => { if (v !== el) return; el.muted = true; el.play().catch(() => {}); });
   };
   host.addEventListener("click", (e) => {
-    const b = e.target.closest(".vctl button, .vbar button"); if (!b) return;
+    const b = e.target.closest(".vctl button, .vbar button, .vstart"); if (!b) return;
     e.stopPropagation();
     const a = b.dataset.act;
     if (a === "play") play();
+    else if (a === "start") tocar();
     else if (a === "img") stop();
     else if (a === "ant") play(i - 1);
     else if (a === "prox") play(i + 1);
-    else if (a === "big") { if (v) { const t = v.currentTime, k = i; stop(); bigVideo(lista, k, t); } }
+    else if (a === "big") { if (v) { const t = v.currentTime, k = i, ia = !v.paused; stop(); bigVideo(lista, k, t, ia); } }
   });
   render();
 }
