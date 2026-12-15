@@ -130,6 +130,14 @@ fica por enquanto, para apresentação, e será trocada).
   espera 3 s entre aberturas, não reabre o que já está aberto e não escuta enquanto a narração toca.
   Ainda não validado com microfone real.
 
+## Aba "A Oi" no painel do Grupo MÉTODO (14/12/2026)
+
+- Abas: O Grupo · **A Oi** · Soluções · Resultados · Parceiros · Como contratar. A aba nº 5 traz o conteúdo do
+  antigo painel da Oi (`OI` em `data.js`): destaque MÉTODO + OI, slide `oi_servicos.webp` (clique amplia), texto e
+  as três listas. Narração `audio/metodo.t5.mp3` (cópia da antiga `oi.mp3`).
+- Tela larga (≥ 1000 px): slide à esquerda, texto e listas à direita; celular e tablet em pé: um embaixo do outro.
+- Voz: "telefonia da Oi", "aquisição" ou "compra da Oi" abrem a aba ("oi" sozinho é cumprimento e não abre).
+
 ## Celular, tablet e computador (11/12/2026)
 
 - Mouse: passar mostra o nome do ícone, clicar abre. Toque: 1º toque mostra o nome (a roda para), 2º toque abre.

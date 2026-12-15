@@ -714,3 +714,15 @@
 .mandala.menu-on #voz { bottom: auto; top: 16px; }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) { .mandala #voz { left: 10px; bottom: 10px; height: 32px; padding: 0 11px; font-size: 12px; } .mandala #voz span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .mandala #foco .fc-box.varre::after { animation: none; display: none; } }
+
+/* 14/12: aba "A Oi" no painel do Grupo MÉTODO (slide da Oi clicável para ampliar) */
+.mandala .gq-oi .tagcard { margin-bottom: 16px; }
+.mandala .gq-oi-slide { position: relative; margin: 0 0 18px; border-radius: 16px; overflow: hidden; cursor: zoom-in;
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+.mandala .gq-oi-slide img { display: block; width: 100%; height: auto; }
+/* tela larga: slide à esquerda, texto e listas à direita (o painel não precisa encolher a letra) */
+@media (min-width: 1000px) {
+  .mandala .gq-oi-row { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: start; }
+  .mandala .gq-oi-slide { margin: 0; }
+  .mandala .gq-oi-txt .cols { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+}

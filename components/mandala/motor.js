@@ -1000,7 +1000,7 @@ function bindPhotoVideo(d) {
     if (bz) {
       let o = big;
       if (!o) { o = document.createElement("div"); o.id = "imgbig"; raiz.appendChild(o); }
-      o.innerHTML = `<img src="${bz.dataset.zoom}" alt="Cidade inteligente"><span>Clique para voltar</span>`;
+      o.innerHTML = `<img src="${bz.dataset.zoom}" alt="${bz.dataset.alt || "Cidade inteligente"}"><span>Clique para voltar</span>`;
       o.classList.add("on"); return;
     }
     const des = e.target.closest && e.target.closest("#panel-body .diagrama");
@@ -1039,7 +1039,8 @@ function grupoHTML(d) {
   const emp = g.empresas.map(([n, x]) => `<div class="gq-co" ${sty()}><b>${esc(n)}</b><span>${esc(x)}</span></div>`).join("");
   const pg = (n, body) => `<div class="gq-pg${n === 0 ? " on" : ""}" data-pg="${n}">${body}</div>`;
   // 11/12: a aba Parceiros (antes o satélite "Parceiros Método") é a nº 4 (narração metodo.t4), mostrada antes de "Como contratar"
-  const tabs = [[0, "O Grupo"], [1, "Soluções"], [2, "Resultados"], [4, "Parceiros"], [3, "Como contratar"]].map(([n, x]) => `<button class="gq-tab${n === 0 ? " on" : ""}" data-gp="${n}">${esc(x)}</button>`).join("");
+  // 14/12: a aba "A Oi" (nº 5, narração metodo.t5 = a antiga oi.mp3) traz o painel da Oi, mostrada logo depois de "O Grupo"
+  const tabs = [[0, "O Grupo"], [5, "A Oi"], [1, "Soluções"], [2, "Resultados"], [4, "Parceiros"], [3, "Como contratar"]].map(([n, x]) => `<button class="gq-tab${n === 0 ? " on" : ""}" data-gp="${n}">${esc(x)}</button>`).join("");
   const p0 = `<div class="gp-top"><figure class="gp-logo" ${sty()}><img src="/portfolio/assets/logo_bar.webp" alt="Método"><span>${esc(g.mission)}</span></figure><div class="tagcard" ${sty()}><span>${esc(g.label)}</span><b>${esc(g.tagline)}</b></div></div>` +
     `<p class="lead" ${sty()}>${md(esc(g.intro))}</p>` +
     `<div class="gq-stats">${g.stats.map(([x, l]) => `<div class="gp-stat" ${sty()}><b>${esc(x)}</b><span>${esc(l)}</span></div>`).join("")}</div>` +
@@ -1051,7 +1052,9 @@ function grupoHTML(d) {
   const p3 = `<section class="card gq-taas" ${sty()}><h4>${esc(t[0])}</h4><div class="gq-t4">${t[1].map(([n, x]) => `<div><b>${esc(n)}</b><span>${esc(x)}</span></div>`).join("")}</div><p class="gq-mp">${esc(t[2])}</p><div class="gq-steps">${t[3].map((x, n) => `<div><b>0${n + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></section>` +
     `<section class="gp-where" ${sty()}><b>${esc(g.matriz)}</b><div>${g.filiais.map((f) => `<span>${esc(f)}</span>`).join("")}</div></section>`;
   const p4 = `<div class="gq-parc">${partnersHTML(PARCEIROS)}</div>`;
-  return `<div class="gq-tabs">${tabs}</div><div class="gq-body">${pg(0, p0)}${pg(1, p1)}${pg(2, p2)}${pg(3, p3)}${pg(4, p4)}</div>` +
+  stag = 0; // a aba Oi é montada por último: sem isso, o atraso da animação de entrada passa de segundos
+  const p5 = `<div class="gq-oi">${tagHTML(OI)}<div class="gq-oi-row"><figure class="gq-oi-slide" data-zoom="${OI.img}" data-alt="${esc(OI.title)}" ${sty()} title="Clique para ampliar"><img src="${OI.img}" alt="${esc(OI.title)}"><span class="qr-hint">&#128269; Clique para ampliar</span></figure><div class="gq-oi-txt">${paras(OI.intro)}<div class="cols">${OI.lists.map(listHTML).join("")}</div></div></div></div>`;
+  return `<div class="gq-tabs">${tabs}</div><div class="gq-body">${pg(0, p0)}${pg(1, p1)}${pg(2, p2)}${pg(3, p3)}${pg(4, p4)}${pg(5, p5)}</div>` +
     `<div class="cta"><div class="cta-t"><b>${esc(g.cta[0])}</b><span>${esc(g.cta[1])}</span></div><div class="cta-b">${g.cta[2].map((x, k) => `<a ${k < 2 ? `href="tel:${x.replace(/[^\d+]/g, "")}"` : ""}>${esc(x)}</a>`).join("")}</div></div>` +
     `<p class="note gp-note">${esc(g.nota)}</p>`;
 }
@@ -1605,6 +1608,7 @@ function vocab() {
     { nome: "Parar narração", cmd: 1, rotulos: ["parar", "pare", "silencio", "chega", "parar narracao"], fazer: () => stopSpeech() },
     { nome: "Ouvir", cmd: 1, rotulos: ["ouvir", "narrar", "ler", "leia", "escutar"], fazer: () => $("#speak")?.click() },
     { nome: "Grupo MÉTODO", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="0"].on'), rotulos: ["grupo metodo", "metodo", "o grupo", "quem somos"], fazer: () => openFuture(METODO) },
+    { nome: "A Oi", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="5"].on'), rotulos: ["telefonia da oi", "aquisicao da oi", "aquisicao", "compra da oi"], fazer: () => { openFuture(METODO); abreAba(5); } },
     { nome: "Parceiros", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="4"].on'), rotulos: ["parceiros", "parceiro", "parcerias"], fazer: () => { openFuture(METODO); abreAba(4); } },
     { nome: "Como contratar", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="3"].on'), rotulos: ["como contratar", "contratar", "contato"], fazer: () => { openFuture(METODO); abreAba(3); } },
     { nome: "Projeto QR Code", ativo: () => futOpen && futData === QR, rotulos: ["qr code", "q r code", "cuer code", "quiu ar code", "qrcode", "orelhao digital"], fazer: () => openFuture(QR) },
