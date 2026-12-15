@@ -643,6 +643,8 @@
 @keyframes fc-gira { to { transform: rotate(360deg); } }
 /* 11/12 (2): sem o círculo em volta, só a imagem, maior (o halo fica no código, escondido) */
 .mandala #foco .fc-halo { display: none; }
+/* 14/12: o nome já vem na plaquinha da imagem; a etiqueta embaixo do ícone aberto saiu */
+.mandala #foco b { display: none; }
 .mandala #stage canvas, .mandala #labels { transition: opacity .6s ease; }
 .mandala.foco-on #stage canvas { opacity: .14; }
 .mandala.foco-on #labels { opacity: 0; }
@@ -670,3 +672,45 @@
   .mandala .label.hot::after { height: 10px; }
 }
 .mandala .label.hot::after { left: calc(50% + var(--ax, 0px)); } /* fio aponta para o ícone mesmo com o nome encostado na borda */
+
+/* 11/12: nome fixo = plaquinha de metal presa no rodapé de cada maquete, igual à placa "On-premises" da arte:
+   latão escovado fosco (não amarelo vivo), filete escuro na borda, chanfro claro por dentro, letra escura gravada,
+   rente à base (sem sombra de botão); inclinada como a face da base (skewY no motor) */
+.mandala .ncap { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: none; width: max-content; min-width: 54px;
+  text-align: center; white-space: nowrap; font: 700 9.5px/1 Arial, 'Helvetica Neue', Helvetica, sans-serif; letter-spacing: 0;
+  color: #1d180f; padding: 5px 11px 5px; border-radius: 1px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.035) 1px 2px),
+    linear-gradient(100deg, #8f7c56 0%, #bba878 18%, #cdbd8f 38%, #ad9a6d 58%, #c7b688 78%, #94815a 100%);
+  border: 1px solid #2f2717;
+  box-shadow: inset 0 0 0 1px rgba(236,222,180,.45), inset 0 -1px 0 1px rgba(60,48,26,.35), 0 0 0 .5px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.35);
+  text-shadow: 0 1px 0 rgba(240,228,190,.45); transition: opacity .3s; will-change: transform; }
+
+/* ===== Fase 5, parte A (11/12/2026): varredura, voz ===== */
+/* varredura de luz na maquete a cada troca de serviço */
+.mandala #foco .fc-box.varre::after { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 18%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--c) 45%, transparent) 70%, rgba(255,255,255,.75) 96%, transparent);
+  mix-blend-mode: screen; filter: blur(1px); animation: fc-varre 1.1s .15s cubic-bezier(.4,0,.2,1) both; }
+@keyframes fc-varre { from { transform: translateY(-20%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: .9; } to { transform: translateY(520%); opacity: 0; } }
+
+/* comando de voz */
+.mandala #voz { position: fixed; z-index: 3; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border-radius: 99px; border: 1px solid rgba(255,255,255,.25); background: rgba(4,21,42,.75); color: #e8f6f6; font: 700 13px 'Montserrat', system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
+.mandala #voz.on { background: #b91c1c; border-color: #fecaca; color: #fff; box-shadow: 0 0 0 0 rgba(239,68,68,.6); animation: voz-pulso 2.4s ease-out infinite; }
+/* modo apresentação ligado: o botão vira um pontinho discreto (só o microfone), meio apagado até passar o mouse */
+.mandala #voz.on { width: 30px; height: 30px; padding: 0; justify-content: center; opacity: .55; }
+.mandala #voz.on:hover { opacity: 1; }
+.mandala #voz.on span { display: none; }
+.mandala #voz.on svg { width: 15px; height: 15px; }
+@keyframes voz-pulso { to { box-shadow: 0 0 0 14px rgba(239,68,68,0); } }
+.mandala #voz-aviso { position: fixed; z-index: 6; left: 50%; top: 14px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; max-width: 90cqw;
+  padding: 8px 16px; border-radius: 12px; background: rgba(4,21,42,.92); border: 1px solid #33c4ae; color: #fff; font: 700 14px 'Montserrat', system-ui, sans-serif; transition: opacity .3s, transform .3s; }
+.mandala #voz-aviso.on { opacity: 1; transform: translate(-50%, 0); }
+.mandala #voz-aviso.erro { border-color: #f87171; }
+
+
+
+.mandala #voz { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mandala.menu-on #voz { bottom: auto; top: 16px; }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) { .mandala #voz { left: 10px; bottom: 10px; height: 32px; padding: 0 11px; font-size: 12px; } .mandala #voz span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mandala #foco .fc-box.varre::after { animation: none; display: none; } }

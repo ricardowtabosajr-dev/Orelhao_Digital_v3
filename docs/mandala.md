@@ -113,6 +113,23 @@ fica por enquanto, para apresentação, e será trocada).
   a órbita é estreita e comprida, e por dentro da roda ficam pequenos e sem nome).
 - Ícones da roda: `ICONE_ESC` 2.25. Ao abrir, a maquete aparece sozinha (sem halo) e o painel ocupa metade da tela.
 
+## Plaquinhas, navegação e voz (14/12/2026)
+
+- Plaquinha do nome **na própria arte** dos 20 ícones da roda: placa azul-marinho, borda dourada, letra branca
+  (`icons3d/<id>_placa.webp`; On-Premises é `onprem_v4.webp`). Lista em `COM_PLACA` (`icons3d.js`); para esses o
+  motor não desenha plaquinha (`desenhaPlaca` só vale para ícone fora da lista). Os originais sem placa continuam
+  em `icons3d/<id>.webp`.
+- Imagens geradas no Gemini com fundo azul liso (#0B1B2F), recortadas (núcleo por GrabCut + brilho pela diferença
+  para o fundo) e padronizadas: 512 px, cabem em 497×470, base apoiada em y 482. Prompts e originais ficam fora do
+  repositório (pasta `icones-mandala` do autor: `PROMPTS-PLAQUINHA-V4.txt`, `Imagem - Mandala - Placa`).
+- Ao abrir o ícone, a etiqueta com o nome embaixo saiu (`#foco b` escondido): o nome já está na placa.
+- Navegação: setas e PageUp/PageDown passam de serviço; no toque, deslizar o dedo para os lados; ao trocar, um
+  brilho varre a maquete (`.fc-box.varre`).
+- Voz em **modo apresentação**: botão Voz ou tecla V liga a escuta contínua (fica ligada na aba); ao ouvir uma
+  palavra-chave de um serviço (ex.: "wi-fi", "starlink", "PABX"), abre esse serviço. Palavras comuns são ignoradas,
+  espera 3 s entre aberturas, não reabre o que já está aberto e não escuta enquanto a narração toca.
+  Ainda não validado com microfone real.
+
 ## Celular, tablet e computador (11/12/2026)
 
 - Mouse: passar mostra o nome do ícone, clicar abre. Toque: 1º toque mostra o nome (a roda para), 2º toque abre.

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GROUPS, NODES, CONTACT, COLR, COLR_NODE, TPLINK, STARLINK, FIBRA, OI, METODO, QR, VIVO, PARCEIROS, INTERNOS } from "./data.js";
 import { diagramaNuvem } from "./diagrama.js";
-import icons from "./icons3d.js"; // ícones 3D (Fluent Emoji 3D)
+import icons, { COM_PLACA } from "./icons3d.js"; // ícones 3D (Fluent Emoji 3D)
 const qrUrl = "/portfolio/assets/qr_projeto.png", oiUrl = "/portfolio/assets/oi.png", logoUrl = "/portfolio/assets/logo.webp";
 import { criarMusica } from "./musica.js";
 
@@ -92,11 +92,100 @@ function glowTexture(color) {
 }
 // icone 3D colorido (PNG) com sombra suave projetada
 const ICONE_LIMPO = true;
-const ICONE_ESC = 2.25; // tamanho dos ícones na roda (era 1.9 até 11/12)
-function iconTexture(name) {
+const ICONE_ESC = 2.25;
+const NOME_FIXO = false; // 11/12 (teste): nome fixo embaixo de cada ícone da roda (false = só ao passar o mouse)
+// 11/12: o nome fixo é uma plaquinha de latão presa no rodapé de cada maquete (como a placa "On-premises" da arte):
+// [x, y] = centro da placa na imagem do ícone (0 a 1), ang = inclinação da face da base (negativo: face da direita,
+// que sobe para a direita; 0: base redonda ou sem base, placa de frente)
+const PLACA = {
+  veiculos: [0.69, 0.66, -28], stfc: [0.72, 0.70, -27], centrais: [0.69, 0.67, -28], onprem: [0.71, 0.77, -20], unificada: [0.69, 0.73, -22],
+  nuvem: [0.5, 0.87, 0], callcenter: [0.6, 0.95, 0], omni: [0.5, 0.88, 0], orelhao: [0.5, 0.87, 0], firewall: [0.5, 0.86, 0],
+  redes: [0.5, 0.9, 0], wifi: [0.5, 0.89, 0], starlink: [0.72, 0.77, -24], audiovideo: [0.5, 0.91, 0], suporte: [0.5, 0.95, 0],
+  iot: [0.7, 0.81, -26], inteligentes: [0.7, 0.78, -28], facial: [0.7, 0.78, -28], acesso: [0.7, 0.80, -26], cases: [0.5, 0.91, 0],
+};
+// nome curto na plaquinha (nomes grandes não cabem na base)
+const NOME_PLACA = { stfc: "STFC", callcenter: "Call Center", firewall: "Firewall", wifi: "Wi-Fi", starlink: "Starlink", iot: "IoT", veiculos: "Veículos", centrais: "PABX", onprem: "On-premises", unificada: "Unificada", nuvem: "Nuvem", omni: "Omnichannel",
+  orelhao: "COLR", redes: "Redes", audiovideo: "Áudio e Vídeo", suporte: "Suporte", inteligentes: "Inteligentes", facial: "Facial", acesso: "Acesso", cases: "Cases" };
+const NOME_CURTO = { starlink: "Starlink", omni: "Omnichannel", onprem: "On-Premises", nuvem: "Comunicação em Nuvem", orelhao: "COLR · Orelhão" }; // tamanho dos ícones na roda (era 1.9 até 11/12)
+// 11/12: plaquinha de latão desenhada DENTRO da imagem do ícone (igual à placa "On-premises" da arte): faz parte da
+// maquete, não se move à parte. Latão escovado, borda chanfrada, 4 parafusos, letra preta; inclinada como a face da base.
+// estilo da plaquinha (11/12, em teste): latao | vidro | area | aco  (?placa=... na URL para comparar)
+const PLACA_ESTILO = (() => { try { return new URLSearchParams(location.search).get("placa") || "latao"; } catch (e) { return "latao"; } })();
+const FONTE_PLACA = PLACA_ESTILO === "latao" ? "Arial, Helvetica, sans-serif" : "Montserrat, 'Segoe UI', Arial, sans-serif";
+function desenhaPlaca(g, off, size, id, cor = "#33c4ae") {
+  const pl = PLACA[id]; if (!pl || COM_PLACA[id]) return; // a arte nova já traz a plaquinha
+  const [fx, fy, ang] = pl, nome = NOME_PLACA[id] || NOME_CURTO[id] || id;
+  g.save();
+  g.translate(off + fx * size, off + fy * size);
+  g.transform(1, Math.tan((ang * Math.PI) / 180), 0, 1, 0, 0); // inclina como a face da base (verticais continuam em pé)
+  const peso = PLACA_ESTILO === "latao" ? 700 : 800;
+  let fs = 36; g.font = `${peso} ${fs}px ${FONTE_PLACA}`;
+  const maxTxt = 220; let tw = g.measureText(nome).width;
+  if (tw > maxTxt) { fs = Math.max(26, Math.floor(fs * maxTxt / tw)); g.font = `${peso} ${fs}px ${FONTE_PLACA}`; tw = g.measureText(nome).width; }
+  const W = Math.max(120, tw + 50), H = Math.round(fs * 1.5), x = -W / 2, y = -H / 2, R = H * 0.3; // cantos boleados
+  const caminho = (dx = 0, dy = 0, enc = 0) => { g.beginPath(); g.roundRect(x + dx + enc, y + dy + enc, W - enc * 2, H - enc * 2, Math.max(1, R - enc)); };
+  const brilhoCima = (a) => { const br = g.createLinearGradient(0, y, 0, y + H); br.addColorStop(0, `rgba(255,255,255,${a})`); br.addColorStop(0.45, "rgba(255,255,255,0)"); g.save(); caminho(); g.clip(); g.fillStyle = br; g.fillRect(x, y, W, H); g.restore(); };
+  g.textAlign = "center"; g.textBaseline = "middle";
+  if (PLACA_ESTILO === "vidro") { // vidro escuro com borda ciano: o mesmo holograma das telinhas das maquetes e do globo
+    g.save(); g.shadowColor = "rgba(95,227,224,.75)"; g.shadowBlur = 14; g.fillStyle = "rgba(4,21,42,.92)"; caminho(); g.fill(); g.restore();
+    const lg = g.createLinearGradient(0, y, 0, y + H); lg.addColorStop(0, "rgba(20,70,100,.95)"); lg.addColorStop(1, "rgba(4,21,42,.95)");
+    g.fillStyle = lg; caminho(); g.fill(); brilhoCima(0.18);
+    g.lineWidth = 3; g.strokeStyle = "#5fe3e0"; caminho(0, 0, 1.5); g.stroke();
+    g.fillStyle = "#ffffff"; g.fillText(nome, 0, fs * 0.05);
+  } else if (PLACA_ESTILO === "area") { // na cor da área do serviço (a mesma da legenda e dos menus)
+    g.save(); g.shadowColor = cor; g.shadowBlur = 10; g.fillStyle = "#04152a"; caminho(); g.fill(); g.restore();
+    const lg = g.createLinearGradient(0, y, 0, y + H); lg.addColorStop(0, cor); lg.addColorStop(1, "#04152a");
+    g.globalAlpha = 0.75; g.fillStyle = lg; caminho(); g.fill(); g.globalAlpha = 1; brilhoCima(0.22);
+    g.lineWidth = 3; g.strokeStyle = cor; caminho(0, 0, 1.5); g.stroke();
+    g.lineJoin = "round"; g.lineWidth = Math.max(3, fs * 0.14); g.strokeStyle = "rgba(4,21,42,.85)"; g.strokeText(nome, 0, fs * 0.05);
+    g.fillStyle = "#ffffff"; g.fillText(nome, 0, fs * 0.05);
+  } else if (PLACA_ESTILO === "aco") { // aço escovado claro, como o concreto e o metal das bases; letra azul-marinho
+    g.fillStyle = "rgba(0,0,0,.45)"; caminho(1.5, 2.5); g.fill();
+    const lg = g.createLinearGradient(x, y, x + W, y + H);
+    lg.addColorStop(0, "#aeb8c2"); lg.addColorStop(0.3, "#e6ebf0"); lg.addColorStop(0.55, "#c3cbd4"); lg.addColorStop(0.8, "#eef2f5"); lg.addColorStop(1, "#9aa5b1");
+    g.fillStyle = lg; caminho(); g.fill(); brilhoCima(0.35);
+    g.lineWidth = 1.2; g.strokeStyle = "rgba(30,40,55,.8)"; caminho(); g.stroke();
+    g.fillStyle = "#0b2340"; g.fillText(nome, 0, fs * 0.05);
+  } else {
+    // sombra rente (a placa está presa na base)
+    g.fillStyle = "rgba(0,0,0,.45)"; caminho(1.5, 2.5); g.fill();
+    // latão escovado
+    const lg = g.createLinearGradient(x, y, x + W, y + H);
+    lg.addColorStop(0, "#9c8460"); lg.addColorStop(0.25, "#c2a87e"); lg.addColorStop(0.5, "#b0966d"); lg.addColorStop(0.75, "#c7ae85"); lg.addColorStop(1, "#8e7756");
+    g.fillStyle = lg; caminho(); g.fill();
+    g.save(); caminho(); g.clip();
+    let sem = 0; for (const ch of id) sem = (sem * 31 + ch.charCodeAt(0)) >>> 0; // riscos sempre iguais para o mesmo ícone
+    const rnd = () => ((sem = (sem * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let k = 0; k < H * 1.6; k++) { const yy = y + rnd() * H; g.fillStyle = rnd() < 0.5 ? `rgba(255,240,205,${0.05 + rnd() * 0.08})` : `rgba(60,42,20,${0.04 + rnd() * 0.07})`; g.fillRect(x, yy, W, 0.8); }
+    // brilho suave em cima (metal curvo na borda boleada)
+    const br = g.createLinearGradient(0, y, 0, y + H); br.addColorStop(0, "rgba(255,246,220,.35)"); br.addColorStop(0.35, "rgba(255,246,220,0)"); br.addColorStop(0.8, "rgba(60,40,15,0)"); br.addColorStop(1, "rgba(60,40,15,.3)");
+    g.fillStyle = br; g.fillRect(x, y, W, H);
+    g.restore();
+    // chanfro claro por dentro e filete escuro por fora
+    g.lineWidth = 1.6; g.strokeStyle = "rgba(255,240,210,.5)"; caminho(0, 0, 1.6); g.stroke();
+    g.lineWidth = 1.2; g.strokeStyle = "rgba(40,30,15,.85)"; caminho(); g.stroke();
+    // parafusos
+    const r = Math.max(2.4, H * 0.065), m = R * 0.75 + r; // parafusos dentro da curva dos cantos
+    for (const [px, py] of [[x + m, y + m], [x + W - m, y + m], [x + m, y + H - m], [x + W - m, y + H - m]]) {
+      const rg = g.createRadialGradient(px - r * 0.4, py - r * 0.4, 0.2, px, py, r);
+      rg.addColorStop(0, "#f2efe8"); rg.addColorStop(0.6, "#9d978c"); rg.addColorStop(1, "#4a443a");
+      g.fillStyle = rg; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill();
+    }
+    // letra preta, levemente gravada
+    g.textAlign = "center"; g.textBaseline = "middle";
+    // 11/12: letra branca com contorno escuro: fica legível no latão mesmo pequena (a preta se perdia no tom do metal)
+    g.lineJoin = "round"; g.lineWidth = Math.max(4, fs * 0.2); g.strokeStyle = "#2a1c0a"; g.strokeText(nome, 0, fs * 0.04);
+    g.fillStyle = "#ffffff"; g.fillText(nome, 0, fs * 0.04);
+
+  }
+  g.restore();
+}
+function iconTexture(name, placa, cor) {
   const tex = new THREE.Texture();
   const img = new Image();
-  img.onload = () => {
+  // a fonte da plaquinha precisa estar carregada antes de desenhar no canvas
+  const fonte = () => (placa && document.fonts?.load ? document.fonts.load(`800 36px ${FONTE_PLACA}`).catch(() => {}) : Promise.resolve());
+  img.onload = () => fonte().then(() => {
     const S = 512, size = 448, off = (S - size) / 2 - 6; // 11/12: ícones realistas (cenas 3D) pedem mais resolução
     const c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d");
@@ -105,8 +194,9 @@ function iconTexture(name) {
     const sg = sh.getContext("2d"); sg.drawImage(img, off, off, size, size); sg.globalCompositeOperation = "source-in"; sg.fillStyle = "#001018"; sg.fillRect(0, 0, S, S);
     if (!ICONE_LIMPO) g.drawImage(sh, 6, 18); g.restore(); // 11/12: sem a sombra desenhada embaixo (as maquetes já têm sombra própria)
     g.drawImage(img, off, off, size, size);
+    if (placa) desenhaPlaca(g, off, size, placa, cor);
     tex.image = c; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
-  };
+  });
   img.src = icons[name];
   return tex;
 }
@@ -247,7 +337,7 @@ const nodes = ITEMS.map((it, i) => {
   glow.scale.set(2.3, 2.3, 1);
   holder.add(glow);
   glow.visible = false; sat.visible = false; // 11/12: ícones limpos, sem o brilho (sombreado) atrás e sem o anel em volta
-  const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTexture(d.icon), transparent: true, depthWrite: false, depthTest: false }));
+  const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTexture(d.icon, d.id, color), transparent: true, depthWrite: false, depthTest: false }));
   icon.scale.set(ICONE_ESC, ICONE_ESC, 1); // 11/12: ícones realistas (cenas 3D) maiores, para ler o serviço
   icon.renderOrder = 10;
   holder.add(icon);
@@ -261,9 +351,12 @@ const nodes = ITEMS.map((it, i) => {
   el.style.setProperty("--ink", GROUPS[d.group].ink);
   el.innerHTML = `<small>${GROUPS[d.group].name.replace(/</g, "&lt;")}</small><b>${d.title.replace(/</g, "&lt;")}</b>`; // etiqueta holográfica: área em cima, serviço embaixo
   labelsEl.appendChild(el);
+  // 11/12 (teste): nome fixo embaixo de cada ícone, para reconhecer rápido (o nome grande ao passar o mouse continua)
+  let cap = null;
+  if (NOME_FIXO) { cap = document.createElement("div"); cap.className = "ncap"; cap.style.setProperty("--c", color); cap.textContent = NOME_PLACA[d.id] || NOME_CURTO[d.id] || d.title; labelsEl.appendChild(cap); }
   el.addEventListener("click", (e) => { e.stopPropagation(); if (hovered === i) { hovered = -1; activate(i); } }); // toque no nome abre o card
   orb.userData.idx = i;
-  return { it, d, holder, orb, pivot, sat, glow, icon, e: 0, el, line, color, role: "main", a: 0, ta: 0, sbase: 0, vis: 1, tvis: 1, m: 0, tm: 0, phase: Math.random() * 6.28, scale: 1 };
+  return { it, d, holder, orb, pivot, sat, glow, icon, e: 0, el, cap, line, color, role: "main", a: 0, ta: 0, sbase: 0, vis: 1, tvis: 1, m: 0, tm: 0, phase: Math.random() * 6.28, scale: 1 };
 });
 function layout(snap) {
   const mains = [], sats = [];
@@ -762,7 +855,7 @@ function showFoco(d, icon = d.icon, titulo = d.title) {
   const novo = !raiz.classList.contains("foco-on") || focoImg.dataset.n !== icon;
   focoImg.dataset.n = icon; focoImg.src = icons[icon]; focoTit.textContent = titulo;
   foco.style.setProperty("--c", GROUPS[d.group].color);
-  if (novo) { focoBox.classList.remove("in"); void focoBox.offsetWidth; focoBox.classList.add("in"); } // anima a entrada de novo a cada ícone
+  if (novo) { focoBox.classList.remove("in", "varre"); void focoBox.offsetWidth; focoBox.classList.add("in", "varre"); } // anima a entrada (e a varredura de luz) a cada ícone
   raiz.classList.add("foco-on");
 }
 function hideFoco() { raiz.classList.remove("foco-on"); }
@@ -1209,8 +1302,8 @@ on(window, "keydown", (e) => {
     const ov = raiz.querySelector("#imgbig.on, #vidbig.on, #qrbig.on");
     if (!ov) closePanel(); else if (ov.id === "vidbig") fecharVideoGrande(); else ov.classList.remove("on");
   }
-  else if (e.key === "ArrowRight") step(1);
-  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); step(1); } // PageDown/PageUp: passador de slides
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); step(-1); }
   else if (e.key.toLowerCase() === "f") $("#fs").click();
 });
 
@@ -1354,6 +1447,19 @@ function advance(dt) {
     n.el.style.opacity = show ? 1 : 0;
     n.el.classList.toggle("hot", show);
     n.el.classList.toggle("below", show && focusBelow);
+    if (n.cap) { // nome fixo: logo abaixo da maquete, do tamanho proporcional ao ícone (os de trás ficam menores)
+      const vis = n.vis > 0.5 && !show && i !== selected && n.holder.visible;
+      if (vis) { // plaquinha presa na base: posição medida na imagem do ícone (PLACA), acompanha o ícone e o tamanho dele
+        const [fx, fy, ang] = PLACA[n.d.id] || [0.5, 0.9, 0];
+        n.holder.getWorldPosition(q); q.y += ICONE_ESC * n.scale * 0.5; v.copy(q).project(camera);
+        const lado = 2 * (sy - (-v.y * 0.5 + 0.5) * h); // altura do ícone na tela, em px
+        const px = sx + ((26 + fx * 448) / 512 - 0.5) * lado, py = sy + ((26 + fy * 448) / 512 - 0.5) * lado; // a imagem ocupa 448 de 512 no ícone
+        const k = THREE.MathUtils.clamp(lado / 165, w <= 600 ? 0.5 : 0.55, 1.1);
+        const meia = ((n.capW ||= n.cap.offsetWidth) * k) / 2 + 4, cx = Math.min(Math.max(px, meia), w - meia); // não sai pela lateral da tela
+        n.cap.style.transform = `translate(-50%, -50%) translate(${cx.toFixed(1)}px, ${py.toFixed(1)}px) scale(${k.toFixed(3)}) skewY(${(ang * 0.8).toFixed(1)}deg)`;
+      }
+      n.cap.style.opacity = vis ? 1 : 0;
+    }
   });
 
   updateFutures(t, w, h);
@@ -1419,12 +1525,200 @@ function frame(now) {
 }
 frame();
 
+// ======== Fase 5, parte A (11/12/2026): navegação ========
+// 2) arrastar com o dedo (celular/tablet): para a esquerda vai ao próximo, para a direita volta
+let arrasto = null, arrastou = 0;
+// (eventos de toque, não de ponteiro: o navegador cancela o ponteiro quando o dedo rola a página, e o arrasto se perdia)
+raiz.addEventListener("touchstart", (e) => { const t = e.touches[0]; arrasto = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { capture: true, passive: true });
+raiz.addEventListener("touchend", (e) => {
+  if (!arrasto) return;
+  const t = e.changedTouches[0], dx = t.clientX - arrasto.x, dy = t.clientY - arrasto.y, dt = performance.now() - arrasto.t; arrasto = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && dt < 700 && !e.target.closest?.("input, video, .gq-tab, .gq-tabs")) {
+    arrastou = performance.now(); hovered = -1; step(dx < 0 ? 1 : -1);
+  }
+}, { capture: true, passive: true });
+raiz.addEventListener("click", (e) => { if (performance.now() - arrastou < 400) { e.stopPropagation(); e.preventDefault(); } }, true); // o arrasto não vira toque
+
+// 3) comando de voz (11/12, versão 2). O navegador (Chrome/Edge/Safari) transcreve; a decisão é nossa:
+//    - aperta e fala (ou segura enquanto fala): uma frase por vez, sem microfone sempre aberto (o contínuo pegava ruído);
+//    - o navegador manda até 5 transcrições possíveis e todas são comparadas com o vocabulário abaixo;
+//    - a comparação é pelo som (fonética simples do português) e tolera erro de letra: "colsenter" acha Call Center;
+//    - cada serviço tem apelidos (APELIDOS); na dúvida entre dois, pergunta "Você quis dizer…?" com botões.
+const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const VAZIAS = new Set("abrir abre abra mostrar mostra mostre me ir vai va para pra ver veja quero queria gostaria o a os as de do da dos das e um uma por favor sobre falar fala tela pagina no na em com".split(" "));
+function fonetica(t) {
+  return semAcento(t).replace(/\b(para|pare|parar) de (falar|ler|narrar)\b/g, "parar").split(" ").filter((p) => p && !VAZIAS.has(p)).map((p) => p
+    .replace(/ph/g, "f").replace(/th/g, "t").replace(/sh|ch/g, "x").replace(/lh/g, "li").replace(/nh/g, "ni")
+    .replace(/qu|q|k/g, "K").replace(/w/g, "u").replace(/y/g, "i").replace(/c([ei])/g, "s$1").replace(/K/g, "c").replace(/z/g, "s")
+    .replace(/h/g, "").replace(/(.)\1+/g, "$1").replace(/e$/, "i").replace(/o$/, "u")).join(" ");
+}
+function parecido(a, b) { // 0..1 pela distância de edição
+  if (a === b) return 1;
+  const m = a.length, n = b.length; if (!m || !n) return 0;
+  let ant = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(ant[j] + 1, cur[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = cur; }
+  return 1 - ant[n] / Math.max(m, n);
+}
+function nota(frase, rotulo) { // quanto a frase (já fonética) contém o rótulo (já fonético)
+  if (!frase || !rotulo) return 0;
+  const fp = frase.split(" "), rp = rotulo.split(" ");
+  if ((" " + frase + " ").includes(" " + rotulo + " ")) return 1;
+  if (rotulo.length < 5) return fp.includes(rotulo) ? 1 : 0;
+  // a frase é só uma parte do nome ("comunicação" de "Comunicação em Nuvem"): serve para perguntar, não para abrir
+  const parcial = rp.length > 1 && fp.every((p) => rp.includes(p)) ? 0.7 : 0; // siglas curtas (IoT, TUP): só se vier igual
+  let best = parcial;
+  for (let tam = Math.max(1, rp.length - 1); tam <= rp.length + 1; tam++)
+    for (let i = 0; i + tam <= fp.length; i++) best = Math.max(best, parecido(fp.slice(i, i + tam).join(" "), rotulo));
+  return best;
+}
+// apelidos: como as pessoas falam de cada serviço (o nome oficial já entra sozinho)
+const APELIDOS = {
+  veiculos: ["veiculos pesados", "veiculo", "frota", "caminhao", "caminhoes"],
+  stfc: ["s t f c", "esse te efe ce", "telefonia fixa", "telefone fixo", "linha fixa"],
+  centrais: ["central telefonica", "pabx", "pabex", "pabeks", "pabequis", "pabe xis", "ramal", "ramais"],
+  onprem: ["on premises", "on premise", "on primises", "onpremises", "servidor local", "comunicacao local"],
+  unificada: ["comunicacao unificada", "unificada", "u c"],
+  nuvem: ["comunicacao em nuvem", "nuvem", "cloud", "telefonia em nuvem"],
+  callcenter: ["call center", "colsenter", "col center", "cal center", "central de atendimento", "telemarketing"],
+  omni: ["omnichannel", "omni channel", "omini", "omni", "contact center", "contato center", "multicanal", "whatsapp"],
+  orelhao: ["orelhao", "colr", "c o l r", "telefone publico", "tup", "tups"],
+  firewall: ["firewall", "fire wall", "faiaruol", "faier wall", "seguranca de rede"],
+  redes: ["redes e perifericos", "redes", "rede", "perifericos", "cabeamento", "switch"],
+  wifi: ["wi fi", "wifi", "uai fai", "uaifai", "wireless", "internet sem fio"],
+  starlink: ["starlink", "star link", "estar link", "estarlink", "satelite", "internet via satelite"],
+  audiovideo: ["audio e video", "audio video", "videoconferencia", "video conferencia", "sinalizacao digital"],
+  suporte: ["suporte e manutencao", "suporte", "manutencao", "assistencia tecnica"],
+  iot: ["iot", "i o t", "ai o ti", "internet das coisas", "sensores"],
+  inteligentes: ["solucoes inteligentes", "cidade inteligente", "inteligentes"],
+  facial: ["reconhecimento facial", "facial", "rosto", "biometria facial"],
+  acesso: ["controle de acesso", "acesso", "catraca", "catracas", "portaria"],
+  cases: ["cases de sucesso", "cases", "case", "queises", "casos de sucesso", "clientes"],
+};
+const abreAba = (n) => setTimeout(() => panelBody.querySelector(`[data-gp="${n}"]`)?.click(), 400);
+let VOCAB = null; // [{nome, rotulos(fonéticos), fazer}]
+function vocab() {
+  if (VOCAB) return VOCAB;
+  VOCAB = [
+    { nome: "Próximo", cmd: 1, rotulos: ["proximo", "proxima", "avancar", "seguinte", "passa", "next"], fazer: () => step(1) },
+    { nome: "Anterior", cmd: 1, rotulos: ["anterior", "voltar", "volta", "retornar", "back"], fazer: () => step(-1) },
+    { nome: "Fechar", cmd: 1, rotulos: ["fechar", "fecha", "sair", "encerrar", "fechar painel"], fazer: () => closePanel() },
+    { nome: "Parar narração", cmd: 1, rotulos: ["parar", "pare", "silencio", "chega", "parar narracao"], fazer: () => stopSpeech() },
+    { nome: "Ouvir", cmd: 1, rotulos: ["ouvir", "narrar", "ler", "leia", "escutar"], fazer: () => $("#speak")?.click() },
+    { nome: "Grupo MÉTODO", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="0"].on'), rotulos: ["grupo metodo", "metodo", "o grupo", "quem somos"], fazer: () => openFuture(METODO) },
+    { nome: "Parceiros", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="4"].on'), rotulos: ["parceiros", "parceiro", "parcerias"], fazer: () => { openFuture(METODO); abreAba(4); } },
+    { nome: "Como contratar", ativo: () => futOpen && futData === METODO && !!panelBody.querySelector('[data-gp="3"].on'), rotulos: ["como contratar", "contratar", "contato"], fazer: () => { openFuture(METODO); abreAba(3); } },
+    { nome: "Projeto QR Code", ativo: () => futOpen && futData === QR, rotulos: ["qr code", "q r code", "cuer code", "quiu ar code", "qrcode", "orelhao digital"], fazer: () => openFuture(QR) },
+    { nome: "TP-Link", ativo: () => futOpen && futData === TPLINK, rotulos: ["tp link", "t p link", "tepe link", "te pe link", "modem", "modems"], fazer: () => openFuture(TPLINK) },
+  ];
+  nodes.forEach((n, i) => {
+    if (n.role !== "main") return;
+    const id = n.d.id;
+    VOCAB.push({ nome: NOME_CURTO[id] || n.d.title, ativo: () => selected === i && !futOpen, rotulos: [n.d.title, NOME_CURTO[id] || "", ...(APELIDOS[id] || [])], fazer: () => select(i) });
+  });
+  VOCAB.forEach((v) => { v.rotulos = [...new Set(v.rotulos.map(fonetica).filter(Boolean))]; });
+  return VOCAB;
+}
+// ---- modo apresentação (11/12, versão 3): liga uma vez e fica ouvindo enquanto você apresenta ----
+// Não precisa apertar nada a cada fala: quando a fala tiver a palavra-chave de um serviço ("...agora vou mostrar os
+// produtos de wireless..."), ele abre sozinho. Para não abrir por engano no meio da conversa:
+//   - só abre com a palavra-chave clara (sem perguntar "você quis dizer"); comandos como "volta"/"próximo" ficam
+//     desligados nesse modo (são palavras comuns na fala; para navegar, o passador de slides ou as setas);
+//   - palavras genéricas (rede, acesso, nuvem, clientes...) não disparam sozinhas: use o nome ou um apelido específico;
+//   - não reabre o que já está aberto, espera 3 s entre uma abertura e outra e ignora o que a narração estiver falando.
+// Liga/desliga: botão do microfone (fica um pontinho discreto enquanto ouve) ou a tecla V. Fica ligado na aba até desligar.
+const COMUNS = new Set(["rede", "redes", "acesso", "nuvem", "clientes", "case", "cases", "contato", "contratar", "metodo", "o grupo",
+  "inteligentes", "unificada", "rosto", "omni", "frota", "sensores", "ramal", "ramais", "caminhao", "caminhoes", "veiculo", "suporte",
+  "manutencao", "satelite", "local", "parceiro", "modem", "modems", "orelhao digital"].map(fonetica));
+function chavesDe(v) { return v.rotulos.filter((r) => !COMUNS.has(r)); }
+function entenderPalavras(frases, exato = false) { // devolve o item do vocabulário a abrir, ou null
+  const lista = (Array.isArray(frases) ? frases : [frases]).map(fonetica).filter(Boolean);
+  if (!lista.length) return null;
+  const notas = vocab().filter((v) => !v.cmd).map((v) => {
+    let n = 0, pos = 1e9;
+    lista.forEach((f, k) => chavesDe(v).forEach((r) => {
+      const x = nota(f, r); if (x === 1 || (!exato && r.length >= 6)) n = Math.max(n, x - k * 0.03);
+      if (k === 0 && x === 1) pos = Math.min(pos, (" " + f + " ").indexOf(" " + r + " "));
+    }));
+    return { v, n, pos };
+  }).sort((a, b) => b.n - a.n || a.pos - b.pos);
+  const [a, b] = notas;
+  if (a.n === 1 && b.n === 1 && a.pos < b.pos) return a.v; // duas palavras-chave na mesma frase: vale a que foi dita primeiro
+  if (a.n < 0.86 || b.n > a.n - 0.05) return null; // fraco ou empatado: na apresentação, melhor não abrir nada
+  return a.v;
+}
+const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
+const vozBtn = document.createElement("button");
+vozBtn.id = "voz"; vozBtn.type = "button";
+vozBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Voz</span>';
+const vozAviso = document.createElement("div"); vozAviso.id = "voz-aviso";
+raiz.append(vozBtn, vozAviso);
+let rec = null, vozLigada = false, avisoT = 0, ultimaAbertura = 0, falhas = 0, religaT = 0;
+const narrando = () => !!speakBtn?.classList.contains("on");
+function titulo() { vozBtn.title = vozLigada ? "Modo apresentação ligado: fale o nome de um serviço e ele abre. Toque (ou tecla V) para desligar." : "Modo apresentação por voz: liga uma vez e abre os serviços quando você fala o nome deles (tecla V)"; }
+titulo();
+function avisoVoz(t, ok = true, ms = 2600) {
+  vozAviso.textContent = t; vozAviso.classList.toggle("erro", !ok); vozAviso.classList.add("on");
+  clearTimeout(avisoT); if (ms) avisoT = setTimeout(() => vozAviso.classList.remove("on"), ms);
+}
+function estaAberto(v) { return v.ativo?.(); }
+function ouviu(frases, exato) {
+  if (narrando() || performance.now() - ultimaAbertura < 3000) return null;
+  const v = entenderPalavras(frases, exato);
+  if (!v || estaAberto(v)) return null;
+  ultimaAbertura = performance.now(); v.fazer(); avisoVoz("🎤 " + v.nome, true, 1800);
+  return v.nome;
+}
+function ligaVoz(ligar, silencioso = false) {
+  vozLigada = ligar; vozBtn.classList.toggle("on", ligar); raiz.classList.toggle("voz-on", ligar); titulo();
+  try { sessionStorage.setItem("mandalaVoz", ligar ? "1" : ""); } catch (e) {}
+  clearTimeout(religaT);
+  if (!ligar) { try { rec?.abort(); } catch (e) {} rec = null; if (!silencioso) avisoVoz("🎤 Modo apresentação desligado"); return; }
+  if (!Reconhecer) { avisoVoz("Este navegador não reconhece voz (use o Chrome ou o Edge).", false, 4000); vozLigada = false; vozBtn.classList.remove("on"); raiz.classList.remove("voz-on"); return; }
+  falhas = 0; comecar();
+  if (!silencioso) avisoVoz("🎤 Modo apresentação ligado: fale normalmente; ao dizer o nome de um serviço, ele abre", true, 4000);
+}
+function comecar() {
+  if (!vozLigada) return;
+  rec = new Reconhecer(); rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+  rec.onresult = (ev) => {
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      // enquanto a frase ainda está saindo, só a palavra exata abre (mais rápido); no fim da frase, vale a comparação pelo som
+      ouviu(Array.from(r, (x) => x.transcript), !r.isFinal);
+    }
+    falhas = 0;
+  };
+  rec.onerror = (ev) => {
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { avisoVoz("Microfone bloqueado: libere o microfone para este site (cadeado ao lado do endereço).", false, 5000); ligaVoz(false, true); }
+    else if (ev.error === "audio-capture") { avisoVoz("Nenhum microfone encontrado.", false, 4000); ligaVoz(false, true); }
+    else if (ev.error === "network") falhas++;
+  };
+  // o navegador encerra a escuta de tempos em tempos (silêncio, ~1 min): religa sozinho enquanto o modo estiver ligado
+  rec.onend = () => {
+    if (!vozLigada) return;
+    if (falhas >= 5) { avisoVoz("Sem internet para reconhecer a voz: modo apresentação desligado.", false, 5000); ligaVoz(false, true); return; }
+    religaT = setTimeout(comecar, falhas ? 1500 : 250);
+  };
+  try { rec.start(); } catch (e) {}
+}
+vozBtn.addEventListener("click", (e) => { e.stopPropagation(); ligaVoz(!vozLigada); });
+on(window, "keydown", (e) => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (opcoes.pausado?.()) return;
+  if (e.key.toLowerCase() === "v" && !e.ctrlKey && !e.metaKey && !e.altKey) ligaVoz(!vozLigada);
+});
+try { if (sessionStorage.getItem("mandalaVoz") === "1") ligaVoz(true, true); } catch (e) {} // já estava ligado nesta aba: continua
+
 // gancho para testes automaticos (tools/testar.mjs)
 window.__mandala = {
   futs,
   music: { mood: music.getMood, vol: music.getVolume, debug: music.debug, playing: music.isPlaying, setVol: (v) => setVol(v), toggle: () => musicBtn.click() },
   advance: (sec) => { for (let i = 0; i < Math.round(sec / 0.05); i++) advance(0.05); },
   select: (id) => activate(nodes.findIndex((n) => n.d.id === id)),
+  voz: (frase, exato = false) => ouviu(frase, exato), // simula o que o microfone ouviu (sem microfone)
+  vozPalavra: (frase) => entenderPalavras(frase)?.nome || null, // só compara, não abre
+  vozLigada: () => vozLigada,
+  iconeImg: (id) => nodes.find((n) => n.d.id === id)?.icon.material.map.image?.toDataURL?.(), // imagem do ícone com a plaquinha (conferência)
   setView, closePanel, textosNarracao, openFuture,
   abrir: (id) => { const d = [COLR, QR, VIVO, PARCEIROS, TPLINK, STARLINK, FIBRA, OI, METODO].find((x) => x.id === id); if (d) openFuture(d); },
   state() {
@@ -1468,6 +1762,7 @@ function destruir() {
   vivo = false;
   cancelAnimationFrame(rafId);
   try { stopSpeech(); } catch (e) {}
+  try { vozLigada = false; clearTimeout(religaT); rec?.abort(); } catch (e) {} // desliga o microfone (o modo continua guardado na aba)
   if (fitObs) fitObs.disconnect();
   limpezas.splice(0).forEach((f) => { try { f(); } catch (e) {} });
   music.destruir();
