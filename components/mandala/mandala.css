@@ -266,17 +266,17 @@
 .mandala #pz { transform-origin: top left; }
 .mandala .sublogo { height: 1.7em; width: auto; vertical-align: middle; margin: -.3em .15em; filter: drop-shadow(0 1px 4px rgba(0,0,0,.5)); }
 .mandala .sublogo.oilogo { height: 1.6em; }
-.mandala .sublogo:not(.oilogo) { height: 1.55em; padding: .22em .6em; margin: -.35em .2em; border-radius: .45em; background: #2f9190; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 6px rgba(0,0,0,.35); filter: none; }
+.mandala .sublogo:not(.oilogo) { height: 1.55em; padding: .22em .6em; margin: -.35em .2em; border-radius: .45em; background: #2a8a8e; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 6px rgba(0,0,0,.35); filter: none; }
 .mandala .gp-top { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; margin-top: 6px; }
 .mandala .gp-logo { margin: 0; border-radius: 18px; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
-    background: linear-gradient(#35a8a3, #2a8584); border: 1px solid #7fe0d9; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -8px 16px rgba(0,0,0,.2), 0 7px 0 #1d6463, 0 16px 26px -10px rgba(0,0,0,.7); }
+    background: #2a8a8e; border: 1px solid #89ccd0; box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -8px 16px rgba(0,0,0,.2), 0 7px 0 rgba(0,0,0,.35), 0 16px 26px -10px rgba(0,0,0,.7); }
 .mandala .gp-logo img { width: min(78%, 280px); height: auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
 .mandala .gp-logo span { font-size: 13px; font-weight: 600; color: #eaf8f7; line-height: 1.25; }
 .mandala .gp-top .tagcard { margin: 0; }
 .mandala .gp-top .tagcard b { font-size: clamp(22px, 2.3cqw, 32px); }
 .mandala .gp-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 10px 0 4px; }
-.mandala .gp-stat { padding: 8px 14px 9px; border-radius: 14px; background: linear-gradient(160deg, rgba(47,145,144,.38), rgba(4,21,42,.55)); border: 1px solid rgba(127,224,217,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 5px 0 rgba(2,16,28,.7); }
-.mandala .gp-stat b { display: block; font-size: clamp(24px, 2.6cqw, 36px); line-height: 1.05; font-weight: 800; color: #6fe6da; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.mandala .gp-stat { padding: 8px 14px 9px; border-radius: 14px; background: linear-gradient(160deg, rgba(42,138,142,.38), rgba(4,21,42,.55)); border: 1px solid rgba(137,204,208,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 5px 0 rgba(2,16,28,.7); }
+.mandala .gp-stat b { display: block; font-size: clamp(24px, 2.6cqw, 36px); line-height: 1.05; font-weight: 800; color: #89ccd0; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
 .mandala .gp-stat span { display: block; font-size: 13.5px; color: #dff3f2; margin-top: 2px; line-height: 1.2; }
 .mandala .gp-mid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin: 10px 0 4px; }
 .mandala .gp-mid .card { margin: 0; }
@@ -287,13 +287,13 @@
 .mandala .gp-cat span { display: block; font-size: 13.5px; line-height: 1.3; color: #bfd8e6; }
 .mandala .gp-co { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.08); }
 .mandala .gp-co:first-of-type { border-top: 0; }
-.mandala .gp-co b { display: block; font-size: 17px; color: #6fe6da; }
+.mandala .gp-co b { display: block; font-size: 17px; color: #89ccd0; }
 .mandala .gp-co span { display: block; font-size: 14px; line-height: 1.3; color: #dff3f2; }
 .mandala .gp-prova { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 10px 0 4px; }
 .mandala .gp-prova .card { margin: 0; }
 .mandala .gp-pr { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.08); }
 .mandala .gp-prova h4 + .gp-pr, .mandala .gp-prova p + .gp-pr { border-top: 0; }
-.mandala .gp-pr b { flex: none; min-width: 3.6em; font-size: 17px; font-weight: 800; color: #6fe6da; }
+.mandala .gp-pr b { flex: none; min-width: 3.6em; font-size: 17px; font-weight: 800; color: #89ccd0; }
 .mandala .gp-pr span { font-size: 13px; line-height: 1.25; color: #dff3f2; }
 .mandala .gp-pr span i { font-style: normal; font-weight: 700; color: #fff; }
 .mandala .gp-pi .gp-pr, .mandala .gp-ta .gp-pr { flex-direction: column; gap: 0; }
@@ -301,19 +301,19 @@
 .mandala .gp-prova > section > p { font-size: 12.5px; color: #bfd8e6; margin: 0 0 3px; line-height: 1.25; }
 .mandala .gp-prova .gp-mp { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.12); color: #fff; font-weight: 600; }
 .mandala .gq-tabs { display: flex; gap: 10px; margin: 8px 0 10px; }
-.mandala .gq-tab { flex: 1; font: inherit; font-size: 18px; font-weight: 700; padding: 10px 8px; border-radius: 14px; cursor: pointer; color: #cfe9ee; background: rgba(4,21,42,.6); border: 1px solid rgba(127,224,217,.3); }
-.mandala .gq-tab.on { color: #04283e; background: linear-gradient(160deg, #7fe8de, #2fb3ab); border-color: #bff7f1; box-shadow: 0 4px 0 rgba(2,16,28,.7); }
+.mandala .gq-tab { flex: 1; font: inherit; font-size: 18px; font-weight: 700; padding: 10px 8px; border-radius: 14px; cursor: pointer; color: #cfe9ee; background: rgba(4,21,42,.6); border: 1px solid rgba(137,204,208,.3); }
+.mandala .gq-tab.on { color: #fff; background: #2a8a8e; border-color: #89ccd0; box-shadow: 0 4px 0 rgba(2,16,28,.7); }
 .mandala .gq-pg { display: none; }
 .mandala .gq-pg.on { display: block; }
-.mandala .gq-h { margin: 12px 2px 8px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #7fe0d9; }
+.mandala .gq-h { margin: 12px 2px 8px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #89ccd0; }
 .mandala .gq-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 4px; }
 @media (min-width: 521px) { .mandala .gq-stats:has(> :nth-child(8)) { grid-template-columns: repeat(4, 1fr); } } /* 8 números (com +300 e +80 mil): duas linhas de quatro */
 .mandala .gq-stats .gp-stat { padding: 12px 18px 14px; }
 .mandala .gq-stats .gp-stat b { font-size: 44px; }
 .mandala .gq-stats .gp-stat span { font-size: 18px; margin-top: 4px; }
 .mandala .gq-cos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.mandala .gq-co { padding: 12px 16px; border-radius: 14px; background: rgba(4,21,42,.55); border: 1px solid rgba(127,224,217,.28); }
-.mandala .gq-co b { display: block; font-size: 24px; color: #6fe6da; }
+.mandala .gq-co { padding: 12px 16px; border-radius: 14px; background: rgba(4,21,42,.55); border: 1px solid rgba(137,204,208,.28); }
+.mandala .gq-co b { display: block; font-size: 24px; color: #89ccd0; }
 .mandala .gq-co span { display: block; font-size: 17px; line-height: 1.3; color: #e4f4f6; margin-top: 3px; }
 .mandala .gq-areas { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-areas: "a0 a2 a1" "a0 a2 a3" "a0 a2 a4"; gap: 12px; }
 .mandala .gq-a0 { grid-area: a0; }
@@ -321,7 +321,7 @@
 .mandala .gq-a2 { grid-area: a2; }
 .mandala .gq-a3 { grid-area: a3; }
 .mandala .gq-a4 { grid-area: a4; }
-.mandala .gq-area { padding: 14px 16px; border-radius: 16px; background: linear-gradient(170deg, rgba(10,45,70,.8), rgba(4,21,42,.7)); border: 1px solid rgba(127,224,217,.25); border-top: 4px solid var(--k); }
+.mandala .gq-area { padding: 14px 16px; border-radius: 16px; background: linear-gradient(170deg, rgba(10,45,70,.8), rgba(4,21,42,.7)); border: 1px solid rgba(137,204,208,.25); border-top: 4px solid var(--k); }
 .mandala .gq-area h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 25px; color: #fff; }
 .mandala .gq-area h4 i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--k); box-shadow: 0 0 12px var(--k); }
 .mandala .gq-area ul { margin: 0; padding: 0; list-style: none; }
@@ -333,27 +333,27 @@
 .mandala .gq-res h4, .mandala .gq-taas h4 { font-size: 15px; }
 .mandala .gq-cases > p, .mandala .gq-taas > p { font-size: 16px; color: #bfd8e6; margin: 0 0 8px; }
 .mandala .gq-row { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.1); }
-.mandala .gq-row b { flex: none; min-width: 3.3em; font-size: 34px; font-weight: 800; color: #6fe6da; }
+.mandala .gq-row b { flex: none; min-width: 3.3em; font-size: 34px; font-weight: 800; color: #89ccd0; }
 .mandala .gq-row span { font-size: 18px; line-height: 1.3; color: #e4f4f6; }
 .mandala .gq-row span i { display: block; font-style: normal; font-weight: 800; font-size: 22px; color: #fff; }
 .mandala .gq-cases .gq-mp, .mandala .gq-taas .gq-mp { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); font-size: 18px; font-weight: 700; color: #fff; }
 .mandala .gq-pg4 { display: grid; gap: 12px; }
-.mandala .gq-pg4 b, .mandala .gq-t4 b { display: block; font-size: 30px; font-weight: 800; color: #6fe6da; line-height: 1.1; }
+.mandala .gq-pg4 b, .mandala .gq-t4 b { display: block; font-size: 30px; font-weight: 800; color: #89ccd0; line-height: 1.1; }
 .mandala .gq-pg4 span, .mandala .gq-t4 span { display: block; font-size: 18px; line-height: 1.3; color: #e4f4f6; }
 .mandala .gq-t4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px; margin: 6px 0 8px; }
 .mandala .gq-t4 b { font-size: 28px; }
-.mandala .gq-t4 > div { padding-top: 8px; border-top: 3px solid rgba(127,224,217,.5); }
+.mandala .gq-t4 > div { padding-top: 8px; border-top: 3px solid rgba(137,204,208,.5); }
 .mandala .gq-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-.mandala .gq-steps > div { padding: 10px 14px; border-radius: 14px; background: rgba(47,145,144,.35); border: 1px solid rgba(127,224,217,.4); }
-.mandala .gq-steps b { display: block; font-size: 32px; color: #6fe6da; line-height: 1; }
+.mandala .gq-steps > div { padding: 10px 14px; border-radius: 14px; background: rgba(42,138,142,.35); border: 1px solid rgba(137,204,208,.4); }
+.mandala .gq-steps b { display: block; font-size: 32px; color: #89ccd0; line-height: 1; }
 .mandala .gq-steps span { font-size: 21px; font-weight: 700; color: #fff; }
 .mandala .gq-taas { margin: 0 0 12px; }
 .mandala .gq-body .gp-where > b { font-size: 17px; }
 .mandala .gq-body .gp-where div span { font-size: 15px; padding: 3px 12px; }
-.mandala .gp-where { margin: 8px 0 4px; padding: 8px 14px; border-radius: 14px; background: rgba(4,21,42,.55); border: 1px solid rgba(127,224,217,.25); }
+.mandala .gp-where { margin: 8px 0 4px; padding: 8px 14px; border-radius: 14px; background: rgba(4,21,42,.55); border: 1px solid rgba(137,204,208,.25); }
 .mandala .gp-where > b { display: block; font-size: 13px; color: #fff; margin-bottom: 5px; }
 .mandala .gp-where div { display: flex; flex-wrap: wrap; gap: 5px 6px; }
-.mandala .gp-where div span { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: rgba(47,145,144,.35); border: 1px solid rgba(127,224,217,.35); color: #e8fbf9; }
+.mandala .gp-where div span { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: rgba(42,138,142,.35); border: 1px solid rgba(137,204,208,.35); color: #e8fbf9; }
 .mandala .gp-note { font-size: 11px !important; margin: 4px 2px 0 !important; opacity: .8; }
 .mandala .oi { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform, opacity; --ang: 200deg; --tl: 1; }
 .mandala .oi img { pointer-events: auto; cursor: pointer; position: absolute; left: 0; top: 0; width: 104px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 14px rgba(120,255,80,.75)) drop-shadow(0 6px 10px rgba(0,0,0,.6)); animation: oiFloat 4.5s ease-in-out infinite, oiBlink 1.2s ease-in-out infinite; }
@@ -362,11 +362,11 @@
 .mandala .oi-tail { position: absolute; left: 0; top: 0; width: calc(300px * var(--tl)); height: 46px; margin-top: -23px; transform-origin: 0 50%; transform: rotate(var(--ang)); border-radius: 0 50% 50% 0 / 0 50% 50% 0;
     background: linear-gradient(to right, rgba(130,255,90,.55), rgba(60,200,80,.18) 45%, transparent); filter: blur(7px); }
 .mandala .oi-cap { position: absolute; left: 0; top: 66px; transform: translateX(-50%); text-align: center; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
-.mandala .oi-cap b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #8dff6a; }
+.mandala .oi-cap b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #89ccd0; }
 .mandala .oi-cap em { display: block; line-height: 1.3; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #fff; margin-top: 2px; }
 .mandala .oi.go .oi-cap, .mandala .oi.busy .oi-cap { opacity: 0; }
-.mandala .oi-cap em.oi-hint { margin-top: 5px; color: #8dff6a; font-weight: 700; animation: oiPulse 2.4s ease-in-out infinite; }
-.mandala .oi-arrow { position: absolute; right: 64px; top: -9px; white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #8dff6a; text-shadow: 0 1px 6px rgba(0,0,0,.9); opacity: 0; transition: opacity 1s; pointer-events: none; }
+.mandala .oi-cap em.oi-hint { margin-top: 5px; color: #89ccd0; font-weight: 700; animation: oiPulse 2.4s ease-in-out infinite; }
+.mandala .oi-arrow { position: absolute; right: 64px; top: -9px; white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #89ccd0; text-shadow: 0 1px 6px rgba(0,0,0,.9); opacity: 0; transition: opacity 1s; pointer-events: none; }
 .mandala .oi.nudge .oi-arrow { opacity: .85; animation: oiPulse 1.8s ease-in-out infinite; }
 .mandala .oi.go .oi-arrow, .mandala .oi.busy .oi-arrow { opacity: 0 !important; }
 .mandala .oi.busy img { pointer-events: none; }
@@ -465,7 +465,7 @@
 .mandala #vidbig .vb-col:has(.vb-lista) video { max-height: 76cqh; }
 .mandala #vidbig .vb-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .mandala #vidbig .vb-lista button { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #e2e8f0; font: 600 14px/1.1 inherit; cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mandala #vidbig .vb-lista button b { color: #5eead4; }
+.mandala #vidbig .vb-lista button b { color: #89ccd0; }
 .mandala #vidbig .vb-lista button:hover { border-color: #fff; background: rgba(255,255,255,.16); }
 .mandala #vidbig .vb-lista button.on { background: #0e7490; border-color: #5eead4; color: #fff; }
 .mandala #vidbig .vb-lista button.on b { color: #fff; }
@@ -488,6 +488,7 @@
 .mandala #imgbig { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: rgba(2,10,20,.88); backdrop-filter: blur(6px); cursor: zoom-out; }
 .mandala #imgbig.on { display: grid; animation: imgIn .28s cubic-bezier(.2,.8,.2,1); }
 .mandala #imgbig img { width: 96cqw; height: 92cqh; object-fit: contain; filter: drop-shadow(0 18px 40px rgba(0,0,0,.65)); }
+.mandala #imgbig .cidade-viva { width: 96cqw; height: 92cqh; display: grid; place-items: center; } /* cidade inteligente animada (cidadeViva.js) */
 .mandala #imgbig span { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font: 600 13px system-ui, sans-serif; color: #cfe9ea; background: rgba(0,0,0,.45); padding: 4px 12px; border-radius: 99px; }
 @keyframes imgIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 .mandala .qb-card { padding: 22px 22px 18px; border-radius: 22px; background: #fff; color: #04283e; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
@@ -522,7 +523,7 @@
 .mandala .plabel { position: absolute; left: 16px; top: -13px; display: flex; align-items: center; gap: 9px; padding: 6px 16px 6px 8px; border-radius: 14px; color: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c));
     box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 55%, #000), 0 10px 18px -4px rgba(0,0,0,.6); }
 .mandala .pframe.pub .plabel { --c: #5cc8f5; --ink: #04283e; }
-.mandala .pframe.priv .plabel { --c: #ffc247; --ink: #3a2300; }
+.mandala .pframe.priv .plabel { --c: #e8e8e8; --ink: #04283e; }
 .mandala .plabel i { font-style: normal; font-size: 19px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.55); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset; }
 .mandala .plabel b { font-size: 15px; letter-spacing: .08em; font-weight: 800; }
 .mandala .plabel span { font-size: 12.5px; font-weight: 600; opacity: .8; }
@@ -747,3 +748,5 @@
   .mandala .cols.big li { font-size: 22px; line-height: 1.32; padding: 5px 0 5px 28px; }
 }
 @media (max-width: 600px) { .mandala .cols.big { grid-template-columns: 1fr; } } /* celular: os três painéis um embaixo do outro */
+/* 16/12: painéis seguem o manual da marca Método: a cor de destaque (--c) é a mesma em todos (#89ccd0, verde-água claro do manual),
+   definida no motor (openPanel); verde-menta e verde-limão antigos viraram #89ccd0; botões cheios em #2a8a8e */

@@ -537,11 +537,11 @@ export const METODO = {
     intro: "Há mais de **35 anos** o Grupo Método leva comunicação e tecnologia a **empresas e governos**. Hoje reúne telecomunicações, segurança eletrônica, cidades inteligentes, telefonia em nuvem, frota e distribuição. Agora, está assumindo a **telefonia fixa da Oi***, com orelhões, infraestrutura e as ligações de emergência 190, 192 e 193.",
     stats: [["+35 anos", "de Grupo Método"], ["+300", "colaboradores"], ["+4.100", "clientes ativos"], ["+1.200", "cidades atendidas no Brasil"], ["+30 mil", "câmeras implantadas"], ["+80 mil", "equipamentos vendidos"], ["+6 mil", "localidades com telefonia fixa"], ["190 · 192 · 193", "ligações de emergência operadas"]],
     cats: [
-      { n: "Comunicação", c: "#1fa59d", items: ["STFC", "Centrais Telefônicas", "Comunicação On-premises", "Comunicação Unificada e Colaboração", "Comunicação em Nuvem", "Call Center", "Contact Center Omnichannel"] },
-      { n: "Conectividade", c: "#2f6fd6", items: ["Firewall", "Redes e Periféricos", "Wi-Fi"] },
-      { n: "Segurança Eletrônica", c: "#8c969f", items: ["Controle de acesso", "Reconhecimento Facial e Leitura de Placas", "Soluções Inteligentes em Segurança Eletrônica", "IoT", "Suporte e Manutenção"] },
-      { n: "Distribuidora TIC", c: "#b39ddb", items: ["Áudio e vídeo, videowall, automação, sala multimídia"] },
-      { n: "Locação de Veículos Pesados", c: "#5b6168", items: ["Locação, gestão e manutenção de frota"] },
+      { n: "Comunicação", c: "#2a8a8e", items: ["STFC", "Centrais Telefônicas", "Comunicação On-premises", "Comunicação Unificada e Colaboração", "Comunicação em Nuvem", "Call Center", "Contact Center Omnichannel"] },
+      { n: "Conectividade", c: "#89ccd0", items: ["Firewall", "Redes e Periféricos", "Wi-Fi"] },
+      { n: "Segurança Eletrônica", c: "#929497", items: ["Controle de acesso", "Reconhecimento Facial e Leitura de Placas", "Soluções Inteligentes em Segurança Eletrônica", "IoT", "Suporte e Manutenção"] },
+      { n: "Distribuidora TIC", c: "#e8e8e8", items: ["Áudio e vídeo, videowall, automação, sala multimídia"] },
+      { n: "Locação de Veículos Pesados", c: "#929497", items: ["Locação, gestão e manutenção de frota"] },
     ],
     empresas: [
       ["Método Telecom", "Telefonia fixa, comunicação em nuvem e contact center omnichannel."],

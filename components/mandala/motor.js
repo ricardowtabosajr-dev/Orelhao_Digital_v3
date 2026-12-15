@@ -3,8 +3,11 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { GROUPS, NODES, CONTACT, COLR, COLR_NODE, TPLINK, STARLINK, FIBRA, OI, METODO, QR, VIVO, PARCEIROS, INTERNOS } from "./data.js";
 import { diagramaNuvem } from "./diagrama.js";
 import icons, { COM_PLACA } from "./icons3d.js"; // ícones 3D (Fluent Emoji 3D)
+// cores do manual da marca Método (#2a8a8e principal, #89ccd0 claro, #929497 cinza, #e8e8e8 cinza claro)
+const COR_MARCA = { principal: "#2a8a8e", destaque: "#89ccd0", tinta: "#04283e" };
 const qrUrl = "/portfolio/assets/qr_projeto.png", oiUrl = "/portfolio/assets/oi.png", logoUrl = "/portfolio/assets/logo.webp";
 import { criarMusica } from "./musica.js";
+import { montarCidade } from "./cidadeViva.js";
 
 
 // Inicia a Mandala dentro de `raiz` (o esqueleto de esqueleto.js já montado). Devolve { destruir, controles, ... }.
@@ -1000,7 +1003,8 @@ function bindPhotoVideo(d) {
 }
 // clicar em qualquer foto do painel abre a imagem ampliada; clicar de novo (ou Esc) volta ao tamanho original
 {
-  const fechar = () => { const o = $("#imgbig"); if (o) o.classList.remove("on"); };
+  let cidade = null; // cidade inteligente animada (cidadeViva.js), parada ao fechar
+  const fechar = () => { const o = $("#imgbig"); if (o) o.classList.remove("on"); if (cidade) { cidade.parar(); cidade = null; if (o) o.innerHTML = ""; } };
   on(raiz, "click", (e) => {
     const big = $("#imgbig");
     if (big && big.classList.contains("on")) { fechar(); return; }
@@ -1008,6 +1012,11 @@ function bindPhotoVideo(d) {
     if (bz) {
       let o = big;
       if (!o) { o = document.createElement("div"); o.id = "imgbig"; raiz.appendChild(o); }
+      if (bz.classList.contains("vermapa")) {
+        o.innerHTML = `<div class="cidade-viva"></div><span>Clique para voltar</span>`;
+        if (cidade) cidade.parar();
+        o.classList.add("on"); cidade = montarCidade(o.querySelector(".cidade-viva")); return;
+      }
       o.innerHTML = `<img src="${bz.dataset.zoom}" alt="${bz.dataset.alt || "Cidade inteligente"}"><span>Clique para voltar</span>`;
       o.classList.add("on"); return;
     }
@@ -1104,8 +1113,9 @@ function openPanel(d) {
   panel.classList.toggle("wide", !!(d.side || d.wide || duo));
   panel.classList.toggle("xwide", !!d.grupo);
   const g = GROUPS[d.group];
-  panel.style.setProperty("--c", g.color);
-  panel.style.setProperty("--ink", g.ink);
+  // 16/12: manual da marca: todos os painéis com a mesma cor de destaque da Método (a categoria continua no selo)
+  panel.style.setProperty("--c", COR_MARCA.destaque);
+  panel.style.setProperty("--ink", COR_MARCA.tinta);
   let html = `<div class="chip">${d.chip || g.name}</div>`;
   html += `<div class="p-head"><div class="p-icon">${icons[d.icon] ? `<img src="${icons[d.icon]}" alt="">` : ""}</div><div class="p-tt"><h2>${esc(d.title)}</h2>${d.subtitle ? `<div class="sub">${subHTML(d.subtitle)}</div>` : ""}</div></div>`;
   if (d.grupo) html += grupoHTML(d); else if (d.partners) html += partnersHTML(d); else if (d.tv) html += tvHTML(d); else

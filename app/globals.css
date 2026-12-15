@@ -756,8 +756,9 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   color: #fff; border-radius: 18px;
   background:
     radial-gradient(120% 140% at 50% -40%, rgba(255, 255, 255, 0.16), transparent 60%),
-    linear-gradient(90deg, #1f7476 0%, #2a8a8c 30%, #2f9496 50%, #2a8a8c 70%, #1f7476 100%);
-  border: 1px solid rgba(92, 195, 197, 0.6);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.14) 100%),
+    #2a8a8e; /* 16/12: cor principal do manual da marca (só sombreada nas pontas) */
+  border: 1px solid rgba(137, 204, 208, 0.6);
   box-shadow: 0 14px 34px rgba(5, 12, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(10, 22, 38, 0.35);
   pointer-events: none; user-select: none; white-space: nowrap;
   transform: translateY(-140%); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
@@ -765,24 +766,26 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .banner-metodo.in { transform: translateY(0); }
 /* fio de luz na base da faixa */
 .banner-metodo::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(184, 240, 241, 0.85), transparent); }
+  background: linear-gradient(90deg, transparent, rgba(137, 204, 208, 0.9), transparent); }
 .banner-marca { display: flex; align-items: center; gap: 0.75rem; height: var(--linha1); }
 .banner-marca .metodo-logo { height: 30px; }
 .banner-marca .metodo-frase { font-size: 1.12rem; font-weight: 600; top: -1px; }
 .banner-titulo { position: absolute; left: 50%; top: calc(var(--linha1) / 2); transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.2rem; }
 .banner-titulo h1 { margin: 0; font-size: 1.9rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1;
   color: #fff; text-shadow: 0 2px 10px rgba(10, 22, 38, 0.35); }
-.banner-titulo span { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #d4f1f2; opacity: 0.9; }
+.banner-titulo span { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #e8e8e8; opacity: 0.9; }
 
 /* o resto da tela começa abaixo da faixa */
 .com-banner .panel, .com-banner .drawer { top: var(--abaixo-banner); }
 .com-banner .edit-hint { top: calc(var(--abaixo-banner) + 0.25rem); }
 /* controles do mapa dentro da faixa, à direita, centralizados na altura dela */
 .com-banner .topbar { top: calc(var(--banner-top) + (var(--banner-h) - 46px) / 2); right: 2rem; }
-.com-banner .topbar .seg { background: rgba(10, 22, 38, 0.38); border-color: rgba(184, 240, 241, 0.25); box-shadow: none; }
-.com-banner .topbar .seg button.on { background: rgba(255, 255, 255, 0.92); color: #13585a; }
-.com-banner .topbar .cta { background: #e8f8f8; color: #13585a; box-shadow: 0 4px 14px rgba(10, 22, 38, 0.3); }
-.com-banner .topbar .cta:hover { background: #fff; }
+.com-banner .topbar .seg { background: rgba(10, 22, 38, 0.3); border-color: rgba(232, 232, 232, 0.25); box-shadow: none; }
+.com-banner .topbar .seg button { color: #e8e8e8; }
+.com-banner .topbar .seg button.on { background: #fff; color: #2a8a8e; }
+/* botões da faixa: brancos com a letra na cor principal da marca (16/12, manual da marca) */
+.com-banner .topbar .cta { background: #fff; color: #2a8a8e; border-color: rgba(137, 204, 208, 0.5); box-shadow: 0 4px 14px rgba(10, 22, 38, 0.3); }
+.com-banner .topbar .cta:hover:not(.busy) { background: #e8e8e8; box-shadow: 0 6px 18px rgba(10, 22, 38, 0.35); }
 /* "Instalar App": botão flutuante no canto inferior esquerdo do mapa, com a logo dos orelhões pulsando */
 .instalar-flutua { position: absolute; z-index: 6; left: 1.1rem; bottom: calc(1.4rem + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.7rem;
   padding: 0.38rem 1.25rem 0.38rem 0.38rem; border-radius: 999px; color: #fff; text-align: left;
@@ -823,7 +826,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .instalar-passos li p { margin: 0.1rem 0 0; }
 .instalar-passos li > span { flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 0.85rem; color: #0b1424; background: #5cc3c5; }
 .instalar-passos i { display: inline-grid; place-items: center; vertical-align: middle; width: 26px; height: 26px; border-radius: 7px; color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
-.com-banner .topbar .cta.aberto { background: #fff; box-shadow: 0 0 0 2px rgba(92, 195, 197, 0.9), 0 4px 14px rgba(10, 22, 38, 0.3); }
+.com-banner .topbar .cta.aberto { background: #fff; box-shadow: 0 0 0 2px #89ccd0, 0 4px 14px rgba(10, 22, 38, 0.3); }
 /* Painel de administração: abre logo abaixo do banner, à direita (por cima do painel de busca) */
 .admin-fundo { position: absolute; inset: 0; z-index: 20; background: rgba(4, 10, 20, 0.35); animation: admin-fade 0.25s ease both; }
 /* com o painel aberto, o banner e o botão continuam acesos, por cima do escurecido */
@@ -831,15 +834,15 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .app:has(.admin-painel) .topbar { z-index: 22; }
 .admin-painel { position: absolute; z-index: 21; top: var(--abaixo-banner, 6rem); right: 1rem; width: min(430px, calc(100vw - 2rem));
   max-height: calc(100dvh - var(--abaixo-banner, 6rem) - 1rem); overflow: auto; padding: 1.1rem 1.2rem 1.3rem; border-radius: 18px; color: #fff;
-  background: rgba(10, 20, 36, 0.94); border: 1px solid rgba(92, 195, 197, 0.45); box-shadow: 0 18px 44px rgba(3, 8, 18, 0.6);
+  background: rgba(10, 20, 36, 0.94); border: 1px solid rgba(137, 204, 208, 0.45); box-shadow: 0 18px 44px rgba(3, 8, 18, 0.6);
   backdrop-filter: blur(10px); animation: admin-entra 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .admin-painel header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .admin-painel h2 { margin: 0.35rem 0 0; font: 800 1.35rem/1.15 'Montserrat', var(--font-sans), sans-serif; }
 .admin-selo { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em;
-  text-transform: uppercase; color: #0d3b3c; background: #5cc3c5; }
-.admin-x { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(92, 195, 197, 0.45); background: rgba(255, 255, 255, 0.06);
+  text-transform: uppercase; color: #fff; background: #2a8a8e; }
+.admin-x { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(137, 204, 208, 0.45); background: rgba(255, 255, 255, 0.06);
   color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-.admin-x:hover { background: rgba(92, 195, 197, 0.25); }
+.admin-x:hover { background: rgba(42, 138, 142, 0.45); }
 /* cartões das funções: ícone ilustrado com a cor de cada um (mesmo estilo dos cartões de Propostas) */
 .admin-grade { display: grid; gap: 0.7rem; }
 .admin-item { --cor: #5cc3c5; --cor2: #2f9496; position: relative; overflow: hidden; display: flex; align-items: center; gap: 1rem; padding: 0.95rem 1rem;
@@ -861,7 +864,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .admin-item:hover .admin-icone { transform: rotate(-4deg) scale(1.06); }
 .admin-txt { flex: 1; min-width: 0; display: grid; gap: 0.2rem; }
 .admin-item b { font: 800 1.05rem/1.2 'Montserrat', var(--font-sans), sans-serif; color: #fff; }
-.admin-item small { color: #b9dcdd; font-size: 0.8rem; line-height: 1.35; }
+.admin-item small { color: #e8e8e8; font-size: 0.8rem; line-height: 1.35; }
 .admin-cadeado { position: absolute; top: 0.55rem; right: 0.6rem; display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.1rem 0.45rem; border-radius: 999px;
   font-style: normal; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cor);
   background: color-mix(in srgb, var(--cor) 12%, transparent); border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent); }
@@ -1257,14 +1260,14 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 /* um botão, dois sentidos: "Buscar" abre o painel; com o painel aberto vira "Início" (volta ao Brasil e fecha) */
 .puxador-painel, .recolher-painel {
   position: absolute; z-index: 11; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
-  color: #fff; cursor: pointer; border: 1px solid rgba(92, 195, 197, 0.6);
-  background: linear-gradient(180deg, #2f9496, #237a7c); box-shadow: 0 8px 22px rgba(5, 12, 22, 0.5);
+  color: #fff; cursor: pointer; border: 1px solid rgba(137, 204, 208, 0.6);
+  background: #2a8a8e; box-shadow: 0 8px 22px rgba(5, 12, 22, 0.5);
   opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .puxador-painel, .recolher-painel { top: var(--topo-painel); height: 44px; padding: 0 1.1rem 0 0.95rem; border-radius: 999px;
   font: inherit; font-weight: 600; font-size: 0.92rem; }
 .puxador-painel { right: 1rem; transform: translateX(30px); }
-.puxador-painel:hover, .recolher-painel:hover { background: linear-gradient(180deg, #34a1a3, #2a8a8c); }
+.puxador-painel:hover, .recolher-painel:hover { background: #2a8a8e; box-shadow: 0 8px 22px rgba(5, 12, 22, 0.5), 0 0 0 3px rgba(137, 204, 208, 0.55); }
 .recolher-painel { right: calc(1rem + 400px + 0.6rem); transform: translateX(30px); }
 .puxador-painel.in, .recolher-painel.in { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0.25s; }
 /* zoom (+/−) e escala do mapa chegam para o lado quando o painel abre */
@@ -1289,7 +1292,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .com-banner .topbar { top: calc(var(--banner-top) + var(--linha1) - 2px); left: 1.5rem; right: 1.5rem; justify-content: center; }
   /* fio fino separando as duas linhas da faixa */
   .banner-metodo::before { content: ''; position: absolute; left: 1.5rem; right: 1.5rem; top: calc(var(--linha1) - 8px); height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(184, 240, 241, 0.3), transparent); }
+    background: linear-gradient(90deg, transparent, rgba(232, 232, 232, 0.3), transparent); }
 }
 /* celular e tablet: mesmo conteúdo do computador, em duas linhas
    linha 1: logo + "– Conectando o Brasil"
@@ -2255,19 +2258,20 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .rv-bt.rv-fechar:hover { background: rgba(239, 68, 68, 0.25); border-color: #f87171; }
 @media (max-width: 760px) { .rv-sobre { inset: 0; border-radius: 0; border: 0; } }
 /* barra da Revista 3D no mesmo padrão do cabeçalho do sistema (.banner-metodo e seus botões) */
-.rv-sobre .rv-topo { padding: 14px 20px; border-bottom: 1px solid rgba(92, 195, 197, 0.6);
+.rv-sobre .rv-topo { padding: 14px 20px; border-bottom: 1px solid rgba(137, 204, 208, 0.6);
   background:
     radial-gradient(120% 140% at 50% -40%, rgba(255, 255, 255, 0.16), transparent 60%),
-    linear-gradient(90deg, #1f7476 0%, #2a8a8c 30%, #2f9496 50%, #2a8a8c 70%, #1f7476 100%);
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.14) 100%),
+    #2a8a8e;
   box-shadow: 0 10px 26px rgba(5, 12, 22, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
 .rv-sobre .rv-topo::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgba(184, 240, 241, 0.85), transparent); }
+  background: linear-gradient(90deg, transparent, rgba(137, 204, 208, 0.9), transparent); }
 .rv-sobre .rv-titulo b { font-size: 18px; color: #fff; text-shadow: 0 1px 2px rgba(10, 22, 38, 0.35); }
-.rv-sobre .rv-titulo small { color: #cdeeee; }
+.rv-sobre .rv-titulo small { color: #e8e8e8; }
 .rv-sobre .rv-bt { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #e8f8f8; color: #13585a; box-shadow: 0 4px 14px rgba(10, 22, 38, 0.3); transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
-.rv-sobre .rv-bt:hover:not(:disabled) { background: #fff; border-color: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
-.rv-sobre .rv-bt.on { background: #fff; color: #13585a; box-shadow: 0 0 0 2px rgba(92, 195, 197, 0.9), 0 4px 14px rgba(10, 22, 38, 0.3); }
+  background: #fff; color: #2a8a8e; box-shadow: 0 4px 14px rgba(10, 22, 38, 0.3); transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+.rv-sobre .rv-bt:hover:not(:disabled) { background: #e8e8e8; border-color: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
+.rv-sobre .rv-bt.on { background: #fff; color: #2a8a8e; box-shadow: 0 0 0 2px #89ccd0, 0 4px 14px rgba(10, 22, 38, 0.3); }
 .rv-sobre .rv-bt.rv-fechar { width: 38px; padding: 0; }
 .rv-sobre .rv-bt.rv-fechar:hover { background: #fff; color: #b91c1c; }
 .rv-sobre .rv-sep { background: rgba(232, 248, 248, 0.45); }
@@ -2586,7 +2590,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .pf-carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
 .pf-vol { display: inline-flex; align-items: center; gap: 4px; }
 .pf-vol b { min-width: 2ch; text-align: center; font-size: 0.85rem; color: #fff; }
-.topbar-acao .cta.pf-on { box-shadow: inset 0 0 0 2px #2dd4bf; }
+.topbar-acao .cta.pf-on { box-shadow: inset 0 0 0 2px #2a8a8e; }
 @media (max-width: 900px) { .pf-tela { width: calc(100vw - 1rem); } .com-banner .pf-tela { top: var(--abaixo-banner, 8rem); } }
 @media (max-width: 600px) { .pf-vol b { display: none; } }
 

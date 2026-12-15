@@ -208,53 +208,53 @@ const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', '
 // conforme a senha digitada — components/GestaoEntrada.jsx)
 const ADMIN_FUNCOES = [
   {
-    id: 'propostas', nome: 'Propostas', desc: 'Gerar proposta Word e baixar materiais de apoio', cor: '#5cc3c5', cor2: '#2f9496',
+    id: 'propostas', nome: 'Propostas', desc: 'Gerar proposta Word e baixar materiais de apoio', cor: '#89ccd0', cor2: '#2a8a8e',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M16 7h22l11 11v36a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="#fff" />
-        <path d="M38 7v9a2 2 0 0 0 2 2h9" fill="#cdeeee" />
-        <rect x="20" y="15" width="13" height="3" rx="1.5" fill="#2f9496" />
-        <rect x="20" y="24" width="23" height="2.4" rx="1.2" fill="#9cc9ca" /><rect x="20" y="30" width="19" height="2.4" rx="1.2" fill="#9cc9ca" />
-        <path d="M20 45c3-3 5 2 8-1s4-2 6 0" stroke="#0d3b3c" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="41" cy="45" r="6.5" fill="#fbbf24" /><path d="M41 41l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fff7d6" />
+        <path d="M38 7v9a2 2 0 0 0 2 2h9" fill="#e8e8e8" />
+        <rect x="20" y="15" width="13" height="3" rx="1.5" fill="#2a8a8e" />
+        <rect x="20" y="24" width="23" height="2.4" rx="1.2" fill="#89ccd0" /><rect x="20" y="30" width="19" height="2.4" rx="1.2" fill="#89ccd0" />
+        <path d="M20 45c3-3 5 2 8-1s4-2 6 0" stroke="#929497" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="41" cy="45" r="6.5" fill="#2a8a8e" /><path d="M41 41l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fff" />
       </svg>
     ),
   },
   {
-    id: 'revista', nome: 'Revista digital', desc: 'Cidades Conectadas: folheie a revista do Grupo Método como se fosse de papel', cor: '#a78bfa', cor2: '#6d28d9',
+    id: 'revista', nome: 'Revista digital', desc: 'Cidades Conectadas: folheie a revista do Grupo Método como se fosse de papel', cor: '#89ccd0', cor2: '#2a8a8e',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M10 14c7-1 15 0 21 4v33c-6-4-14-5-21-4Z" fill="#fff" />
-        <path d="M33 18c5-3 12-4 18-4 0 9-2 20-8 29-3 4-7 7-10 8Z" fill="#ede9fe" />
-        <path d="M33 18v33" stroke="#6d28d9" strokeWidth="2.5" />
-        <path d="M15 22h11M15 28h11M15 34h8" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M51 14c-1 12-5 24-14 33" stroke="#6d28d9" strokeWidth="2" strokeLinecap="round" />
+        <path d="M33 18c5-3 12-4 18-4 0 9-2 20-8 29-3 4-7 7-10 8Z" fill="#e8e8e8" />
+        <path d="M33 18v33" stroke="#2a8a8e" strokeWidth="2.5" />
+        <path d="M15 22h11M15 28h11M15 34h8" stroke="#89ccd0" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M51 14c-1 12-5 24-14 33" stroke="#2a8a8e" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
   {
-    id: 'guia', nome: 'Guia de Uso', desc: 'Passo a passo do sistema: do orelhão no mapa à oportunidade no Ploomes', cor: '#34d399', cor2: '#047857',
+    id: 'guia', nome: 'Guia de Uso', desc: 'Passo a passo do sistema: do orelhão no mapa à oportunidade no Ploomes', cor: '#89ccd0', cor2: '#2a8a8e',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <rect x="13" y="8" width="38" height="48" rx="5" fill="#fff" />
-        <rect x="13" y="8" width="8" height="48" rx="3" fill="#a7f3d0" />
-        <circle cx="27" cy="21" r="4" fill="#047857" /><path d="M33 21h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="27" cy="32" r="4" fill="#047857" /><path d="M33 32h12" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="27" cy="43" r="4" fill="#fbbf24" /><path d="M33 43h9" stroke="#34d399" strokeWidth="3" strokeLinecap="round" />
+        <rect x="13" y="8" width="8" height="48" rx="3" fill="#89ccd0" />
+        <circle cx="27" cy="21" r="4" fill="#2a8a8e" /><path d="M33 21h12" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="27" cy="32" r="4" fill="#2a8a8e" /><path d="M33 32h12" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="27" cy="43" r="4" fill="#929497" /><path d="M33 43h9" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
       </svg>
     ),
   },
   {
     // Em atualização (11/12/2026): ícone "em construção" e travado pela senha de gestão geral (a mesma do Painel de Gestão).
     // Ícone antigo (a própria Mandala) guardado em ICONE_MANDALA, para voltar quando a Mandala for liberada a todos.
-    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Em construção: pede a senha de gestão', cor: '#fbbf24', cor2: '#b45309', senhaGestao: 'geral',
+    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Em construção: pede a senha de gestão', cor: '#89ccd0', cor2: '#2a8a8e', senhaGestao: 'geral',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M32 9 21 47h22Z" fill="#f97316" />
+        <path d="M32 9 21 47h22Z" fill="#2a8a8e" />
         <path d="M27.6 24h8.8l1.9 7H25.7ZM24.4 35h15.2l1.8 6.5H22.6Z" fill="#fff" />
         <rect x="15" y="46" width="34" height="6" rx="2" fill="#fff" />
-        <rect x="6" y="38" width="52" height="7" rx="1.5" fill="#fbbf24" />
-        <path d="M12 38 17 45M22 38l5 7M32 38l5 7M42 38l5 7M52 38l5 7" stroke="#1f2937" strokeWidth="3" />
+        <rect x="6" y="38" width="52" height="7" rx="1.5" fill="#e8e8e8" />
+        <path d="M12 38 17 45M22 38l5 7M32 38l5 7M42 38l5 7M52 38l5 7" stroke="#2a8a8e" strokeWidth="3" />
         <path d="M10 45v11M54 45v11" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       </svg>
     ),
@@ -1189,15 +1189,16 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {/* Painel lateral */}
       {/* Em teste: a faixa Método vira um banner fixo sobre o mapa (e sai do painel lateral) */}
       {novidades && (
-        <header className={`banner-metodo ${booted ? 'in' : ''}`} aria-label="Método – Conectando o Brasil · Orelhão Digital">
+        <header className={`banner-metodo ${booted ? 'in' : ''}`} aria-label={`Método – Conectando o Brasil · ${adminTela === 'portfolio' ? 'Soluções Método' : 'Orelhão Digital'}`}>
           <div className="banner-marca">
             <img className="metodo-logo" src="/logo-metodo.png" alt="Método" draggable={false} />
             <span className="metodo-frase">Conectando o Brasil</span>
           </div>
           <div className="banner-titulo">
             {/* com a Ação TUPs aberta, a faixa principal vira o cabeçalho dela */}
-            <h1>{adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : 'Orelhão Digital'}</h1>
-            <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : 'Mapa nacional de TUPs · v2'}</span>
+            {/* no Portfólio (Mandala) a faixa diz só "Soluções Método", sem a linha de baixo */}
+            <h1>{adminTela === 'portfolio' ? 'Soluções Método' : adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : 'Orelhão Digital'}</h1>
+            {adminTela !== 'portfolio' && <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : 'Mapa nacional de TUPs · v2'}</span>}
           </div>
         </header>
       )}
@@ -1468,12 +1469,12 @@ export default function Home({ regioes = false, novidades = false, tv = false })
                 </button>
               ))}
               {/* Gestão: mesmo padrão dos blocos; pede a senha e abre o painel que ela libera (GestaoEntrada) */}
-              <button id="admin-gestao" type="button" className="admin-item" title="Painéis de gestão (pede senha)" style={{ '--cor': '#60a5fa', '--cor2': '#1d4ed8' }} onClick={() => setGestaoPedir(true)}>
+              <button id="admin-gestao" type="button" className="admin-item" title="Painéis de gestão (pede senha)" style={{ '--cor': '#89ccd0', '--cor2': '#2a8a8e' }} onClick={() => setGestaoPedir(true)}>
                 <i className="admin-icone">
                   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
                     <rect x="9" y="12" width="40" height="32" rx="4" fill="#fff" />
-                    <rect x="15" y="30" width="6" height="9" rx="1.2" fill="#60a5fa" /><rect x="24" y="24" width="6" height="15" rx="1.2" fill="#1d4ed8" /><rect x="33" y="19" width="6" height="20" rx="1.2" fill="#0d3b3c" />
-                    <rect x="38" y="38" width="18" height="15" rx="3" fill="#fbbf24" /><path d="M41.5 38v-3a5.5 5.5 0 0 1 11 0v3" stroke="#fbbf24" strokeWidth="3" /><circle cx="47" cy="45.5" r="2" fill="#7c4a03" />
+                    <rect x="15" y="30" width="6" height="9" rx="1.2" fill="#89ccd0" /><rect x="24" y="24" width="6" height="15" rx="1.2" fill="#2a8a8e" /><rect x="33" y="19" width="6" height="20" rx="1.2" fill="#929497" />
+                    <rect x="38" y="38" width="18" height="15" rx="3" fill="#929497" /><path d="M41.5 38v-3a5.5 5.5 0 0 1 11 0v3" stroke="#929497" strokeWidth="3" /><circle cx="47" cy="45.5" r="2" fill="#fff" />
                   </svg>
                 </i>
                 <span className="admin-txt"><b>Gestão</b></span>

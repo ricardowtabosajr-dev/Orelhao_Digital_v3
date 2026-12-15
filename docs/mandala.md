@@ -172,3 +172,24 @@ Papel de parede do Windows (Lively/instalador .exe), botão de download, ferrame
 - Sistema de telefonia: **UC4X** (confirmado em 09/12/2026), citado na Starlink (O pacote e Como funciona).
 - Falta: o QR Code real do telefone (existe; falta o arquivo da imagem e o que ele abre).
 - Ficam fora, salvo autorização: preços, quantidades, propostas a clientes, fichas técnicas, faturamento e patrimônio.
+
+## Manual da marca: cores dos painéis, da faixa e do menu Apoio (16/12/2026)
+
+Base: Manual de Aplicação da Marca – Método (paleta #2a8a8e, #929497, #e8e8e8, #89ccd0; logo branco em fundo colorido).
+- Painéis da Mandala: a cor de destaque (`--c`) é a mesma em todos, `COR_MARCA.destaque` (#89ccd0) no `openPanel`
+  (motor.js); a categoria continua escrita no selo. Verde-menta (#6fe6da) e verde-limão da Oi (#8dff6a) viraram #89ccd0;
+  botão do logo e aba ativa do Grupo em #2a8a8e; áreas da aba Soluções nas cores do manual (data.js).
+- A roda, os ícones, a plaquinha e a cena 3D NÃO mudaram (pedido do usuário).
+- Faixa do sistema (globals.css): fundo #2a8a8e, botões brancos com letra #2a8a8e, detalhes #89ccd0/#e8e8e8; o mesmo
+  na barra da Revista digital e nos botões Buscar/Início. Menu Apoio: os 5 cartões em #89ccd0 → #2a8a8e, ícones redesenhados
+  só com as cores do manual.
+- No Portfólio, a faixa mostra "Soluções Método" (sem a linha "Mapa nacional de TUPs · v2").
+
+## Cidade inteligente viva (16/12/2026)
+
+No painel **Soluções Inteligentes**, o botão "Ver a cidade inteligente" abre a cidade animada (`components/mandala/cidadeViva.js`)
+em vez da imagem parada. Arquivos em `public/portfolio/assets/cidade/`: `base.webp` (a ilustração sem os carros e pessoas que se
+mexem), os recortes (`car1`, `carF`, `h1`, `h2`, `totem` para ficar na frente do carro) e `efeitos.png` (máscaras de luz:
+R = linhas ciano, G = fase do pulso, B = 255 vermelho / 128 rio). Carros em 3 ruas (com cores variadas), 2 pessoas andando,
+pulsos de dados (fracos perto da nuvem), rio, estrelas, farol, satélites, ondas de Wi-Fi e a logo MÉTODO (#2a8a8e) pulsando no
+meio da nuvem. Ao fechar, a animação para. Se algo não carregar, mostra a imagem antiga (`tira_cidade.webp`, não alterada).
