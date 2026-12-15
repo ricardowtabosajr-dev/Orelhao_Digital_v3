@@ -145,6 +145,12 @@ fica por enquanto, para apresentação, e será trocada).
 - "Ampliar" continua tocando se o vídeo já estava tocando; se estava parado, abre parado.
 - Vale para todos os vídeos da Mandala (COLR/Orelhão e qualquer outro painel com vídeo).
 
+## Orelhão: três painéis (15/12/2026)
+
+- As 6 funções viraram dois painéis ("Funções 1 a 3" e "Funções 4 a 6") e a parceria com a Prefeitura é o terceiro.
+  Tela larga (≥ 1000 px): lado a lado (1fr 1fr 1.5fr), letra base 22 px; celular: um embaixo do outro.
+- Letra efetiva no computador: 9,1 → 11,5 px (1440) e 7,4 → 9,4 px (1366). O limite é o painel caber sem rolagem.
+
 ## Celular, tablet e computador (11/12/2026)
 
 - Mouse: passar mostra o nome do ícone, clicar abre. Toque: 1º toque mostra o nome (a roda para), 2º toque abre.

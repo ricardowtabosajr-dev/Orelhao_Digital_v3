@@ -738,3 +738,12 @@
 .mandala .vslot.playing:not(.tocando) .vstart { display: grid; }
 .mandala .vslot.multi.playing .vstart { top: calc(50% - 24px); }
 @media (max-width: 600px) { .mandala .vslot .vstart { width: 58px; height: 58px; font-size: 24px; } }
+
+/* 15/12: Orelhão (único painel "side"): três painéis lado a lado na tela larga, para a letra crescer */
+@media (min-width: 1000px) {
+  .mandala .cols.big { grid-template-columns: 1fr 1fr 1.5fr; gap: 12px; }
+  .mandala .cols.big .card { padding: 14px 14px 8px; }
+  .mandala .cols.big h4 { font-size: 15px; }
+  .mandala .cols.big li { font-size: 22px; line-height: 1.32; padding: 5px 0 5px 28px; }
+}
+@media (max-width: 600px) { .mandala .cols.big { grid-template-columns: 1fr; } } /* celular: os três painéis um embaixo do outro */

@@ -313,7 +313,9 @@ export const COLR = {
   stats: [["24 h", "7 dias por semana"], ["5", "funções em um só poste"], ["190 · 192 · 193", "Polícia · SAMU · Bombeiros"]],
   tags: ["Internet via satélite", "Wi-Fi gratuito", "Câmera com IA", "Rack antivandalismo", "Base e aterramento"],
   lists: [
-    { title: "Orelhão inteligente: 5 funções em um só ponto", items: ["**1 · Internet via satélite:** conexão onde não há cabo nem fibra", "**2 · Wi-Fi para a população:** sinal gratuito para quem está ao redor", "**3 · Rack antivandalismo:** roteador, injetor PoE e energia protegidos", "**4 · Orelhão VoIP:** ligação gratuita para **190**, **192** e **193**", "**5 · Base e aterramento:** concreto, eletroduto e aterramento", "**6 · Câmera com IA:** integrada à central de monitoramento"] },
+    // 15/12: as 6 funções viram dois painéis (1 a 3 e 4 a 6) + a parceria: três painéis lado a lado, letra maior
+    { title: "Funções 1 a 3", items: ["**1 · Internet via satélite:** conexão onde não há cabo nem fibra", "**2 · Wi-Fi para a população:** sinal gratuito para quem está ao redor", "**3 · Rack antivandalismo:** roteador, injetor PoE e energia protegidos"] },
+    { title: "Funções 4 a 6", items: ["**4 · Orelhão VoIP:** ligação gratuita para **190**, **192** e **193**", "**5 · Base e aterramento:** concreto, eletroduto e aterramento", "**6 · Câmera com IA:** integrada à central de monitoramento"] },
     { title: "Como funciona a parceria com a Prefeitura", items: ["A Método instala e opera o orelhão, a antena, o Wi-Fi e a caixa de equipamentos, tudo fixado na parede", "A Prefeitura só informa o local (parede de alvenaria) e o ponto elétrico", "Equipamento protegido contra vandalismo: gabinete com fechadura, abraçadeiras e eletroduto, sem cabos expostos", "A Prefeitura ganha um canal direto com o cidadão (saúde, educação, assistência, ouvidoria) e relatórios de acesso, conforme a LGPD"] },
   ],
 };
