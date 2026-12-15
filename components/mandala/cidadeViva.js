@@ -75,10 +75,11 @@ export function montarCidade(host) {
     const fx = fg.createImageData(fw, fh), px = fx.data;
 
     // logo MÉTODO no meio da nuvem, na cor principal da marca (#2a8a8e): a nuvem é clara, então o logo vai colorido
-    const LW = 215, LH = Math.round(LW * logoImg.height / logoImg.width);
+    const LW = 210, LH = Math.round(LW * logoImg.height / logoImg.width);
     const logo = document.createElement("canvas"); logo.width = LW * 2; logo.height = LH * 2;
     { const g = logo.getContext("2d"); g.drawImage(logoImg, 0, 0, logo.width, logo.height); g.globalCompositeOperation = "source-in"; g.fillStyle = "#2a8a8e"; g.fillRect(0, 0, logo.width, logo.height); }
-    const NUVEM = [1352, 352]; // centro da face da nuvem
+    const NUVEM = [1350, 354]; // centro da face da frente da nuvem
+    const INCL = 0.17; // 16/12: a nuvem está em perspectiva; o logo acompanha a inclinação da face para parecer reto no vidro
 
     // carros (prata original + versões pintadas)
     const CORES = [null, [200, 60, 48], [60, 100, 170], [70, 76, 84], [235, 235, 238]];
@@ -162,12 +163,13 @@ export function montarCidade(host) {
         ctx.globalCompositeOperation = "lighter";
         brilho(cx, cy, 170, "137,204,208", 0.18 + 0.22 * pu);
         ctx.globalCompositeOperation = "source-over";
-        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.42); // fundo claro e esfumado atrás do logo, para ele ler bem no vidro
+        ctx.translate(cx, cy); ctx.transform(1, INCL, 0, 1, 0, 0); // daqui em diante, desenha no plano da face da nuvem
+        ctx.save(); ctx.scale(1, 0.42); // fundo claro e esfumado atrás do logo, para ele ler bem no vidro
         const gb = ctx.createRadialGradient(0, 0, 0, 0, 0, LW * 0.62);
         gb.addColorStop(0, "rgba(255,255,255,.62)"); gb.addColorStop(0.7, "rgba(255,255,255,.35)"); gb.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(0, 0, LW * 0.62, 0, 7); ctx.fill(); ctx.restore();
         ctx.shadowColor = "rgba(137,204,208,.95)"; ctx.shadowBlur = (10 + 18 * pu) * k;
-        ctx.drawImage(logo, cx - LW * es / 2, cy - LH * es / 2, LW * es, LH * es);
+        ctx.drawImage(logo, -LW * es / 2, -LH * es / 2, LW * es, LH * es);
         ctx.restore();
       }
 

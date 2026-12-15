@@ -41,6 +41,14 @@ export default function Portfolio({ onVoltar, onFechar, numeros = null, onVerMap
   useEffect(() => { fetchVideosMandala().then((v) => { videos.current = v; }).catch(() => {}); }, [sessao]);
 
   const telaCheia = useCallback(() => { if (document.fullscreenElement) document.exitFullscreen(); else tela.current?.requestFullscreen?.(); }, []);
+  // 16/12: no computador o Portfólio já abre em tela cheia (logo depois da senha ou do clique em Apoio › Portfólio).
+  // O navegador só deixa entrar em tela cheia logo após um clique/tecla; se não deixar, abre normal e o botão continua lá.
+  // Celular e tablet ficam como antes (a Mandala já esconde o botão de tela cheia neles).
+  useEffect(() => {
+    const movel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (movel || document.fullscreenElement || !tela.current?.requestFullscreen) return;
+    tela.current.requestFullscreen().catch(() => {});
+  }, []);
 
   // monta a Mandala; desmonta ao fechar (para o desenho, a música e a narração)
   useEffect(() => {
