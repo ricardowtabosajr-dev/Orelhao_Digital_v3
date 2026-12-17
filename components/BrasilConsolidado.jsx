@@ -6,7 +6,8 @@
 // Diferenças do original: os links das rotas/pesquisa por estado viraram "ver no mapa" e "Pesquisa Municípios" do sistema;
 // a capital de Goiás passou a ser Goiânia (o original usava Brasília).
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { REGIOES, COR_REGIAO, norm, haversine, fmt } from '@/lib/geo';
 import { ROTAS_META } from '@/lib/rotasMeta';
 import { acaoConsultores } from '@/lib/supabase';
@@ -116,6 +117,10 @@ const CAT = [
   { id: 'sdr', nome: 'Só SDR ligando', cor: '#5b7f9e', desc: 'SDR em contato, consultor a definir' },
   { id: 'sem', nome: 'Sem atuação', cor: '#4a4d52', desc: 'consultor "a definir" e sem contato' },
 ];
+const tit = (s) => String(s || '').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+// status de ligação do SDR na planilha vêm sem acento
+const LIG = { incontatavel: 'Incontatável', andamento: 'Em andamento', agendada: 'Agendada', perdido: 'Perdido', retornar: 'Retornar', interessante: 'Interessante' };
+const nomeLig = (s) => LIG[nk(s)] || tit(s);
 function atuacaoDe(idx, uf, mun) {
   const a = idx?.[chaveMun(uf, mun)];
   const bruto = (a?.base?.consultor || a?.cons?.consultor || '').trim();
@@ -125,12 +130,103 @@ function atuacaoDe(idx, uf, mun) {
   const situacao = (a?.base?.situacao || '').trim();
   const temSit = situacao && situacao !== '—';
   return { consultor, situacao: temSit ? situacao : '', sdr: (a?.sdr?.sdr || a?.base?.sdr || '').trim(), ligacao,
-    cat: temSit ? 'neg' : consultor ? 'cons' : sdrAtivo ? 'sdr' : 'sem', proposta: situacao === 'Proposta encaminhada' };
+    cat: temSit ? 'neg' : consultor ? 'cons' : sdrAtivo ? 'sdr' : 'sem', proposta: situacao === 'Proposta encaminhada',
+    temperatura: (a?.base?.temperatura || '').trim(), sdrStatus: ligacao ? nomeLig(ligacao) : 'Nunca contatado' };
 }
-const tit = (s) => String(s || '').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+// tela de detalhe de um quadro da Atuação (abre por cima do painel, com "Voltar")
+// quebra: neg → situação · cons/consultores → consultor · sdr/sem → contato do SDR
+const QUEBRA = {
+  neg: { tit: 'Por situação', de: (m) => tit(m.situacao) },
+  cons: { tit: 'Por consultor', de: (m) => tit(m.consultor) },
+  sdr: { tit: 'Por contato do SDR', de: (m) => m.sdrStatus },
+  sem: { tit: 'Por contato do SDR', de: (m) => m.sdrStatus },
+  consultores: { tit: 'Por consultor', de: (m) => tit(m.consultor) },
+};
+function Detalhe({ det, grupo, lista, onVoltar, onVerMunicipio }) {
+  const [busca, setBusca] = useState('');
+  const [fUf, setFUf] = useState('');
+  const [fQ, setFQ] = useState('');
+  const [ordem, setOrdem] = useState('tups');
+  const topo = useRef(null);
+  useEffect(() => {
+    topo.current?.focus();
+    const esc = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); onVoltar(); } };
+    addEventListener('keydown', esc, true);
+    return () => removeEventListener('keydown', esc, true);
+  }, [onVoltar]);
+  const q = QUEBRA[det.id];
+  const base = lista.filter((m) => (det.id === 'consultores' ? !!m.consultor : m.cat === det.id));
+  const tot = base.reduce((s, m) => s + m.n, 0);
+  const contar = (arr, f) => { const o = {}; arr.forEach((m) => { const k = f(m); (o[k] ??= { k, muns: 0, tups: 0 }); o[k].muns++; o[k].tups += m.n; }); return Object.values(o).sort((a, b) => b.tups - a.tups); };
+  const porQ = contar(base.filter((m) => !fUf || m.uf === fUf), q.de);
+  const porUf = contar(base.filter((m) => !fQ || q.de(m) === fQ), (m) => m.uf);
+  const t = nk(busca);
+  const vis = base.filter((m) => (!fUf || m.uf === fUf) && (!fQ || q.de(m) === fQ) && (!t || nk(m.mun).includes(t) || nk(m.consultor).includes(t) || nk(m.sdr).includes(t)))
+    .sort(ordem === 'nome' ? (a, b) => a.mun.localeCompare(b.mun, 'pt-BR') : ordem === 'uf' ? (a, b) => a.uf.localeCompare(b.uf) || b.n - a.n : (a, b) => b.n - a.n || a.mun.localeCompare(b.mun, 'pt-BR'));
+  const visT = vis.reduce((s, m) => s + m.n, 0);
+  const cor = det.cor;
+  const tela = (
+    <div className="bc-det" role="dialog" aria-label={`${det.nome} · ${grupo.titulo}`} style={{ '--c': cor }}>
+      <header className="bc-det-topo">
+        <button type="button" className="prop-voltar" onClick={onVoltar} ref={topo}>‹ Voltar para a atuação</button>
+        <div className="bc-det-tit">
+          <span className="bc-det-selo"><i />{det.nome}</span>
+          <h2>{grupo.titulo}</h2>
+          <p><b>{fmt(tot)}</b> TUPs em <b>{fmt(base.length)}</b> {base.length === 1 ? 'município' : 'municípios'}{det.desc ? ` · ${det.desc}` : ''}</p>
+        </div>
+        <button type="button" className="admin-x" onClick={onVoltar} aria-label="Voltar para a atuação" title="Voltar (Esc)">×</button>
+      </header>
+      <div className="bc-det-corpo">
+        <div className="bc-dois">
+          <div className="bc-card">
+            <h3>{q.tit}</h3>
+            <div className="bc-chips">{porQ.map((x) => (
+              <button type="button" key={x.k} className={fQ === x.k ? 'on' : ''} onClick={() => setFQ(fQ === x.k ? '' : x.k)} aria-pressed={fQ === x.k}>
+                <span>{x.k || '—'}</span><b>{fmt(x.tups)}</b><small>{x.muns} mun.</small>
+              </button>))}</div>
+          </div>
+          <div className="bc-card">
+            <h3>Por estado</h3>
+            <div className="bc-chips">{porUf.map((x) => (
+              <button type="button" key={x.k} className={fUf === x.k ? 'on' : ''} onClick={() => setFUf(fUf === x.k ? '' : x.k)} aria-pressed={fUf === x.k} title={NOME_UF[x.k]}>
+                <span>{x.k}</span><b>{fmt(x.tups)}</b><small>{x.muns} mun.</small>
+              </button>))}</div>
+          </div>
+        </div>
+        <div className="bc-card">
+          <div className="bc-det-barra">
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar município, consultor ou SDR" aria-label="Buscar na lista" />
+            <select value={ordem} onChange={(e) => setOrdem(e.target.value)} aria-label="Ordenar">
+              <option value="tups">Mais TUPs primeiro</option><option value="nome">Município (A–Z)</option><option value="uf">Estado</option>
+            </select>
+            {(fUf || fQ || busca) && <button type="button" className="bc-limpar" onClick={() => { setFUf(''); setFQ(''); setBusca(''); }}>Limpar filtros</button>}
+          </div>
+          <p className="bc-det-conta">Mostrando <b>{fmt(vis.length)}</b> {vis.length === 1 ? 'município' : 'municípios'} · <b>{fmt(visT)}</b> TUPs{fUf ? ` · ${NOME_UF[fUf]}` : ''}{fQ ? ` · ${fQ}` : ''}</p>
+          <div className="bc-tabela bc-det-tabela"><table>
+            <thead><tr><th>Município</th><th>UF</th><th>TUPs</th><th>Consultor</th><th>Situação</th><th>SDR</th><th>Contato do SDR</th><th>Temperatura</th><th aria-label="Mapa" /></tr></thead>
+            <tbody>{vis.length ? vis.map((m) => (
+              <tr key={`${m.uf}|${m.mun}`}>
+                <td>{m.mun}</td><td>{m.uf}</td><td>{m.n}</td>
+                <td>{m.consultor ? tit(m.consultor) : <span className="bc-apagado">A definir</span>}</td>
+                <td>{m.situacao ? <span className="bc-tag" style={{ '--c': '#89ccd0' }}>{tit(m.situacao)}</span> : <span className="bc-apagado">—</span>}</td>
+                <td>{m.sdr ? tit(m.sdr) : <span className="bc-apagado">—</span>}</td>
+                <td>{m.ligacao ? nomeLig(m.ligacao) : <span className="bc-apagado">Nunca contatado</span>}</td>
+                <td>{m.temperatura ? tit(m.temperatura) : <span className="bc-apagado">—</span>}</td>
+                <td><button type="button" className="bc-mapa" onClick={() => onVerMunicipio?.(m.uf, m.mun)} title="Ver no mapa" aria-label={`Ver ${m.mun} no mapa`}>{IcoMapa}</button></td>
+              </tr>)) : <tr><td colSpan={9}>Nenhum município com esse filtro.</td></tr>}</tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  );
+  const alvo = typeof document !== 'undefined' ? document.querySelector('.bc-tela') : null;
+  return alvo ? createPortal(tela, alvo) : tela;
+}
 
 function Atuacao({ grupo, pontos, idx, onFechar, onVerMunicipio }) {
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const [det, setDet] = useState(null);
+  const voltarDet = useCallback(() => setDet(null), []);
   const muns = {};
   pontos.forEach((p) => {
     const k = `${p.uf}|${nk(p.municipio)}`;
@@ -166,18 +262,22 @@ function Atuacao({ grupo, pontos, idx, onFechar, onVerMunicipio }) {
         </div>
         <div className="bc-atu-kpis">
           {porCat.map((c) => (
-            <div key={c.id} className="bc-atu-kpi" style={{ '--c': c.cor }}>
+            <button type="button" key={c.id} className="bc-atu-kpi" style={{ '--c': c.cor }} disabled={!c.muns} onClick={() => setDet(c)} title={`Ver os ${c.muns} municípios`}>
               <h4><i />{c.nome}</h4>
               <b>{fmt(c.tups)} <small>TUPs · {pct(c.tups, tot)}%</small></b>
               <span>{fmt(c.muns)} {c.muns === 1 ? 'município' : 'municípios'} · {c.desc}</span>
-            </div>
+              <em>Ver municípios ›</em>
+            </button>
           ))}
-          <div className="bc-atu-kpi" style={{ '--c': '#fbbf24' }}>
+          <button type="button" className="bc-atu-kpi" style={{ '--c': '#fbbf24' }} disabled={!consL.length} title="Ver os municípios de cada consultor"
+            onClick={() => setDet({ id: 'consultores', nome: 'Consultores atuando', cor: '#fbbf24', desc: `${consL.length} consultores` })}>
             <h4><i />Consultores atuando</h4>
             <b>{fmt(consL.length)}</b>
             <span>{fmt(lista.filter((m) => m.proposta).length)} {lista.filter((m) => m.proposta).length === 1 ? 'proposta encaminhada' : 'propostas encaminhadas'}</span>
-          </div>
+            <em>Ver consultores ›</em>
+          </button>
         </div>
+        {det && <Detalhe det={det} grupo={grupo} lista={lista} onVoltar={voltarDet} onVerMunicipio={onVerMunicipio} />}
         <div className="bc-dois">
           <div>
             <h3 className="bc-sub">Consultores</h3>
@@ -208,7 +308,7 @@ function Atuacao({ grupo, pontos, idx, onFechar, onVerMunicipio }) {
               <tr key={`${m.uf}|${m.mun}`}>
                 <td>{m.mun}</td><td>{m.uf}</td><td>{m.n}</td><td>{m.consultor ? tit(m.consultor) : '—'}</td>
                 <td><span className="bc-tag" style={{ '--c': c.cor }}>{m.situacao ? tit(m.situacao) : c.nome}</span></td>
-                <td>{m.sdr ? tit(m.sdr) : '—'}{m.ligacao ? ` · ${tit(m.ligacao)}` : ''}</td>
+                <td>{m.sdr ? tit(m.sdr) : '—'}{m.ligacao ? ` · ${nomeLig(m.ligacao)}` : ''}</td>
                 <td><button type="button" className="bc-mapa" onClick={() => onVerMunicipio?.(m.uf, m.mun)} title="Ver no mapa" aria-label={`Ver ${m.mun} no mapa`}>{IcoMapa}</button></td>
               </tr>);
           })}</tbody>

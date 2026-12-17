@@ -115,3 +115,40 @@
 @media (max-width: 1100px) { .bc-atu-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .bc-atu-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .bc-atu-kpi b { font-size: 1.1rem; } .bc-atu-topo p { font-size: 0.8rem; } }
+
+/* quadros da atuação clicáveis + tela de detalhe de cada quadro */
+button.bc-atu-kpi { font: inherit; text-align: left; color: inherit; cursor: pointer; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
+button.bc-atu-kpi:hover:not(:disabled), button.bc-atu-kpi:focus-visible { background: rgba(42, 138, 142, 0.2); border-color: var(--c); transform: translateY(-2px); outline: none; }
+button.bc-atu-kpi:disabled { cursor: default; opacity: 0.6; }
+.bc-atu-kpi em { display: block; margin-top: 0.35rem; font-style: normal; font-size: 0.72rem; font-weight: 700; color: #89ccd0; }
+button.bc-atu-kpi:disabled em { display: none; }
+.bc-det { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: rgb(9, 18, 33); border-radius: inherit; animation: bcEntra 0.22s ease-out; }
+.bc-det-topo { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.3rem; border-bottom: 1px solid rgba(92, 195, 197, 0.2); }
+.bc-det-tit { flex: 1; min-width: 0; }
+.bc-det-tit h2 { margin: 0.3rem 0 0.15rem; font-size: 1.3rem; color: #fff; }
+.bc-det-tit p { margin: 0; font-size: 0.86rem; color: #e8e8e8; }
+.bc-det-tit p b { color: #89ccd0; }
+.bc-det-selo { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #e8e8e8; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 25%, transparent); }
+.bc-det-selo i { width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--c); }
+.bc-det-corpo { flex: 1; overflow-y: auto; padding: 1rem 1.3rem; }
+.bc-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; max-height: 9.5rem; overflow-y: auto; }
+.bc-chips button { font: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 8px; color: #e8e8e8; font-size: 0.8rem; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(146, 148, 151, 0.3); }
+.bc-chips button b { color: #fff; }
+.bc-chips button small { color: #929497; font-size: 0.7rem; }
+.bc-chips button:hover { border-color: #89ccd0; }
+.bc-chips button.on { background: rgba(42, 138, 142, 0.4); border-color: #89ccd0; }
+.bc-det-barra { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.bc-det-barra input { flex: 1 1 14rem; min-width: 0; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid rgba(137, 204, 208, 0.35); background: rgba(0, 0, 0, 0.25); color: #fff; font: inherit; font-size: 0.88rem; }
+.bc-det-barra select { padding: 0.55rem 0.6rem; border-radius: 10px; border: 1px solid rgba(137, 204, 208, 0.35); background: #0f2330; color: #e8e8e8; font: inherit; font-size: 0.84rem; }
+.bc-det-conta { margin: 0.6rem 0; font-size: 0.82rem; color: #929497; }
+.bc-det-conta b { color: #89ccd0; }
+.bc-det-tabela { max-height: none; }
+.bc-apagado { color: #6b6e72; }
+@media (max-width: 560px) {
+  .bc-det-topo { padding: 0.8rem; gap: 0.5rem; flex-wrap: wrap; }
+  .bc-det-tit { order: 3; flex-basis: 100%; }
+  .bc-det-topo .admin-x { margin-left: auto; }
+  .bc-det-corpo { padding: 0.8rem; }
+  .bc-det-tit h2 { font-size: 1.1rem; }
+  .bc-chips { max-height: none; }
+}
