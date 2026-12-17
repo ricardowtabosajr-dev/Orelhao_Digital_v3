@@ -23,6 +23,7 @@ const ObrigacaoTup = dynamic(() => import('@/components/ObrigacaoTup'), { ssr: f
 const FrenteVendas = dynamic(() => import('@/components/FrenteVendas'), { ssr: false });
 const Portfolio = dynamic(() => import('@/components/Portfolio'), { ssr: false });
 const VideosMandala = dynamic(() => import('@/components/VideosMandala'), { ssr: false });
+const BrasilConsolidado = dynamic(() => import('@/components/BrasilConsolidado'), { ssr: false });
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
@@ -241,6 +242,20 @@ const ADMIN_FUNCOES = [
         <circle cx="27" cy="21" r="4" fill="#2a8a8e" /><path d="M33 21h12" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="32" r="4" fill="#2a8a8e" /><path d="M33 32h12" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="43" r="4" fill="#929497" /><path d="M33 43h9" stroke="#89ccd0" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    // 17/12/2026: painel da diretoria trazido de orelhao-digital.pages.dev/estatisticas (mesma base do mapa)
+    id: 'brasil', nome: 'Brasil Consolidado', desc: 'Painel da diretoria: orelhões por região, estado e município, rotas e logística', cor: '#89ccd0', cor2: '#2a8a8e',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="8" y="10" width="48" height="40" rx="5" fill="#fff" />
+        <circle cx="24" cy="30" r="10" fill="#e8e8e8" />
+        <path d="M24 20a10 10 0 0 1 9.4 13.4L24 30Z" fill="#2a8a8e" />
+        <path d="M24 30l9.4 3.4A10 10 0 0 1 16 36Z" fill="#89ccd0" />
+        <rect x="39" y="34" width="4.5" height="10" rx="1" fill="#929497" /><rect x="45.5" y="27" width="4.5" height="17" rx="1" fill="#2a8a8e" /><rect x="39" y="19" width="11" height="3" rx="1.5" fill="#89ccd0" />
+        <path d="M14 46h36" stroke="#e8e8e8" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -1197,8 +1212,8 @@ export default function Home({ regioes = false, novidades = false, tv = false })
           <div className="banner-titulo">
             {/* com a Ação TUPs aberta, a faixa principal vira o cabeçalho dela */}
             {/* no Portfólio (Mandala) a faixa diz só "Soluções Método", sem a linha de baixo */}
-            <h1>{adminTela === 'portfolio' ? 'Soluções Método' : adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : 'Orelhão Digital'}</h1>
-            {adminTela !== 'portfolio' && <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : 'Mapa nacional de TUPs · v2'}</span>}
+            <h1>{adminTela === 'portfolio' ? 'Soluções Método' : adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : adminTela === 'brasil' ? 'Brasil Consolidado' : 'Orelhão Digital'}</h1>
+            {adminTela !== 'portfolio' && <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : adminTela === 'brasil' ? 'Painel da diretoria' : 'Mapa nacional de TUPs · v2'}</span>}
           </div>
         </header>
       )}
@@ -1532,11 +1547,18 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       )}
       {adminTela === 'portfolio' && revistaNaMandala && <RevistaSobreposta onFechar={() => setRevistaNaMandala(false)} />}
       {adminTela === 'vendas' && <FrenteVendas onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} onVerMunicipio={verMunicipioAcao} />}
+      {/* Brasil Consolidado: o estado/município abre no mapa; "Pesquisar" leva à Pesquisa Municípios e volta para cá */}
+      {adminTela === 'brasil' && (
+        <BrasilConsolidado orelhoes={all} onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }}
+          onVerEstado={(u) => { setAdminTela(null); if (mode !== 'cluster') setMode('cluster'); irEstado(u); }}
+          onVerMunicipio={verMunicipioAcao}
+          onPesquisar={(m) => { setSdrInicial({ ...m, de: 'brasil' }); setAdminTela('sdr'); }} />
+      )}
       {adminTela === 'sdr' && (
         <FerramentaSdr orelhoes={all} inicial={sdrInicial} onVerMunicipio={verMunicipioAcao}
           onFechar={() => { setAdminTela(null); setSdrInicial(null); }}
           onMenu={() => { setAdminTela(null); setSdrInicial(null); setAdmin(false); }}
-          onVoltarPainel={() => { setSdrInicial(null); setAdminTela('acao'); }} />
+          onVoltarPainel={() => { const de = sdrInicial?.de; setSdrInicial(null); setAdminTela(de === 'brasil' ? 'brasil' : 'acao'); }} />
       )}
 
       {/* Legenda (retirada no teste a pedido do usuário) */}

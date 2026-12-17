@@ -1,0 +1,117 @@
+/* Apoio › Brasil Consolidado (17/12/2026): cores do manual da marca (#2a8a8e, #89ccd0, #929497, #e8e8e8) */
+.bc-corpo { flex: 1; overflow-y: auto; padding: 1rem 1.3rem 1.6rem; }
+.bc-nota { margin: 0 0 0.9rem; font-size: 0.78rem; line-height: 1.45; color: #929497; }
+.bc-card { background: rgba(20, 38, 60, 0.75); border: 1px solid rgba(137, 204, 208, 0.18); border-radius: 14px; padding: 1rem; margin-bottom: 1rem; min-width: 0; }
+.bc-card h3 { margin: 0 0 0.75rem; font: 700 0.78rem/1.2 'Montserrat', var(--font-sans), sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #89ccd0; }
+.bc-card p { margin: 0; font-size: 0.88rem; color: #e8e8e8; }
+.bc-mt { margin-top: 0.55rem !important; }
+.bc-aviso { color: #fbbf24; font-weight: 700; }
+.bc-vazio { color: #929497 !important; }
+
+.bc-busca { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; }
+.bc-busca input { flex: 1; min-width: 0; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1px solid rgba(137, 204, 208, 0.3); background: #0b1626; color: #fff; font: inherit; font-size: 0.95rem; }
+.bc-busca input:focus { outline: 2px solid #89ccd0; outline-offset: 1px; }
+.bc-limpar { flex-shrink: 0; padding: 0 1rem; border: 0; border-radius: 10px; background: #2a8a8e; color: #fff; font: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer; white-space: nowrap; }
+.bc-limpar:hover { background: #33a0a4; }
+.bc-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem; }
+.bc-filtros select, .bc-filtros button { padding: 0.5rem 0.75rem; border-radius: 9px; border: 1px solid rgba(137, 204, 208, 0.3); background: #0b1626; color: #e8e8e8; font: inherit; font-size: 0.84rem; cursor: pointer; }
+.bc-filtros button.on { background: #89ccd0; color: #04283e; border-color: #89ccd0; font-weight: 700; }
+.bc-escopo { font-size: 0.8rem !important; color: #929497 !important; }
+.bc-escopo b { color: #e8e8e8; }
+.bc-hits { margin-top: 0.6rem; max-height: 15rem; overflow-y: auto; border-radius: 10px; border: 1px solid rgba(137, 204, 208, 0.2); background: #0b1626; }
+.bc-hit { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.55rem 0.75rem; font-size: 0.86rem; color: #e8e8e8; cursor: pointer; border-bottom: 1px solid rgba(137, 204, 208, 0.1); }
+.bc-hit:last-child { border-bottom: 0; }
+.bc-hit:hover, .bc-hit:focus-visible { background: rgba(42, 138, 142, 0.25); outline: none; }
+.bc-hit.vazio { cursor: default; color: #929497; }
+.bc-hit b { color: #fff; }
+.bc-hit button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.6rem; border-radius: 999px; border: 1px solid #89ccd0; background: transparent; color: #89ccd0; font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+.bc-hit button:hover { background: #89ccd0; color: #04283e; }
+
+.bc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.bc-kpi { background: linear-gradient(160deg, rgba(42, 138, 142, 0.32), rgba(20, 38, 60, 0.8)); border: 1px solid rgba(137, 204, 208, 0.25); border-radius: 14px; padding: 0.85rem 1rem; min-width: 0; }
+.bc-kpi h4 { margin: 0 0 0.35rem; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: #89ccd0; font-weight: 700; }
+.bc-kpi b { display: block; font: 800 1.75rem/1.1 'Montserrat', var(--font-sans), sans-serif; color: #fff; }
+.bc-kpi small { display: block; margin-top: 0.3rem; font-size: 0.74rem; color: #e8e8e8; opacity: 0.85; }
+
+.bc-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.bc-dois > .bc-card { margin-bottom: 1rem; }
+
+.bc-rosca { display: flex; align-items: center; gap: 1rem; }
+.bc-rosca svg { width: 11rem; height: 11rem; flex-shrink: 0; }
+.bc-rosca-num { font: 800 22px 'Montserrat', sans-serif; fill: #fff; }
+.bc-rosca-leg { font: 600 10px sans-serif; fill: #929497; text-transform: uppercase; letter-spacing: 0.05em; }
+.bc-rosca ul { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.bc-rosca li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: #e8e8e8; min-width: 0; }
+.bc-rosca li i { width: 0.75rem; height: 0.75rem; border-radius: 3px; flex-shrink: 0; }
+.bc-rosca li b { margin-left: auto; color: #fff; padding-left: 0.5rem; }
+
+.bc-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.38rem; }
+.bc-barras li { display: grid; grid-template-columns: minmax(2.4rem, 9rem) 1fr auto; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: #e8e8e8; }
+.bc-barras li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-barras li div { height: 0.85rem; border-radius: 4px; background: rgba(146, 148, 151, 0.18); overflow: hidden; }
+.bc-barras li div i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #2a8a8e, #89ccd0); }
+.bc-barras li b { color: #fff; min-width: 2.6rem; text-align: right; }
+
+.bc-tabela { overflow-x: auto; }
+.bc-tabela table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.bc-tabela th { text-align: left; padding: 0.45rem 0.5rem; color: #89ccd0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid rgba(137, 204, 208, 0.25); white-space: nowrap; }
+.bc-tabela td { padding: 0.42rem 0.5rem; border-bottom: 1px solid rgba(146, 148, 151, 0.15); color: #e8e8e8; white-space: nowrap; }
+.bc-tabela tr:hover td { background: rgba(42, 138, 142, 0.12); }
+.bc-link { padding: 0; border: 0; background: none; color: #89ccd0; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.bc-link:hover { color: #fff; text-decoration: underline; }
+.bc-mapa { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid rgba(137, 204, 208, 0.45); background: transparent; color: #89ccd0; cursor: pointer; }
+.bc-mapa:hover { background: #89ccd0; color: #04283e; }
+.bc-pesq { padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid rgba(137, 204, 208, 0.45); background: transparent; color: #89ccd0; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.bc-pesq:hover { background: #89ccd0; color: #04283e; }
+
+@media (max-width: 900px) {
+  .bc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bc-dois { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .bc-corpo { padding: 0.8rem 0.7rem 1.2rem; }
+  .bc-busca { flex-direction: column; }
+  .bc-limpar { padding: 0.65rem 1rem; }
+  .bc-filtros select { flex: 1 1 45%; min-width: 0; }
+  .bc-filtros button { flex: 1 1 45%; }
+  .bc-kpi b { font-size: 1.4rem; }
+  .bc-rosca { flex-direction: column; align-items: stretch; }
+  .bc-rosca svg { align-self: center; width: 9.5rem; height: 9.5rem; }
+  .bc-hit { flex-wrap: wrap; }
+}
+
+/* rosca clicável + atuação dos consultores */
+.bc-fatia { transition: opacity 0.2s, transform 0.2s; transform-origin: 90px 90px; }
+.bc-fatia:hover, .bc-fatia.ativa { transform: scale(1.05); }
+.bc-fatia.apagada { opacity: 0.35; }
+.bc-rosca li.clica button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 0.45rem; width: 100%; cursor: pointer; padding: 0.22rem 0.4rem; border-radius: 6px; }
+.bc-rosca li.clica button:hover, .bc-rosca li.clica button:focus-visible { background: rgba(42, 138, 142, 0.2); outline: none; }
+.bc-rosca li.ativa button { background: rgba(42, 138, 142, 0.32); box-shadow: inset 0 0 0 1px #89ccd0; }
+.bc-rosca li.apagada { opacity: 0.5; }
+.bc-dica { margin: 0.7rem 0 0; }
+.bc-atu { border-color: rgba(137, 204, 208, 0.55); scroll-margin-top: 1rem; animation: bcEntra 0.25s ease-out; }
+@keyframes bcEntra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.bc-atu-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+.bc-atu-topo h3 { margin: 0 0 0.25rem; }
+.bc-atu-topo p { margin: 0; color: #e8e8e8; font-size: 0.88rem; }
+.bc-atu-topo p b { color: #89ccd0; }
+.bc-pilha { display: flex; height: 0.9rem; border-radius: 999px; overflow: hidden; background: rgba(146, 148, 151, 0.2); margin: 0.9rem 0; }
+.bc-pilha i { display: block; height: 100%; }
+.bc-atu-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.9rem; }
+.bc-atu-kpi { background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(146, 148, 151, 0.2); border-left: 3px solid var(--c); border-radius: 10px; padding: 0.6rem 0.75rem; min-width: 0; }
+.bc-atu-kpi h4 { margin: 0 0 0.2rem; font-size: 0.72rem; color: #929497; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.35rem; }
+.bc-atu-kpi h4 i { width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--c); }
+.bc-atu-kpi b { display: block; font-size: 1.35rem; color: #fff; }
+.bc-atu-kpi b small { font-size: 0.72rem; color: #89ccd0; font-weight: 600; }
+.bc-atu-kpi span { display: block; font-size: 0.74rem; color: #929497; line-height: 1.35; }
+.bc-sub { font-size: 0.9rem !important; margin: 0.4rem 0 0.4rem !important; color: #89ccd0 !important; }
+.bc-rola { max-height: 19rem; overflow-y: auto; }
+.bc-rola thead th { position: sticky; top: 0; background: #12343a; z-index: 1; }
+.bc-ufs { color: #929497; font-size: 0.7rem; margin-left: 0.3rem; }
+.bc-tag { display: inline-block; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: #e8e8e8; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 30%, transparent); }
+.bc-pct { display: inline-block; vertical-align: middle; width: 3.2rem; height: 0.45rem; border-radius: 999px; background: rgba(146, 148, 151, 0.25); margin-right: 0.35rem; overflow: hidden; }
+.bc-pct i { display: block; height: 100%; background: #2a8a8e; }
+.bc-mt { margin-top: 0.8rem; margin-bottom: 0; }
+@media (max-width: 1100px) { .bc-atu-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .bc-atu-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .bc-atu-kpi b { font-size: 1.1rem; } .bc-atu-topo p { font-size: 0.8rem; } }
