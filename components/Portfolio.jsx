@@ -34,6 +34,7 @@ export default function Portfolio({ onVoltar, onFechar, numeros = null, onVerMap
   useEffect(() => { setSlot(document.getElementById('topbar-acao')); }, []);
   // em construção: entra com a senha de gestão geral (GestaoEntrada so="geral"); se ela deixar de valer na aba, fecha
   useSenhaEsquecida('gestaoSenha', () => onFechar?.());
+  useSenhaEsquecida('portfolioSenha', () => onFechar?.()); // 18/12: senha só do Portfólio (perfil 'portfolio')
   // vídeos oficiais dos painéis (migração 021; enviados em Gestão › Vídeos da Mandala). Sem eles, cada painel fica só com a foto.
   const videos = useRef({});
   const ext = useRef({});

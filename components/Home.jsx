@@ -262,7 +262,7 @@ const ADMIN_FUNCOES = [
   {
     // Em atualização (11/12/2026): ícone "em construção" e travado pela senha de gestão geral (a mesma do Painel de Gestão).
     // Ícone antigo (a própria Mandala) guardado em ICONE_MANDALA, para voltar quando a Mandala for liberada a todos.
-    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Em construção: pede a senha de gestão', cor: '#89ccd0', cor2: '#2a8a8e', senhaGestao: 'geral',
+    id: 'portfolio', nome: 'Portfólio de Soluções', desc: 'Em construção: pede a senha de gestão ou a senha do portfólio', cor: '#89ccd0', cor2: '#2a8a8e', senhaGestao: ['geral', 'portfolio'], // 18/12: aceita também a senha só do Portfólio (app_config 'gestao_senha:portfolio')
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M32 9 21 47h22Z" fill="#2a8a8e" />
@@ -1524,7 +1524,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {gestaoPedir && (
         <GestaoEntrada onCancelar={() => setGestaoPedir(false)}
           {...(gestaoPedir.so ? { so: gestaoPedir.so, destino: gestaoPedir.destino, titulo: gestaoPedir.titulo,
-            texto: 'Área em construção. Informe a senha de gestão para entrar.' } : {})}
+            texto: [].concat(gestaoPedir.so).includes('portfolio') ? 'Área em construção. Informe a senha de gestão ou a senha do portfólio.' : 'Área em construção. Informe a senha de gestão para entrar.' } : {})}
           onAbrir={(tela) => { setGestaoPedir(false); setAdmin(false); setAdminTela(tela); }} />
       )}
       {/* Painel de Gestão (senha de gestão geral): ícones das ferramentas; cada uma volta para ele */}
