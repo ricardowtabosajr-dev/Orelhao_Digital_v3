@@ -29,3 +29,6 @@ scripts/guia/pagina.html
 scripts/guia/folha.html
 scripts/guia/*.png
 .next-prod
+
+# áudio das ligações de teste dos orelhões (só local)
+.discador-audio/

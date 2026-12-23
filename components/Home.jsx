@@ -24,6 +24,7 @@ const FrenteVendas = dynamic(() => import('@/components/FrenteVendas'), { ssr: f
 const Portfolio = dynamic(() => import('@/components/Portfolio'), { ssr: false });
 const VideosMandala = dynamic(() => import('@/components/VideosMandala'), { ssr: false });
 const BrasilConsolidado = dynamic(() => import('@/components/BrasilConsolidado'), { ssr: false });
+const Satelital = dynamic(() => import('@/components/Satelital'), { ssr: false }); // Painel de Gestão › Método Satelital (20/12/2026)
 const TelefoneLogGestao = dynamic(() => import('@/components/GestaoGeral').then((m) => m.TelefoneLogGestao), { ssr: false });
 const RevistaSobreposta = dynamic(() => import('@/components/RevistaCurva').then((m) => m.RevistaSobreposta), { ssr: false });
 
@@ -202,7 +203,7 @@ const TV_TEMPO = {
 };
 
 // telas que usam a faixa principal do topo para os seus botões (Voltar, Sair, Fechar…)
-const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas', 'portfolio', 'mvideos'];
+const TELAS_TOPO = ['acao', 'sdr', 'uso', 'gestao', 'tlog', 'obrig', 'obrigG', 'vendas', 'portfolio', 'mvideos', 'satelital'];
 
 // Funções do painel de administração: cada uma abre a sua tela (adminTela = id)
 // (cor = cor do cartão; senha = pede senha; gestao = não aparece na grade: abre pelo botão Gestão,
@@ -1043,6 +1044,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
   // painel de administração (botão no lugar do antigo "Perto de mim"); fecha com Esc
   const [admin, setAdmin] = useState(false);
   const [adminTela, setAdminTela] = useState(null); // tela aberta a partir do painel (ex.: 'propostas')
+  const [satTitulo, setSatTitulo] = useState(null); // Método Satelital › Swap COLR troca o título da barra (22/12/2026)
   const [revistaNaMandala, setRevistaNaMandala] = useState(false); // Revista digital aberta por cima do Portfólio (Mandala segue montada)
   // números ao vivo da base para os painéis COLR e QR Code do Portfólio
   const numerosBase = useMemo(() => {
@@ -1212,8 +1214,8 @@ export default function Home({ regioes = false, novidades = false, tv = false })
           <div className="banner-titulo">
             {/* com a Ação TUPs aberta, a faixa principal vira o cabeçalho dela */}
             {/* no Portfólio (Mandala) a faixa diz só "Soluções Método", sem a linha de baixo */}
-            <h1>{adminTela === 'portfolio' ? 'Soluções Método' : adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : adminTela === 'brasil' ? 'Brasil Consolidado' : 'Orelhão Digital'}</h1>
-            {adminTela !== 'portfolio' && <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : adminTela === 'brasil' ? 'Painel da diretoria' : 'Mapa nacional de TUPs · v2'}</span>}
+            <h1>{adminTela === 'portfolio' ? 'Soluções Método' : adminTela === 'acao' ? 'Ação TUPs' : adminTela === 'sdr' ? 'Pesquisa Municípios' : adminTela === 'brasil' ? 'Brasil Consolidado' : adminTela === 'satelital' ? (satTitulo || 'Método Satelital') : 'Orelhão Digital'}</h1>
+            {adminTela !== 'portfolio' && <span>{adminTela === 'acao' ? 'Apresentação executiva' : adminTela === 'sdr' ? 'Pesquisa de e-mail, telefone e nome · Coletivo' : adminTela === 'brasil' ? 'Painel da diretoria' : adminTela === 'satelital' ? (satTitulo ? 'Método Satelital' : 'Sistema de vendas') : 'Mapa nacional de TUPs · v2'}</span>}
           </div>
         </header>
       )}
@@ -1532,6 +1534,7 @@ export default function Home({ regioes = false, novidades = false, tv = false })
       {adminTela === 'uso' && <UsoSistema onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'tlog' && <TelefoneLogGestao onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
       {adminTela === 'mvideos' && <VideosMandala onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} />}
+      {adminTela === 'satelital' && <Satelital onFechar={() => setAdminTela(null)} onVoltar={() => setAdminTela('gestao')} onTitulo={setSatTitulo} />}
       {adminTela === 'revista' && <RevistaSobreposta onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {adminTela === 'guia' && <RevistaSobreposta qual="guia" onFechar={() => setAdminTela(null)} onVoltar={() => { setAdminTela(null); setAdmin(true); }} />}
       {/* Obrigação TUP: direto pela senha do perfil 'obrigacao' (obrig) ou pelo Painel de Gestão (obrigG) */}

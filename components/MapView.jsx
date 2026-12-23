@@ -289,7 +289,7 @@ function Mapa({ points, mode, basemap = 'sat', orbit = false, onOrbitStop, editi
 
       loaded.current = true;
       setPronto(true);
-      onReady?.();
+      onReady?.(m); // Swap COLR (22/12/2026) usa o mapa para pintar a área do ISP; o Orelhão Digital não usa o onReady
     });
     return () => m.remove();
   }, []);
@@ -577,7 +577,7 @@ function Mapa({ points, mode, basemap = 'sat', orbit = false, onOrbitStop, editi
       atualizar();
     })();
     m.on('zoom', atualizar);
-    return () => { vivo = false; m.off('zoom', atualizar); marcadores.forEach((x) => x.marker.remove()); if (m.getLayer('uf-siglas')) m.setLayoutProperty('uf-siglas', 'visibility', 'visible'); };
+    return () => { vivo = false; m.off('zoom', atualizar); marcadores.forEach((x) => x.marker.remove()); if (m.style && m.getLayer('uf-siglas')) m.setLayoutProperty('uf-siglas', 'visibility', 'visible'); };
   }, [points, mode, pronto, teste]);
 
   // Selecionado

@@ -50,6 +50,10 @@ export default function Rua() {
   const orelhao = { lat: num('lat'), lng: num('lng') };
   const vista = num('vlat') !== null && num('vlng') !== null ? { lat: num('vlat'), lng: num('vlng'), heading: num('h') ?? 0, pitch: num('p') ?? 0 } : null;
   const nome = sp.get('nome') || '';
+  // canal=swap (Método Satelital › Swap COLR, 22/12/2026): a marcação volta só para o Swap, que grava na base própria;
+  // nada vai para a base principal de orelhões
+  const swap = sp.get('canal') === 'swap';
+  const CANAL = swap ? 'swap-colr-marcar' : 'orelhao-marcar', PENDENTE = swap ? 'swap-colr-marca-pendente' : MARCA_PENDENTE;
   const linkGoogle = vista
     ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${vista.lat},${vista.lng}&heading=${vista.heading}&pitch=${vista.pitch}&fov=80`
     : `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${orelhao.lat},${orelhao.lng}`;
@@ -64,9 +68,9 @@ export default function Rua() {
   const fecharSemStreetView = async () => {
     setFechando(true);
     if (id != null) {
-      try { await Promise.race([marcarSemStreetView(id), new Promise((r) => setTimeout(r, 4000))]); } catch {}
-      try { const bc = new BroadcastChannel('orelhao-marcar'); bc.postMessage({ tipo: 'sem-sv', id }); bc.close(); } catch {}
-      try { localStorage.setItem('orelhao-sem-sv', JSON.stringify({ id, n: Date.now() })); } catch {}
+      if (!swap) try { await Promise.race([marcarSemStreetView(id), new Promise((r) => setTimeout(r, 4000))]); } catch {}
+      try { const bc = new BroadcastChannel(CANAL); bc.postMessage({ tipo: 'sem-sv', id }); bc.close(); } catch {}
+      if (!swap) try { localStorage.setItem('orelhao-sem-sv', JSON.stringify({ id, n: Date.now() })); } catch {}
     }
     window.close();
     setFechando(false);
@@ -123,8 +127,8 @@ export default function Rua() {
     // mesmo formato da extensão: h = direção, t = inclinação no padrão da URL do Google (90 = horizonte)
     const msg = { lat: pos.lat(), lng: pos.lng(), h: ((pov.heading % 360) + 360) % 360, t: 90 + pov.pitch, id, n: Date.now() };
     try {
-      try { localStorage.setItem(MARCA_PENDENTE, JSON.stringify(msg)); } catch {}
-      if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel('orelhao-marcar'); bc.postMessage(msg); bc.close(); }
+      try { localStorage.setItem(PENDENTE, JSON.stringify(msg)); } catch {}
+      if (typeof BroadcastChannel !== 'undefined') { const bc = new BroadcastChannel(CANAL); bc.postMessage(msg); bc.close(); }
       setEnvio('ok');
       // volta para o mapa: fecha esta aba (se o navegador deixar)
       setTimeout(() => { window.close(); }, 900);

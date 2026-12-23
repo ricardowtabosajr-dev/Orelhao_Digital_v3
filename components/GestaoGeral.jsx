@@ -61,6 +61,19 @@ const ITENS = [
     ),
   },
   {
+    // 20/12/2026: sistema de vendas da antena satelital (projeto Starlink-Vendas), em teste (components/Satelital.jsx)
+    id: 'satelital', nome: 'Método Satelital', desc: 'Venda da antena satelital com telefone e Webex: cliente, apresentação, preços e proposta Word', cor: '#89ccd0', cor2: '#2a8a8e',
+    icone: (
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="9" y="9" width="46" height="46" rx="8" fill="#fff" />
+        <g transform="rotate(-35 44 20)"><rect x="40" y="16" width="8" height="8" rx="1.5" fill="#2a8a8e" /><rect x="31" y="17.5" width="8" height="5" rx="1" fill="#89ccd0" /><rect x="49" y="17.5" width="8" height="5" rx="1" fill="#89ccd0" /></g>
+        <path d="M38 27 27 37" stroke="#89ccd0" strokeWidth="2" strokeDasharray="2.5 2.5" strokeLinecap="round" />
+        <path d="M15 33a12 12 0 0 0 16 16Z" fill="#2a8a8e" />
+        <path d="M23 41l-4 9M17 50h8" stroke="#929497" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
     id: 'mvideos', nome: 'Vídeos da Mandala', desc: 'O vídeo oficial de cada painel do Portfólio de Soluções, igual para todos', cor: '#2dd4bf', cor2: '#0e7490',
     icone: (
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">

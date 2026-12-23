@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Outfit, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fd8"/><stop offset="1" stop-color="#d6efff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#ceu)"/>
+  <g fill="#fff" opacity=".85"><ellipse cx="170" cy="120" rx="90" ry="26"/><ellipse cx="225" cy="100" rx="55" ry="30"/><ellipse cx="1030" cy="90" rx="80" ry="22"/></g>
+  <!-- chao: praca -->
+  <rect y="560" width="1200" height="160" fill="#7cae5a"/>
+  <path d="M330 720 L470 560 L590 560 L720 720 Z" fill="#d9c9a8"/>
+  <!-- escola -->
+  <rect x="250" y="300" width="580" height="270" fill="#f3e3c3"/>
+  <rect x="250" y="520" width="580" height="50" fill="#2a8f86"/>
+  <path d="M220 305 L540 180 L860 305 Z" fill="#b9553c"/>
+  <rect x="385" y="322" width="310" height="52" rx="8" fill="#fff"/>
+  <text x="540" y="358" text-anchor="middle" font-size="30" font-weight="800" fill="#16405c">ESCOLA MUNICIPAL</text>
+  <g fill="#8fc7ee" stroke="#fff" stroke-width="8">
+    <rect x="290" y="400" width="90" height="85"/><rect x="400" y="400" width="70" height="85"/>
+    <rect x="610" y="400" width="70" height="85"/><rect x="700" y="400" width="90" height="85"/>
+  </g>
+  <rect x="500" y="410" width="80" height="160" fill="#6b4a32"/><circle cx="564" cy="495" r="6" fill="#ffd76a"/>
+  <!-- antena Standard fixa na parede, acima do telhado -->
+  <path d="M830 420 L880 420 L880 190" fill="none" stroke="#3b4350" stroke-width="14" stroke-linejoin="round"/>
+  <rect x="822" y="392" width="16" height="56" rx="4" fill="#3b4350"/>
+  <g transform="rotate(-20 880 170)">
+    <rect x="788" y="142" width="184" height="54" rx="10" fill="#f7f9fb" stroke="#3b4350" stroke-width="7"/>
+  </g>
+  <path d="M874 420 C874 470 850 490 828 492" fill="none" stroke="#222" stroke-width="4"/>
+  <!-- sinal -->
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round">
+    <path d="M905 108 q22 -20 50 -16"/><path d="M890 80 q36 -34 86 -28"/><path d="M875 52 q52 -48 122 -40"/>
+  </g>
+  <!-- praca: arvores, banco e pessoas -->
+  <g>
+    <rect x="96" y="470" width="24" height="120" fill="#6b4a32"/><circle cx="108" cy="440" r="72" fill="#3f8a4a"/><circle cx="62" cy="475" r="46" fill="#4c9b55"/>
+    <rect x="1070" y="490" width="22" height="110" fill="#6b4a32"/><circle cx="1081" cy="455" r="66" fill="#3f8a4a"/><circle cx="1122" cy="492" r="40" fill="#4c9b55"/>
+  </g>
+  <g fill="#8a5a34"><rect x="900" y="590" width="130" height="14" rx="6"/><rect x="900" y="560" width="130" height="12" rx="6"/><rect x="912" y="600" width="10" height="34"/><rect x="1008" y="600" width="10" height="34"/></g>
+  <g fill="#16405c">
+    <circle cx="190" cy="575" r="18"/><path d="M168 650 q0 -55 22 -55 q22 0 22 55 z"/>
+    <circle cx="240" cy="595" r="14"/><path d="M223 655 q0 -44 17 -44 q17 0 17 44 z"/>
+  </g>
+  <rect x="197" y="598" width="12" height="20" rx="3" fill="#ffd76a"/>
+</svg>
