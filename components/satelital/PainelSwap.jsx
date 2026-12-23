@@ -6,7 +6,7 @@
 // Nada aqui grava: é leitura. "Ver no mapa" fecha o painel e abre o provedor, o município ou o orelhão no mapa do Swap.
 
 import { useMemo, useRef, useState } from 'react';
-import { foneFmt } from '@/lib/satelital/swapColr';
+import { foneFmt, contatoDe, emailUtil, TIPO_EMAIL } from '@/lib/satelital/swapColr';
 import { confirmado, UF_NOME, norm } from '@/lib/geo';
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
@@ -52,6 +52,7 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
   const [loc, setLoc] = useState('');
   const [aba, setAba] = useState('isps');
   const [busca, setBusca] = useState('');
+  const [soEmail, setSoEmail] = useState(false); // aba Provedores: só os que têm e-mail comercial
   const [aberto, setAberto] = useState(null); // município com a lista de provedores aberta
   const [recorte, setRecorte] = useState(null); // chave de RECORTES ou 'faixa:<i>'
   const lista = useRef(null);
@@ -118,13 +119,17 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
 
   const q = norm(busca.trim());
   const qd = busca.replace(/\D/g, '');
-  const listaIsps = useMemo(() => (q ? d.isps.filter((x) => norm(x.nome).includes(q) || (qd.length >= 3 && x.cnpj.replace(/\D/g, '').includes(qd))) : d.isps), [d, q, qd]);
+  const nComEmail = useMemo(() => d.isps.filter((x) => contatoDe(isps, x.cnpj)?.emails.some((e) => e.t === 'comercial')).length, [d, isps]);
+  const listaIsps = useMemo(() => d.isps.filter((x) => (!q || norm(x.nome).includes(q) || (qd.length >= 3 && x.cnpj.replace(/\D/g, '').includes(qd)))
+    && (!soEmail || contatoDe(isps, x.cnpj)?.emails.some((e) => e.t === 'comercial'))), [d, q, qd, soEmail, isps]);
   const listaMuns = useMemo(() => (q ? d.muns.filter((x) => norm(x.nome).includes(q) || norm(UF_NOME[x.uf] || '').includes(q)) : d.muns), [d, q]);
   const listaTups = useMemo(() => (q ? filtro.filter((p) => norm(`${p.localidade} ${p.municipio}`).includes(q) || (qd.length >= 3 && String(p.term).includes(qd))) : filtro), [filtro, q, qd]);
 
   const baixar = () => {
-    if (aba === 'isps') baixarCsv([['Provedor', 'CNPJ', 'Estados', 'Municípios', 'Orelhões COLR na área', 'Maior provedor em (municípios)'],
-      ...listaIsps.map((x) => [x.nome, x.cnpj, [...x.ufs].sort().join(' '), x.muns.size, x.tups, x.maior.size])], 'Swap COLR - provedores');
+    if (aba === 'isps') baixarCsv([['Provedor', 'CNPJ', 'Estados', 'Municípios', 'Orelhões COLR na área', 'Maior provedor em (municípios)', 'E-mail comercial', 'Outros e-mails comerciais', 'E-mail pessoal', 'E-mail de privacidade (não usar para venda)', 'Telefone 1', 'Telefone 2', 'Site', 'Origem do contato'],
+      ...listaIsps.map((x) => { const c = contatoDe(isps, x.cnpj), em = (t) => (c?.emails || []).filter((e) => e.t === t).map((e) => e.e);
+        return [x.nome, x.cnpj, [...x.ufs].sort().join(' '), x.muns.size, x.tups, x.maior.size, em('comercial')[0] || '', em('comercial').slice(1).join(' | '), em('pessoal').join(' | '), em('privacidade').join(' | '),
+          c?.fones[0] ? foneFmt(c.fones[0].n) : '', c?.fones[1] ? foneFmt(c.fones[1].n) : '', c?.site || '', c ? [c.fones[0]?.o, c.site && 'site ' + c.site].filter(Boolean).join(' / ') : '']; })], 'Swap COLR - provedores');
     else if (aba === 'muns') baixarCsv([['Município', 'UF', 'Código IBGE', 'Orelhões COLR', 'Ativos na Anatel', 'Localizados', 'Provedores no município', 'Maior provedor'],
       ...listaMuns.map((x) => [x.nome, x.uf, x.ibge, x.total, x.ativos, x.loc, x.provs, x.maior ? nomeIsp(x.maior) : ''])], 'Swap COLR - municípios');
     else baixarCsv([['Número', 'Localidade', 'Município', 'UF', 'Situação na Anatel', 'Situação na Hughes', 'Designação Hughes', 'População', 'CNL', 'Provedores no município', 'Maior provedor', 'Localizado', 'Latitude', 'Longitude'],
@@ -180,12 +185,14 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
             {aba === 'isps' && (
               <>
                 <h3>Provedores <small>({fmt(listaIsps.length)}; mostrando até 100, os que cobrem mais orelhões primeiro)</small></h3>
+                {isps?.contatos && <div className="sw-pn-recorte"><span>{fmt(nComEmail)} provedores com <b>e-mail comercial</b> encontrado no site · telefone da Receita para quase todos</span>
+                  <button type="button" className="sat-dir-pdf" onClick={() => setSoEmail((x) => !x)} aria-pressed={soEmail}>{soEmail ? 'Mostrar todos' : 'Só com e-mail comercial'}</button></div>}
                 <div className="sat-dir-tab"><table>
-                  <thead><tr><th>Provedor</th><th>CNPJ</th><th>Estados</th><th className="n">Municípios</th><th className="n">Orelhões na área</th><th className="n">Maior em</th><th /></tr></thead>
-                  <tbody>{listaIsps.slice(0, 100).map((x) => (
+                  <thead><tr><th>Provedor</th><th>CNPJ</th><th>Estados</th><th className="n">Municípios</th><th className="n">Orelhões na área</th><th className="n">Maior em</th>{isps?.contatos && <><th>Telefone</th><th>E-mail</th></>}<th /></tr></thead>
+                  <tbody>{listaIsps.slice(0, 100).map((x) => { const c = contatoDe(isps, x.cnpj), em = emailUtil(c); return (
                     <tr key={x.cnpj}><td>{x.nome}</td><td><small>{x.cnpj}</small></td><td>{[...x.ufs].sort().join(' ')}</td><td className="n">{fmt(x.muns.size)}</td><td className="n">{fmt(x.tups)}</td><td className="n">{x.maior.size ? fmt(x.maior.size) : <small>—</small>}</td>
-                      <td><button type="button" className="sat-orl-um" onClick={() => onIsp(x.cnpj)} title="Fechar o painel e pintar a área deste provedor no mapa">Ver no mapa</button></td></tr>
-                  ))}</tbody>
+                      {isps?.contatos && <><td>{c?.fones[0] ? <small>{foneFmt(c.fones[0].n)}</small> : <small>—</small>}</td><td>{em ? <small title={TIPO_EMAIL[em.t]}>{em.e}{em.t !== 'comercial' ? ' *' : ''}</small> : <small>—</small>}</td></>}
+                      <td><button type="button" className="sat-orl-um" onClick={() => onIsp(x.cnpj)} title="Fechar o painel e pintar a área deste provedor no mapa">Ver no mapa</button></td></tr>); })}</tbody>
                 </table></div>
               </>
             )}

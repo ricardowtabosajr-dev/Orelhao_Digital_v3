@@ -1133,3 +1133,10 @@ a.sv-ch:hover{background:rgba(42,138,142,.3)}
   .sat-swap .sw-curto { height: auto; }
   .sat-palco.swap-on .sat-legenda { bottom: calc(46dvh + 16px); }
 }
+
+/* Contatos do provedor (cartão do Swap COLR) */
+.sw-ct { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; color: inherit; }
+.sat-swap .sv-atl a.sw-ct { padding: 10px 14px; border-radius: 12px; border: 1px solid #243049; background: #121a2b; }
+.sat-swap .sv-atl a.sw-ct:hover, .sat-swap a.sw-ct:hover { border-color: #89ccd0; }
+.sat-swap a.sw-ct { padding: 10px 14px; border-radius: 12px; border: 1px solid #243049; background: #121a2b; margin-top: 6px; }
+.sat-swap a.sw-ct .tx b { font-size: 14px; overflow-wrap: anywhere; } .sat-swap a.sw-ct .tx small { display: block; color: #929497; font-size: 12px; overflow-wrap: anywhere; }

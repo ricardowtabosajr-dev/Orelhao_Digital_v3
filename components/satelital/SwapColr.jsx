@@ -13,7 +13,7 @@ import PainelSwap from '@/components/satelital/PainelSwap';
 import { swapColrLer, swapColrGravar, swapColrMarcar } from '@/lib/supabase';
 import { confirmado, bounds, UF_NOME, norm } from '@/lib/geo';
 import { linkRua, TEM_STREET_VIEW_PROPRIO } from '@/lib/marcar';
-import { cnpjOk, cnpjFmt, soDigitos, consultaCnpj, foneFmt, validaBaseTups, validaBaseIsps, montarPontos } from '@/lib/satelital/swapColr';
+import { cnpjOk, cnpjFmt, soDigitos, consultaCnpj, foneFmt, validaBaseTups, validaBaseIsps, montarPontos, contatoDe, TIPO_EMAIL } from '@/lib/satelital/swapColr';
 
 const K_RECENTES = 'swapIspsRecentes';
 const CANAL = 'swap-colr-marcar', PENDENTE = 'swap-colr-marca-pendente';
@@ -487,6 +487,21 @@ export default function SwapColr({ senha, onFechar }) {
                   </div>
                 ))}
               </div>
+              {(() => { const c = contatoDe(ispsBase, ispInfo.cnpj); return (
+                <div className="sv-dados sw-contatos">
+                  <div className="sv-dt">Contatos</div>
+                  {!c ? <div className="mut">{ispsBase?.contatos ? 'Contatos deste provedor ainda não levantados.' : 'Contatos ainda não carregados: use "Atualizar base" com o arquivo de ISPs com contatos.'}</div> : (
+                    <>
+                      {c.fones.length > 0 && <div className="sv-atl"><span>Telefones</span>{c.fones.map((x) => (
+                        <a key={x.n} className="sw-ct" href={`tel:+55${x.n}`}><span className="tx"><b>{foneFmt(x.n)}</b><small>{x.w ? 'WhatsApp · ' : ''}{x.o === 'Receita Federal' ? 'Receita Federal' : 'Site do provedor'}</small></span></a>))}</div>}
+                      {c.emails.length > 0 && <div className="sv-atl"><span>E-mails</span>{c.emails.map((x) => (
+                        <a key={x.e} className="sw-ct" href={`mailto:${x.e}`}><span className="tx"><b>{x.e}</b><small>{x.o ? 'publicado em ' + x.o.replace(/^https?:\/\/(www\.)?/, '') : ''}</small></span><i className={`tg ${x.t === 'comercial' ? 'pub' : 'priv'}`}>{TIPO_EMAIL[x.t] || x.t}</i></a>))}</div>}
+                      {!c.emails.length && <div className="mut">Nenhum e-mail encontrado no site (a Receita não divulga e-mail).</div>}
+                      {c.site && <a className="sw-ct" href={`https://${c.site}`} target="_blank" rel="noopener noreferrer"><span className="tx"><b>{c.site}</b><small>Site com o CNPJ do provedor confirmado</small></span></a>}
+                      {c.emails.some((x) => x.t === 'privacidade') && <div className="mut" style={{ fontSize: 12 }}>E-mails de privacidade/ouvidoria não são para venda.</div>}
+                    </>
+                  )}
+                </div>); })()}
               {receita && (
                 <div className="sv-dados">
                   <div className="sv-dt">Dados da Receita</div>
