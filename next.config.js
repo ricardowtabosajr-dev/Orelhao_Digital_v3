@@ -9,7 +9,8 @@
 const CSP = [
   "default-src 'self'",
   // Next.js usa scripts embutidos na página; Google Maps (Street View próprio) carrega scripts do Google
-  "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com",
+  // 'unsafe-eval' só no servidor de desenvolvimento (o modo dev do Next.js precisa; o site publicado não tem)
+  "script-src 'self' 'unsafe-inline' " + (process.env.NODE_ENV === 'production' ? '' : "'unsafe-eval' ") + "https://maps.googleapis.com https://maps.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   // imagens, mapas, vídeos e dados vêm de vários serviços (Supabase, mapas, Wikipedia, governo…)
