@@ -7,6 +7,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { foneFmt, contatoDe, emailUtil, TIPO_EMAIL } from '@/lib/satelital/swapColr';
+import CampoEmail from '@/components/satelital/CampoEmail';
 import { confirmado, UF_NOME, norm } from '@/lib/geo';
 import PainelConectividade from '@/components/satelital/PainelConectividade';
 
@@ -46,7 +47,7 @@ function baixarCsv(linhas, nome) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
-export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp, onMunicipio, onOrelhao }) {
+export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp, onMunicipio, onOrelhao, onSalvarEmail }) {
   const [uf, setUf] = useState('');
   const [anatel, setAnatel] = useState('');
   const [hughes, setHughes] = useState('');
@@ -54,6 +55,7 @@ export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp,
   const [aba, setAba] = useState('isps');
   const [busca, setBusca] = useState('');
   const [soEmail, setSoEmail] = useState(false); // aba Provedores: só os que têm e-mail comercial
+  const [soSem, setSoSem] = useState(false); // aba Provedores: só os que NÃO têm e-mail comercial (para digitar à mão)
   const [aberto, setAberto] = useState(null); // município com a lista de provedores aberta
   const [conect, setConect] = useState(false); // tela do Projeto de Conectividade (campanha de e-mail)
   const [recorte, setRecorte] = useState(null); // chave de RECORTES ou 'faixa:<i>'
@@ -121,9 +123,10 @@ export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp,
 
   const q = norm(busca.trim());
   const qd = busca.replace(/\D/g, '');
-  const nComEmail = useMemo(() => d.isps.filter((x) => contatoDe(isps, x.cnpj)?.emails.some((e) => e.t === 'comercial')).length, [d, isps]);
+  const temEmail = (cnpj) => contatoDe(isps, cnpj)?.emails.some((e) => e.t === 'comercial');
+  const nComEmail = useMemo(() => d.isps.filter((x) => temEmail(x.cnpj)).length, [d, isps]); // eslint-disable-line react-hooks/exhaustive-deps
   const listaIsps = useMemo(() => d.isps.filter((x) => (!q || norm(x.nome).includes(q) || (qd.length >= 3 && x.cnpj.replace(/\D/g, '').includes(qd)))
-    && (!soEmail || contatoDe(isps, x.cnpj)?.emails.some((e) => e.t === 'comercial'))), [d, q, qd, soEmail, isps]);
+    && (!soEmail || temEmail(x.cnpj)) && (!soSem || !temEmail(x.cnpj))), [d, q, qd, soEmail, soSem, isps]); // eslint-disable-line react-hooks/exhaustive-deps
   const listaMuns = useMemo(() => (q ? d.muns.filter((x) => norm(x.nome).includes(q) || norm(UF_NOME[x.uf] || '').includes(q)) : d.muns), [d, q]);
   const listaTups = useMemo(() => (q ? filtro.filter((p) => norm(`${p.localidade} ${p.municipio}`).includes(q) || (qd.length >= 3 && String(p.term).includes(qd))) : filtro), [filtro, q, qd]);
 
@@ -188,13 +191,19 @@ export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp,
             {aba === 'isps' && (
               <>
                 <h3>Provedores <small>({fmt(listaIsps.length)}; mostrando até 100, os que cobrem mais orelhões primeiro)</small></h3>
-                {isps?.contatos && <div className="sw-pn-recorte"><span>{fmt(nComEmail)} provedores com <b>e-mail comercial</b> encontrado no site · telefone da Receita para quase todos</span>
-                  <button type="button" className="sat-dir-pdf" onClick={() => setSoEmail((x) => !x)} aria-pressed={soEmail}>{soEmail ? 'Mostrar todos' : 'Só com e-mail comercial'}</button></div>}
+                {isps && <div className="sw-pn-recorte"><span>{fmt(nComEmail)} provedores com <b>e-mail comercial</b> · {fmt(d.isps.length - nComEmail)} sem e-mail (você pode digitar à mão)</span>
+                  <span className="cm-filtros">
+                    <button type="button" className="sat-dir-pdf" onClick={() => { setSoEmail((x) => !x); setSoSem(false); }} aria-pressed={soEmail}>{soEmail ? 'Mostrar todos' : 'Só com e-mail comercial'}</button>
+                    <button type="button" className="sat-dir-pdf" onClick={() => { setSoSem((x) => !x); setSoEmail(false); }} aria-pressed={soSem}>{soSem ? 'Mostrar todos' : 'Só sem e-mail'}</button>
+                  </span></div>}
+                {isps?.manuaisErro && <p className="cm-erro" role="alert">Não consegui ler os e-mails digitados à mão agora: o que você digitou está guardado, mas não aparece aqui. Atualize a página; se continuar, me avise.</p>}
                 <div className="sat-dir-tab"><table>
-                  <thead><tr><th>Provedor</th><th>CNPJ</th><th>Estados</th><th className="n">Municípios</th><th className="n">Orelhões na área</th><th className="n">Maior em</th>{isps?.contatos && <><th>Telefone</th><th>E-mail</th></>}<th /></tr></thead>
+                  <thead><tr><th>Provedor</th><th>CNPJ</th><th>Estados</th><th className="n">Municípios</th><th className="n">Orelhões na área</th><th className="n">Maior em</th>{isps && <><th>Telefone</th><th>E-mail</th></>}<th /></tr></thead>
                   <tbody>{listaIsps.slice(0, 100).map((x) => { const c = contatoDe(isps, x.cnpj), em = emailUtil(c); return (
                     <tr key={x.cnpj}><td>{x.nome}</td><td><small>{x.cnpj}</small></td><td>{[...x.ufs].sort().join(' ')}</td><td className="n">{fmt(x.muns.size)}</td><td className="n">{fmt(x.tups)}</td><td className="n">{x.maior.size ? fmt(x.maior.size) : <small>—</small>}</td>
-                      {isps?.contatos && <><td>{c?.fones[0] ? <small>{foneFmt(c.fones[0].n)}</small> : <small>—</small>}</td><td>{em ? <small title={TIPO_EMAIL[em.t]}>{em.e}{em.t !== 'comercial' ? ' *' : ''}</small> : <small>—</small>}</td></>}
+                      {isps && <><td>{c?.fones[0] ? <small>{foneFmt(c.fones[0].n)}</small> : <small>—</small>}</td>
+                        <td>{onSalvarEmail ? <CampoEmail compacto valor={em ? em.e + (em.t !== 'comercial' ? ' *' : '') : ''} manual={!!isps.manuais?.[x.cnpj]?.e} onSalvar={(v) => onSalvarEmail(x.cnpj, v)} />
+                          : em ? <small title={TIPO_EMAIL[em.t]}>{em.e}{em.t !== 'comercial' ? ' *' : ''}</small> : <small>—</small>}</td></>}
                       <td><button type="button" className="sat-orl-um" onClick={() => onIsp(x.cnpj)} title="Fechar o painel e pintar a área deste provedor no mapa">Ver no mapa</button></td></tr>); })}</tbody>
                 </table></div>
               </>

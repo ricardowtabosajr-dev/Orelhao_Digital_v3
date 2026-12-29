@@ -10,10 +10,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import MapView from '@/components/MapView';
 import PainelSwap from '@/components/satelital/PainelSwap';
-import { swapColrLer, swapColrGravar, swapColrMarcar } from '@/lib/supabase';
+import CampoEmail from '@/components/satelital/CampoEmail';
+import { swapColrLer, swapColrGravar, swapColrMarcar, swapColrEmailManualLer, swapColrEmailManualGravar } from '@/lib/supabase';
 import { confirmado, bounds, UF_NOME, norm } from '@/lib/geo';
 import { linkRua, TEM_STREET_VIEW_PROPRIO } from '@/lib/marcar';
-import { cnpjOk, cnpjFmt, soDigitos, consultaCnpj, foneFmt, validaBaseTups, validaBaseIsps, montarPontos, contatoDe, TIPO_EMAIL } from '@/lib/satelital/swapColr';
+import { cnpjOk, cnpjFmt, soDigitos, consultaCnpj, foneFmt, validaBaseTups, validaBaseIsps, montarPontos, contatoDe, juntarEmailsManuais, emailUtil, TIPO_EMAIL } from '@/lib/satelital/swapColr';
 
 const K_RECENTES = 'swapIspsRecentes';
 const CANAL = 'swap-colr-marcar', PENDENTE = 'swap-colr-marca-pendente';
@@ -83,9 +84,19 @@ export default function SwapColr({ senha, onFechar }) {
   const campo = useRef(null);
   const arquivo = useRef(null);
 
-  const carregar = () => swapColrLer(senha).then((d) => { setDados(d); setErroBase(''); })
+  const carregar = () => swapColrLer(senha).then(async (d) => {
+    if (d?.isps) { let erroMan = false; const man = await swapColrEmailManualLer(senha).catch((e) => { erroMan = true; console.warn('e-mails digitados à mão: leitura falhou', e?.message); return null; }); d = { ...d, isps: { ...juntarEmailsManuais(d.isps, man), manuaisErro: erroMan } }; } // e-mails digitados à mão
+    setDados(d); setErroBase('');
+  })
     .catch((e) => { setDados(null); setErroBase(e.bloqueado || e.senha ? e.message : 'Não foi possível ler a base do Swap COLR agora.'); });
   useEffect(() => { carregar(); setRecentes(lerRecentes()); }, [senha]); // eslint-disable-line react-hooks/exhaustive-deps
+  // grava o e-mail digitado à mão e recarrega: aparece no mapa, no Painel e na campanha. Devolve a mensagem de erro, ou '' quando deu certo.
+  const salvarEmail = async (cnpj, email) => {
+    const r = await swapColrEmailManualGravar(senha, cnpj, email, 'Painel');
+    if (r?.erro === 'email') return 'E-mail inválido. Confira o endereço.';
+    if (r?.erro) return 'Não foi possível salvar.';
+    await carregar(); return '';
+  };
   useEffect(() => { const q = matchMedia('(max-width: 760px)'), f = () => setCel(q.matches); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
 
   const pontos = useMemo(() => montarPontos(dados?.tups, dados?.marcas), [dados]);
@@ -374,7 +385,7 @@ export default function SwapColr({ senha, onFechar }) {
         slot,
       )}
       {painel && base && (
-        <PainelSwap senha={senha} pontos={pontos} isps={ispsBase} info={dados?.tups_info} onFechar={() => setPainel(false)}
+        <PainelSwap senha={senha} pontos={pontos} isps={ispsBase} info={dados?.tups_info} onSalvarEmail={salvarEmail} onFechar={() => setPainel(false)}
           onIsp={(cj) => { setPainel(false); abrirIsp(cj); }}
           onMunicipio={(u, nome) => { setPainel(false); setIsp(null); setReceita(null); setSelId(null); carregarRegioes(u); setUf(u); setMacro(null); setMunicipio(nome); }}
           onOrelhao={(p) => { setPainel(false); setIsp(null); setReceita(null); if (mode === 'localizados' && !confirmado(p)) setMode('cluster'); carregarRegioes(p.uf); setUf(p.uf); setMacro(null); setMunicipio(p.municipio); abrir(p); }} />
@@ -495,12 +506,14 @@ export default function SwapColr({ senha, onFechar }) {
                       {c.fones.length > 0 && <div className="sv-atl"><span>Telefones</span>{c.fones.map((x) => (
                         <a key={x.n} className="sw-ct" href={`tel:+55${x.n}`}><span className="tx"><b>{foneFmt(x.n)}</b><small>{x.w ? 'WhatsApp · ' : ''}{x.o === 'Receita Federal' ? 'Receita Federal' : 'Site do provedor'}</small></span></a>))}</div>}
                       {c.emails.length > 0 && <div className="sv-atl"><span>E-mails</span>{c.emails.map((x) => (
-                        <a key={x.e} className="sw-ct" href={`mailto:${x.e}`}><span className="tx"><b>{x.e}</b><small>{x.o ? 'publicado em ' + x.o.replace(/^https?:\/\/(www\.)?/, '') : ''}</small></span><i className={`tg ${x.t === 'comercial' ? 'pub' : 'priv'}`}>{TIPO_EMAIL[x.t] || x.t}</i></a>))}</div>}
+                        <a key={x.e} className="sw-ct" href={`mailto:${x.e}`}><span className="tx"><b>{x.e}</b><small>{x.o === 'manual' ? 'digitado à mão' : x.o ? 'publicado em ' + x.o.replace(/^https?:\/\/(www\.)?/, '') : ''}</small></span><i className={`tg ${x.t === 'comercial' ? 'pub' : 'priv'}`}>{TIPO_EMAIL[x.t] || x.t}</i></a>))}</div>}
                       {!c.emails.length && <div className="mut">Nenhum e-mail encontrado no site (a Receita não divulga e-mail).</div>}
                       {c.site && <a className="sw-ct" href={`https://${c.site}`} target="_blank" rel="noopener noreferrer"><span className="tx"><b>{c.site}</b><small>Site com o CNPJ do provedor confirmado</small></span></a>}
                       {c.emails.some((x) => x.t === 'privacidade') && <div className="mut" style={{ fontSize: 12 }}>E-mails de privacidade/ouvidoria não são para venda.</div>}
                     </>
                   )}
+                  {ispsBase && (() => { const em = emailUtil(c), man = ispsBase.manuais?.[ispInfo.cnpj]; return (
+                    <div className="sv-atl"><span>E-mail para a campanha</span><CampoEmail valor={man?.e || (em?.t === 'comercial' ? em.e : '')} manual={!!man?.e} onSalvar={(v) => salvarEmail(ispInfo.cnpj, v)} /></div>); })()}
                 </div>); })()}
               {receita && (
                 <div className="sv-dados">

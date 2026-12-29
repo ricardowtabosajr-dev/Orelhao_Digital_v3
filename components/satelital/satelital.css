@@ -1170,3 +1170,16 @@ a.sv-ch:hover{background:rgba(42,138,142,.3)}
 .cn-acoes button { background: transparent; color: #e8e8e8; border: 1px solid #89ccd0; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
 .cn-acoes button:hover:not([disabled]) { background: #2a8a8e; color: #fff; }
 .cn-acoes .cn-sim { border-style: dashed; border-color: #929497; }
+
+/* e-mail do provedor digitado à mão (campo no cartão do mapa e na lista do Painel) */
+.cm-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cm-campo.cm-cp { flex-wrap: nowrap; }
+.cm-valor { color: #e8e8e8; overflow-wrap: anywhere; }
+.cm-vazio { color: #929497; }
+.cm-tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid #89ccd0; color: #89ccd0; font-size: 10px; font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
+.cm-in { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid #243049; background: #121a2b; color: #e8e8e8; font: inherit; font-size: 14px; }
+.cm-in:focus { outline: 2px solid #89ccd0; outline-offset: 1px; }
+.cm-cp .cm-in { flex: 0 1 210px; padding: 5px 10px; font-size: 13px; }
+.cm-bt { white-space: nowrap; }
+.cm-erro { flex-basis: 100%; color: #e8e8e8; background: #2a8a8e22; border: 1px solid #89ccd0; border-radius: 8px; padding: 4px 10px; }
+.cm-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
