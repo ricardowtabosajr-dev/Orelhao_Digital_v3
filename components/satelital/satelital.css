@@ -1140,3 +1140,33 @@ a.sv-ch:hover{background:rgba(42,138,142,.3)}
 .sat-swap .sv-atl a.sw-ct:hover, .sat-swap a.sw-ct:hover { border-color: #89ccd0; }
 .sat-swap a.sw-ct { padding: 10px 14px; border-radius: 12px; border: 1px solid #243049; background: #121a2b; margin-top: 6px; }
 .sat-swap a.sw-ct .tx b { font-size: 14px; overflow-wrap: anywhere; } .sat-swap a.sw-ct .tx small { display: block; color: #929497; font-size: 12px; overflow-wrap: anywhere; }
+
+/* Projeto de Conectividade (campanha de e-mail para os provedores): dentro do Painel do Swap COLR */
+.cn-painel { z-index: 3; }
+.cn-sec { display: flex; flex-direction: column; gap: 10px; }
+.cn-sec label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #e8e8e8; }
+.cn-sec input:not([type=checkbox]), .cn-sec textarea, .cn-sec select { background: #0e1d1e; color: #e8e8e8; border: 1px solid #929497; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; }
+.cn-sec textarea { resize: vertical; line-height: 1.45; }
+.cn-sec .cn-chk { flex-direction: row; align-items: center; gap: 8px; }
+.cn-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.cn-selo { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #89ccd0; color: #0e1d1e; font-size: 11px; font-weight: 700; letter-spacing: .04em; vertical-align: middle; }
+.cn-aviso { margin: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid #89ccd0; background: #2a8a8e22; color: #e8e8e8; font-size: 14px; }
+.cn-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cn-linha select { flex: 1; min-width: 200px; width: auto; }
+.cn-prev { border: 1px solid #929497; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cn-prev p { margin: 0; }
+.cn-corpo { background: #fff; color: #1a1a1a; border-radius: 10px; padding: 14px; max-height: 320px; overflow: auto; }
+.cn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cn-chips button { background: transparent; color: #e8e8e8; border: 1px solid #929497; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+.cn-chips button.on { background: #2a8a8e; border-color: #89ccd0; color: #fff; }
+.cn-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cn-lista li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #929497; border-radius: 12px; }
+.cn-lista li > div:first-child { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.cn-lista blockquote { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid #89ccd0; color: #e8e8e8; font-size: 13px; white-space: pre-wrap; }
+.cn-st { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #92949733; font-size: 12px; }
+.cn-st.st-positivo { background: #2a8a8e; color: #fff; }
+.cn-st.st-negativo, .cn-st.st-removido, .cn-st.st-invalido, .cn-st.st-erro { background: #92949755; }
+.cn-acoes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.cn-acoes button { background: transparent; color: #e8e8e8; border: 1px solid #89ccd0; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.cn-acoes button:hover:not([disabled]) { background: #2a8a8e; color: #fff; }
+.cn-acoes .cn-sim { border-style: dashed; border-color: #929497; }

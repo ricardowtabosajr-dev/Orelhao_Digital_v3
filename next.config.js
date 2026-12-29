@@ -1,9 +1,8 @@
 // Cabeçalhos de segurança (18/12/2026, fase 1 da proteção anti-robô, parte B).
 // Valem para todas as páginas e arquivos do site.
 //   * nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy: valendo.
-//   * Content-Security-Policy: em modo "só registrar" (Report-Only). Não bloqueia nada; o navegador só avisa no
-//     console o que seria barrado. Quando os testes mostrarem que nada legítimo cai, troca para o cabeçalho
-//     'Content-Security-Policy' (sem -Report-Only) para passar a bloquear.
+//   * Content-Security-Policy: valendo (bloqueia) desde 28/12/2026, depois de um passeio por todas as telas sem
+//     nenhuma violação. Se algo legítimo cair, o navegador mostra no console "Refused to ...": ajuste a lista abaixo.
 //   * X-Robots-Tag: o sistema é de uso interno; pede para os buscadores não indexarem.
 
 // de onde o site pode carregar cada tipo de coisa
@@ -34,7 +33,7 @@ const CABECALHOS = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   // microfone (telefone), câmera, localização (botão "onde estou") e tela cheia só para o próprio site
   { key: 'Permissions-Policy', value: 'microphone=(self), camera=(self), geolocation=(self), fullscreen=(self), payment=(), usb=(), serial=(), bluetooth=(), midi=()' },
-  { key: 'Content-Security-Policy-Report-Only', value: CSP },
+  { key: 'Content-Security-Policy', value: CSP },
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];
 

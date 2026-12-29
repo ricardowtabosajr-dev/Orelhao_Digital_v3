@@ -8,6 +8,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { foneFmt, contatoDe, emailUtil, TIPO_EMAIL } from '@/lib/satelital/swapColr';
 import { confirmado, UF_NOME, norm } from '@/lib/geo';
+import PainelConectividade from '@/components/satelital/PainelConectividade';
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -45,7 +46,7 @@ function baixarCsv(linhas, nome) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
-export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMunicipio, onOrelhao }) {
+export default function PainelSwap({ senha, pontos, isps, info, onFechar, onIsp, onMunicipio, onOrelhao }) {
   const [uf, setUf] = useState('');
   const [anatel, setAnatel] = useState('');
   const [hughes, setHughes] = useState('');
@@ -54,6 +55,7 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
   const [busca, setBusca] = useState('');
   const [soEmail, setSoEmail] = useState(false); // aba Provedores: só os que têm e-mail comercial
   const [aberto, setAberto] = useState(null); // município com a lista de provedores aberta
+  const [conect, setConect] = useState(false); // tela do Projeto de Conectividade (campanha de e-mail)
   const [recorte, setRecorte] = useState(null); // chave de RECORTES ou 'faixa:<i>'
   const lista = useRef(null);
 
@@ -143,6 +145,7 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
         <header className="sat-dir-cab">
           <div><em>Swap COLR</em><h2>Painel do Swap COLR</h2>
             <p>{fmt(pontos.length)} orelhões COLR com tráfego{info?.arquivo ? ` (${info.arquivo})` : ''}, cruzados com a situação na Anatel e na Hughes e com os provedores dos municípios onde estão.</p></div>
+          {senha && <button type="button" className="sat-dir-pdf" onClick={() => setConect(true)} title="Campanha de e-mail para os provedores">Projeto de Conectividade</button>}
           <button type="button" className="sat-dir-pdf" onClick={baixar} title="Planilha com a lista da aba aberta, respeitando os filtros">Baixar lista</button>
           <button type="button" className="sat-dir-x" onClick={onFechar} aria-label="Fechar" title="Fechar (Esc)">
             <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
@@ -228,6 +231,7 @@ export default function PainelSwap({ pontos, isps, info, onFechar, onIsp, onMuni
           </section>
         </div>
       </div>
+      {conect && <PainelConectividade senha={senha} isps={isps} pontos={pontos} onFechar={() => setConect(false)} />}
     </div>
   );
 }

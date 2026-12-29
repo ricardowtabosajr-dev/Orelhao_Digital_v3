@@ -32,3 +32,4 @@ scripts/guia/*.png
 
 # áudio das ligações de teste dos orelhões (só local)
 .discador-audio/
+.conectividade-simulador/

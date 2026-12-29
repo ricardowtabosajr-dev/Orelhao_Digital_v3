@@ -374,7 +374,7 @@ export default function SwapColr({ senha, onFechar }) {
         slot,
       )}
       {painel && base && (
-        <PainelSwap pontos={pontos} isps={ispsBase} info={dados?.tups_info} onFechar={() => setPainel(false)}
+        <PainelSwap senha={senha} pontos={pontos} isps={ispsBase} info={dados?.tups_info} onFechar={() => setPainel(false)}
           onIsp={(cj) => { setPainel(false); abrirIsp(cj); }}
           onMunicipio={(u, nome) => { setPainel(false); setIsp(null); setReceita(null); setSelId(null); carregarRegioes(u); setUf(u); setMacro(null); setMunicipio(nome); }}
           onOrelhao={(p) => { setPainel(false); setIsp(null); setReceita(null); if (mode === 'localizados' && !confirmado(p)) setMode('cluster'); carregarRegioes(p.uf); setUf(p.uf); setMacro(null); setMunicipio(p.municipio); abrir(p); }} />
