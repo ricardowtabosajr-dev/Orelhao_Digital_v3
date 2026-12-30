@@ -6,7 +6,7 @@
 // Enquanto o modo de teste estiver ligado, nenhum e-mail sai para um provedor: tudo vai para o e-mail de teste.
 
 import { useEffect, useMemo, useState } from 'react';
-import { conectividadeLer, conectividadeConfig, conectividadeSelecionar, conectividadeMarcar } from '@/lib/supabase';
+import { conectividadeLer, conectividadeLimparFila, conectividadeConfig, conectividadeSelecionar, conectividadeMarcar } from '@/lib/supabase';
 import { UF_NOME } from '@/lib/geo';
 import { CAMPOS, MODELO_PADRAO, montarPublico, variaveisDe, renderizar, pendencias, STATUS } from '@/lib/satelital/conectividade';
 
@@ -72,12 +72,14 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
   }, (r) => `Na fila: ${fmt(r.novos)} novos${r.ja_existiam ? `, ${fmt(r.ja_existiam)} já estavam` : ''}${r.na_lista_de_saida ? `, ${fmt(r.na_lista_de_saida)} na lista de saída (não entram)` : ''}.`);
 
   const enviar = () => guarda(() => chamar('/api/conectividade/enviar', senha), (r) => r.aviso || `${fmt(r.enviados)} enviado(s)${r.falhas ? `, ${fmt(r.falhas)} com problema` : ''}${r.modo === 'simulador' ? ' (simulador: nada saiu de verdade)' : r.teste ? ' (modo de teste: tudo foi para o e-mail de teste)' : ''}.`);
+  const limparFila = () => { if (!window.confirm(`Apagar os ${limpaveis} e-mails que não saíram (na fila, com erro ou tirados da fila)? Quem já foi enviado não é afetado.`)) return; return guarda(() => conectividadeLimparFila(senha), (r) => `Fila limpa: ${fmt(r.removidos)} removido(s).`); };
   const verificar = () => guarda(() => chamar('/api/conectividade/monitorar', senha), (r) => `Caixa conferida: ${fmt(r.respostas)} resposta(s), ${fmt(r.removidos)} pedido(s) para sair, ${fmt(r.devolvidos)} devolvido(s), ${fmt(r.avisosPositivo)} aviso(s) de positivo, ${fmt(r.avisosSdr)} aviso(s) ao SDR${r.erros?.length ? '. Atenção: ' + r.erros.join(' / ') : ''}.`);
   const classificar = (e, st) => guarda(() => conectividadeMarcar(senha, e.id, st, st === 'removido' ? { detalhe: 'Marcado no Painel.' } : {}, 'Painel'));
   const simular = (e, texto) => guarda(() => chamar('/api/conectividade/simular', senha, { conversaId: e.conversa_id, de: e.email, assunto: 'Re: ' + (e.assunto || ''), texto }), 'Resposta simulada colocada na caixa de teste. Clique em "Verificar respostas".');
 
   const envios = dados?.envios || [];
   const cont = useMemo(() => { const c = {}; envios.forEach((e) => { c[e.status] = (c[e.status] || 0) + 1; }); return c; }, [envios]);
+  const limpaveis = envios.filter((e) => ['pendente', 'erro', 'cancelado'].includes(e.status) && !e.enviado_em).length; // nunca saíram: na fila, com erro ou tirados da fila
   const lista = filtroSt ? envios.filter((e) => e.status === filtroSt) : envios;
   const campo = (rot, chave, ph, tipo = 'text') => (
     <label>{rot}<input type={tipo} value={cfg[chave] ?? ''} placeholder={ph} onChange={(e) => setCfg((c) => ({ ...c, [chave]: tipo === 'number' ? Number(e.target.value) : e.target.value }))}
@@ -147,8 +149,16 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
               <div className="cn-linha">
                 <button type="button" className="sat-dir-pdf" disabled={ocupado || !publico.length} onClick={colocarNaFila}>Colocar na fila ({fmt(Math.min(publico.length, 600))})</button>
                 <button type="button" className="sat-dir-pdf" disabled={ocupado || !cont.pendente || nPend > 0} title={nPend ? 'Resolva os itens pendentes do texto' : ''} onClick={enviar}>Enviar a fila ({fmt(cont.pendente || 0)})</button>
+                <button type="button" className="sat-dir-pdf" disabled={ocupado || !limpaveis} title="Apaga os e-mails que ainda não saíram (na fila, com erro ou tirados da fila), sem enviar nada" onClick={limparFila}>Limpar fila ({fmt(limpaveis)})</button>
                 <button type="button" className="sat-dir-pdf" disabled={ocupado} onClick={verificar}>Verificar respostas</button>
               </div>
+              {(nPend > 0 || !cont.pendente) && (
+                <p className="sw-pn-nota cn-motivo" role="status">
+                  {nPend > 0
+                    ? <>"Enviar a fila" está travado: o texto ainda tem item por preencher ({[...pend.colchetes, ...pend.desconhecidos.map((k) => `{${k}}`)].slice(0, 4).join(', ')}). Corrija na seção 2 e clique em "Salvar texto".</>
+                    : <>"Enviar a fila" está travado: a fila está vazia. Clique em "Colocar na fila" (depois de salvar o texto) para preparar os envios.</>}
+                </p>
+              )}
             </section>
 
             <section className="sat-dir-card cn-sec">
