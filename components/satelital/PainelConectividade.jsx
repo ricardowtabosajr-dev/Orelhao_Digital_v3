@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { conectividadeLer, conectividadeLimparFila, conectividadeConfig, conectividadeSelecionar, conectividadeMarcar } from '@/lib/supabase';
 import { UF_NOME } from '@/lib/geo';
+import ResultadosConectividade from './ResultadosConectividade';
 import { CAMPOS, MODELO_PADRAO, montarPublico, variaveisDe, renderizar, pendencias, STATUS } from '@/lib/satelital/conectividade';
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
@@ -34,6 +35,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
   const [busca, setBusca] = useState('');
   const [prev, setPrev] = useState(0);
   const [filtroSt, setFiltroSt] = useState('');
+  const [aba, setAba] = useState('resultados'); // 'resultados' (visão gerencial) ou 'config' (etapas 1 a 4)
 
   const contagem = useMemo(() => { const m = new Map(); (pontos || []).forEach((p) => { const k = String(p.ibge); m.set(k, (m.get(k) || 0) + 1); }); return m; }, [pontos]);
   // um ponto por município (prefere o que o time já localizou à mão), para dar a latitude e a longitude no texto
@@ -103,8 +105,14 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
         {!isps && <p className="sat-dir-vazio">A base de ISPs ainda não foi carregada. Use "Atualizar base" no cartão do Swap COLR.</p>}
         {dados && isps && (
           <div className="sat-dir-corpo">
+            <div className="svp-tabs cn-abas" role="tablist">
+              {[['resultados', 'Resultados'], ['config', 'Configurar e enviar']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={aba === k} className={aba === k ? 'on' : ''} onClick={() => setAba(k)}>{t}</button>)}
+            </div>
             {aviso && <p className="cn-aviso" role="status">{aviso}</p>}
 
+            {aba === 'resultados' && <ResultadosConectividade envios={envios} cfg={cfg} ocupado={ocupado} onVerificar={verificar} onClassificar={classificar} onIrConfig={() => setAba('config')} />}
+
+            {aba === 'config' && <>
             <section className="sat-dir-card cn-sec">
               <h3>1. Configuração {cfg.modo_teste !== false && <span className="cn-selo">MODO DE TESTE</span>}</h3>
               <label className="cn-chk"><input type="checkbox" checked={cfg.modo_teste !== false} disabled={ocupado} onChange={(e) => {
@@ -192,6 +200,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
               </ul>
               {lista.length > 200 && <p className="sw-pn-nota">Mostrando 200 de {fmt(lista.length)}. Use os filtros acima.</p>}
             </section>
+            </>}
           </div>
         )}
       </div>

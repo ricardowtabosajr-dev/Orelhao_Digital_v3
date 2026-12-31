@@ -1170,6 +1170,22 @@ a.sv-ch:hover{background:rgba(42,138,142,.3)}
 .cn-acoes button { background: transparent; color: #e8e8e8; border: 1px solid #89ccd0; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
 .cn-acoes button:hover:not([disabled]) { background: #2a8a8e; color: #fff; }
 .cn-acoes .cn-sim { border-style: dashed; border-color: #929497; }
+/* aba Resultados (visão gerencial da campanha) */
+.cn-abas { margin: 0; flex: none; } /* sem isso o corpo em coluna achata as abas no celular e no tablet */
+.cn-res-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.cn-res-topo p { margin: 0; color: #e8e8e8; font-size: 14px; }
+.cn-res-topo .cn-selo { margin: 0 6px 0 0; }
+.cn-res-acoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cn-res-acoes button { width: 100%; text-align: left; background: transparent; color: #e8e8e8; border: 1px solid #89ccd055; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.cn-res-acoes button b { display: inline-block; min-width: 34px; color: #fff; font-size: 16px; }
+.cn-res-acoes button:hover { border-color: #89ccd0; background: #14263c; }
+.cn-res-acoes button.on { background: #2a8a8e44; border-color: #89ccd0; }
+.cn-painel .sat-dir-tab td .cn-st { margin-left: 0; white-space: nowrap; }
+.cn-res-teste { color: #929497; }
+.cn-res-venc { color: #89ccd0; font-weight: 800; }
+.cn-res-ac { white-space: nowrap; }
+.cn-res-ac button { background: transparent; color: #e8e8e8; border: 1px solid #89ccd0; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; margin-right: 4px; }
+.cn-res-ac button:hover:not([disabled]) { background: #2a8a8e; color: #fff; }
 
 /* e-mail do provedor digitado à mão (campo no cartão do mapa e na lista do Painel) */
 .cm-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
