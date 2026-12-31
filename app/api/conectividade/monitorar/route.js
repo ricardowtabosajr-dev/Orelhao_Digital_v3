@@ -22,7 +22,7 @@ export async function POST(req) {
   const dias = Math.max(1, Number(cfg.dias_sem_resposta) || 3);
   const teste = cfg.modo_teste !== false;
   const marcar = (id, status, extra) => rpc('conectividade_marcar', { p_senha: senha, p_id: id, p_status: status, p_dados: extra || {}, p_por: 'Sistema' }).catch(() => null);
-  const resumo = { respostas: 0, removidos: 0, devolvidos: 0, automaticas: 0, avisosPositivo: 0, avisosSdr: 0, erros: [] };
+  const resumo = { lidas: 0, casadas: 0, respostas: 0, removidos: 0, devolvidos: 0, automaticas: 0, avisosPositivo: 0, avisosSdr: 0, erros: [] };
 
   // 1) respostas
   const envios = dados.envios || [];
@@ -31,8 +31,10 @@ export async function POST(req) {
   let recebidas = [];
   try { recebidas = await correio.lerRecebidas({ desde: new Date(desdeMs - 3600e3).toISOString() }); }
   catch (err) { resumo.erros.push('Leitura da caixa: ' + err.message); }
+  resumo.lidas = recebidas.length;
   for (const m of recebidas) {
     const e = porConversa.get(m.conversaId);
+    if (e) resumo.casadas++;
     if (!e || e.status !== 'enviado') continue; // só a primeira resposta de quem está aguardando
     const tipo = classificarResposta(m), texto = String(m.texto || '').slice(0, 3900);
     if (tipo === 'automatica') { resumo.automaticas++; continue; }
@@ -57,7 +59,7 @@ export async function POST(req) {
 
   // 3) sem resposta no prazo -> SDR (enquanto não houver SDR, vai ao e-mail de teste/confirmação)
   const destSdr = ER.test(cfg.sdr_email || '') && !teste ? cfg.sdr_email : destConf;
-  for (const e of envios.filter((x) => semRespostaVencido(x, dias))) {
+  for (const e of envios.filter((x) => semRespostaVencido(x, dias, new Date(), teste))) {
     if (!destSdr) { resumo.erros.push('Sem destinatário do SDR configurado.'); break; }
     try {
       const av = avisoSdr(e, dias);
