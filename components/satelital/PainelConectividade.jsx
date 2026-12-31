@@ -36,7 +36,9 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
   const [filtroSt, setFiltroSt] = useState('');
 
   const contagem = useMemo(() => { const m = new Map(); (pontos || []).forEach((p) => { const k = String(p.ibge); m.set(k, (m.get(k) || 0) + 1); }); return m; }, [pontos]);
-  const publico = useMemo(() => montarPublico(isps, contagem, { uf, soMaior, pessoal, busca }), [isps, contagem, uf, soMaior, pessoal, busca]);
+  // um ponto por município (prefere o que o time já localizou à mão), para dar a latitude e a longitude no texto
+  const pontoPorIbge = useMemo(() => { const m = new Map(); (pontos || []).forEach((p) => { const k = String(p.ibge); if (!Number.isFinite(Number(p.lat)) || !Number.isFinite(Number(p.lng))) return; const a = m.get(k); if (!a || (!a.marcadoEm && p.marcadoEm)) m.set(k, p); }); return m; }, [pontos]);
+  const publico = useMemo(() => montarPublico(isps, contagem, { uf, soMaior, pessoal, busca, pontoPorIbge }), [isps, contagem, pontoPorIbge, uf, soMaior, pessoal, busca]);
   const pend = useMemo(() => pendencias(modelo), [modelo]);
   const nPend = pend.colchetes.length + pend.desconhecidos.length;
   const ufs = useMemo(() => [...new Set(Object.values(isps?.municipios || {}).map((m) => m.uf))].sort(), [isps]);
@@ -63,11 +65,11 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
 
   const preview = useMemo(() => {
     const item = publico[Math.min(prev, Math.max(0, publico.length - 1))];
-    return item ? { item, r: renderizar(modelo, item.vars) } : null;
+    return item ? { item, r: renderizar(modelo, item.vars, '') } : null;
   }, [publico, prev, modelo]);
 
   const colocarNaFila = () => guarda(async () => {
-    const lote = publico.slice(0, 600).map((x) => { const r = renderizar(modelo, variaveisDe(x.cnpj, isps, contagem)); return { cnpj: x.cnpj, nome: x.nome, email: x.email, email_tipo: x.email_tipo, assunto: r.assunto, corpo: r.html }; });
+    const lote = publico.slice(0, 600).map((x) => { const r = renderizar(modelo, variaveisDe(x.cnpj, isps, contagem, pontoPorIbge)); return { cnpj: x.cnpj, nome: x.nome, email: x.email, email_tipo: x.email_tipo, assunto: r.assunto, corpo: r.html }; });
     return conectividadeSelecionar(senha, lote);
   }, (r) => `Na fila: ${fmt(r.novos)} novos${r.ja_existiam ? `, ${fmt(r.ja_existiam)} já estavam` : ''}${r.na_lista_de_saida ? `, ${fmt(r.na_lista_de_saida)} na lista de saída (não entram)` : ''}.`);
 
@@ -79,7 +81,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
 
   const envios = dados?.envios || [];
   const cont = useMemo(() => { const c = {}; envios.forEach((e) => { c[e.status] = (c[e.status] || 0) + 1; }); return c; }, [envios]);
-  const limpaveis = envios.filter((e) => ['pendente', 'erro', 'cancelado'].includes(e.status) && !e.enviado_em).length; // nunca saíram: na fila, com erro ou tirados da fila
+  const limpaveis = envios.filter((e) => (['pendente', 'erro', 'cancelado'].includes(e.status) && !e.enviado_em) || e.detalhe === 'Enviado em modo de teste').length; // nunca saíram de verdade: na fila, com erro, tirados da fila ou só enviados como teste
   const lista = filtroSt ? envios.filter((e) => e.status === filtroSt) : envios;
   const campo = (rot, chave, ph, tipo = 'text') => (
     <label>{rot}<input type={tipo} value={cfg[chave] ?? ''} placeholder={ph} onChange={(e) => setCfg((c) => ({ ...c, [chave]: tipo === 'number' ? Number(e.target.value) : e.target.value }))}
@@ -152,6 +154,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
                 <button type="button" className="sat-dir-pdf" disabled={ocupado || !limpaveis} title="Apaga os e-mails que ainda não saíram (na fila, com erro ou tirados da fila), sem enviar nada" onClick={limparFila}>Limpar fila ({fmt(limpaveis)})</button>
                 <button type="button" className="sat-dir-pdf" disabled={ocupado} onClick={verificar}>Verificar respostas</button>
               </div>
+              {aviso && <p className="cn-aviso cn-aviso-botoes" role="status">{aviso}</p>}
               {(nPend > 0 || !cont.pendente) && (
                 <p className="sw-pn-nota cn-motivo" role="status">
                   {nPend > 0
@@ -172,7 +175,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
                 {lista.slice(0, 200).map((e) => (
                   <li key={e.id}>
                     <div><b>{e.nome}</b> <span className={`cn-st st-${e.status}`}>{STATUS[e.status] || e.status}</span><br />
-                      <small>{e.email}{e.enviado_em ? ` · enviado ${quando(e.enviado_em)}` : ''}{e.resposta_em ? ` · respondeu ${quando(e.resposta_em)}` : ''}{e.classificado_por ? ` · marcado por ${e.classificado_por}` : ''}{e.detalhe ? ` · ${e.detalhe}` : ''}</small>
+                      <small>{e.email}{e.enviado_em ? ` · ${e.detalhe === 'Enviado em modo de teste' ? 'teste enviado' : 'enviado'} ${quando(e.enviado_em)}` : ''}{e.resposta_em ? ` · respondeu ${quando(e.resposta_em)}` : ''}{e.classificado_por ? ` · marcado por ${e.classificado_por}` : ''}{e.detalhe ? ` · ${e.detalhe}` : ''}</small>
                       {e.resposta_texto && <blockquote>{e.resposta_texto.slice(0, 500)}</blockquote>}</div>
                     <div className="cn-acoes">
                       {['enviado', 'respondeu'].includes(e.status) && <>
