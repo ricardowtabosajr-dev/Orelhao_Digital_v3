@@ -110,7 +110,7 @@ export default function PainelConectividade({ senha, isps, pontos, onFechar }) {
             </div>
             {aviso && <p className="cn-aviso" role="status">{aviso}</p>}
 
-            {aba === 'resultados' && <ResultadosConectividade envios={envios} cfg={cfg} ocupado={ocupado} onVerificar={verificar} onClassificar={classificar} onIrConfig={() => setAba('config')} />}
+            {aba === 'resultados' && <ResultadosConectividade envios={envios} cfg={cfg} execucoes={dados.execucoes || []} nPend={nPend} publicoAtual={{ uf, soMaior, pessoal }} nPublico={publico.length} nSemConvite={publico.filter((x) => !envios.some((e) => e.cnpj === x.cnpj && e.email === String(x.email).toLowerCase())).length} ocupado={ocupado} onVerificar={verificar} onClassificar={classificar} onSalvarCfg={(chave, valor, ok) => guarda(() => conectividadeConfig(senha, chave, valor), ok)} onIrConfig={() => setAba('config')} />}
 
             {aba === 'config' && <>
             <section className="sat-dir-card cn-sec">

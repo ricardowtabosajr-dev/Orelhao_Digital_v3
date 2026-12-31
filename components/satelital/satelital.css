@@ -1186,6 +1186,15 @@ a.sv-ch:hover{background:rgba(42,138,142,.3)}
 .cn-res-ac { white-space: nowrap; }
 .cn-res-ac button { background: transparent; color: #e8e8e8; border: 1px solid #89ccd0; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; margin-right: 4px; }
 .cn-res-ac button:hover:not([disabled]) { background: #2a8a8e; color: #fff; }
+/* piloto automático */
+.cn-piloto.on { border-color: #89ccd0; box-shadow: inset 0 0 0 1px #89ccd0; }
+.cn-piloto h3 { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cn-piloto-txt { margin: 0; color: #e8e8e8; font-size: 14px; line-height: 1.5; }
+.cn-piloto-txt .cn-selo { margin: 0 4px 0 0; white-space: nowrap; }
+.cn-piloto .sat-dir-pdf.cn-piloto-ligar { background: #2a8a8e; border-color: #89ccd0; color: #fff; }
+.cn-piloto-h { margin: 4px 0 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #89ccd0; }
+.cn-piloto-h small { text-transform: none; letter-spacing: 0; color: #929497; font-weight: 400; }
+.cn-piloto-det { min-width: 260px; white-space: pre-line; }
 
 /* e-mail do provedor digitado à mão (campo no cartão do mapa e na lista do Painel) */
 .cm-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from 'react';
 import { STATUS, diasUteisEntre, semRespostaVencido } from '@/lib/satelital/conectividade';
+import PilotoAutomatico from './PilotoAutomatico';
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '0%');
@@ -33,7 +34,7 @@ function Barras({ itens, ativo, onClique, vazio = 'Nada por aqui ainda.' }) {
   );
 }
 
-export default function ResultadosConectividade({ envios, cfg, ocupado, onVerificar, onClassificar, onIrConfig }) {
+export default function ResultadosConectividade({ envios, cfg, execucoes, nPend, publicoAtual, nPublico, nSemConvite, ocupado, onVerificar, onClassificar, onSalvarCfg, onIrConfig }) {
   const [filtro, setFiltro] = useState('');
   const [busca, setBusca] = useState('');
   const dias = Math.max(1, Number(cfg?.dias_sem_resposta) || 3);
@@ -95,13 +96,14 @@ export default function ResultadosConectividade({ envios, cfg, ocupado, onVerifi
     </button>
   );
 
+  const piloto = <PilotoAutomatico cfg={cfg || {}} execucoes={execucoes} nFila={envios.filter((e) => e.status === 'pendente').length} nPend={nPend} publicoAtual={publicoAtual} nPublico={nPublico} nSemConvite={nSemConvite} ocupado={ocupado} onSalvarCfg={onSalvarCfg} />;
   if (!envios.length) {
     return (
-      <section className="sat-dir-card cn-sec">
+      <>{piloto}<section className="sat-dir-card cn-sec">
         <h3>Resultados</h3>
         <p className="sat-dir-vazio">Ainda não há envios nesta campanha. Os números aparecem aqui assim que os primeiros e-mails saírem.</p>
         <div className="cn-linha"><button type="button" className="sat-dir-pdf" onClick={onIrConfig}>Ir para Configurar e enviar</button></div>
-      </section>
+      </section></>
     );
   }
 
@@ -112,6 +114,8 @@ export default function ResultadosConectividade({ envios, cfg, ocupado, onVerifi
           {nTeste > 0 && <> {fmt(nTeste)} dos enviados são de teste.</>}</p>
         <button type="button" className="sat-dir-pdf" disabled={ocupado} onClick={onVerificar}>Verificar respostas</button>
       </div>
+
+      {piloto}
 
       <section className="sat-dir-kpis">
         <Kpi k="saiu" t="Enviados" sub={`${fmt(n.pendente)} ainda na fila`} />
